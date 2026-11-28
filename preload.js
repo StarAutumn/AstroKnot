@@ -130,6 +130,9 @@ contextBridge.exposeInMainWorld('api', {
   // 导出文件（保存内容到指定位置）
   exportFile: (data) => ipcRenderer.invoke('export-file', data),
 
+  // 导出笔记 PDF（离屏渲染后经系统保存对话框落盘）
+  exportNotePdf: (data) => ipcRenderer.invoke('export-note-pdf', data),
+
   // 提取 exe 图标（返回 data URI）
   extractExeIcon: (filePath) => ipcRenderer.invoke('extract-icon', filePath),
 

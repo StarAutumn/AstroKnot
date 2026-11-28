@@ -479,24 +479,114 @@ export function initRichEditor() {
   safeClick('toggleToolbarBtn', () => document.getElementById('richToolbar').classList.toggle('collapsed'));
 
   safeClick('saveRichContentBtn', saveCurrentContent);
+  // ── 导出：点击「📄 导出」按钮 → 上拉弹出框（Word / PDF / HTML）→ 系统保存对话框选位置 ──
   safeClick('exportWordBtn', () => {
-    const content = state.tinyEditor ? state.tinyEditor.getContent() : '';
-    const html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>笔记导出</title><style>body{font-family:system-ui;padding:20px;}</style></head><body>' + content + '</body></html>';
-    const blob = new Blob([html], { type: 'application/msword' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = '笔记导出.doc';
-    a.click();
-    URL.revokeObjectURL(a.href);
+    showExportPopup(document.getElementById('exportWordBtn'));
   });
-  safeClick('exportPdfBtn', () => {
+
+  function buildExportHtml() {
     const content = state.tinyEditor ? state.tinyEditor.getContent() : '';
-    const pw = window.open('', '_blank', 'width=800,height=600');
-    pw.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>打印</title><style>body{font-family:system-ui;padding:20px;}</style></head><body>' + content + '</body></html>');
-    pw.document.close();
-    pw.focus();
-    setTimeout(() => pw.print(), 500);
-  });
+    // 渐变文字的镂空填充规则（background-clip:text）只存在于编辑器 content_style，
+    // 导出时必须随内容一起带上：否则内联的 -webkit-text-fill-color:transparent 会把
+    // 文字变透明，渐变背景铺满整块变成"纯色块"
+    return '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>笔记导出</title>' +
+      '<style>body{font-family:system-ui;padding:20px;}' +
+      'span.gradient-text{background-clip:text;-webkit-background-clip:text;background-size:100% 100%;background-repeat:no-repeat;}' +
+      '</style></head><body>' + content + '</body></html>';
+  }
+
+  function showExportPopup(btn) {
+    if (!btn) return;
+    const existing = document.getElementById('exportPopup');
+    if (existing) existing.remove();
+
+    const popup = document.createElement('div');
+    popup.id = 'exportPopup';
+    popup.innerHTML =
+      '<div class="export-popup-item" data-type="word">\uD83D\uDCC4 导出 Word</div>' +
+      '<div class="export-popup-item" data-type="pdf">\uD83D\uDDA8\uFE0F 导出 PDF</div>' +
+      '<div class="export-popup-item" data-type="html">\uD83C\uDF10 导出 HTML</div>';
+    popup.style.cssText =
+      'position:fixed;z-index:10020;background:#0d1f2b;border:1px solid #2c6e7e;border-radius:8px;' +
+      'padding:4px 0;min-width:150px;box-shadow:0 4px 20px rgba(0,0,0,0.7);overflow:hidden;';
+    document.body.appendChild(popup);
+
+    // 上拉定位：显示在按钮上方、右对齐；上方放不下则落到按钮下方
+    const rect = btn.getBoundingClientRect();
+    const pw = popup.offsetWidth, ph = popup.offsetHeight;
+    let left = rect.right - pw;
+    let top = rect.top - ph - 6;
+    if (top < 8) top = rect.bottom + 6;
+    left = Math.max(8, Math.min(left, window.innerWidth - pw - 8));
+    popup.style.left = left + 'px';
+    popup.style.top = top + 'px';
+
+    const items = popup.querySelectorAll('.export-popup-item');
+    items.forEach(function (el) {
+      el.style.cssText = 'padding:9px 16px;color:#ccd;cursor:pointer;font-size:13px;white-space:nowrap;transition:background .12s;';
+      el.addEventListener('mouseenter', function () { this.style.background = '#2c6e7e'; this.style.color = '#fff'; });
+      el.addEventListener('mouseleave', function () { this.style.background = ''; this.style.color = '#ccd'; });
+      el.addEventListener('click', function () {
+        const type = el.getAttribute('data-type');
+        hideExportPopup();
+        doExport(type);
+      });
+    });
+
+    // 点击外部 / Esc 关闭
+    const close = function (e) {
+      if (popup.parentNode && !popup.contains(e.target)) hideExportPopup();
+    };
+    const escClose = function (e) {
+      if (e.key === 'Escape') hideExportPopup();
+    };
+    setTimeout(function () {
+      document.addEventListener('mousedown', close, true);
+      document.addEventListener('keydown', escClose, true);
+    }, 0);
+
+    function hideExportPopup() {
+      if (popup.parentNode) popup.remove();
+      document.removeEventListener('mousedown', close, true);
+      document.removeEventListener('keydown', escClose, true);
+    }
+  }
+
+  function doExport(type) {
+    const html = buildExportHtml();
+    if (type === 'pdf') {
+      if (window.api && window.api.exportNotePdf) {
+        window.api.exportNotePdf({ html: html, defaultName: '笔记导出.pdf' }).then(function (result) {
+          if (!result.canceled && window.showToast) window.showToast('已导出: ' + result.path);
+        });
+      } else {
+        // 浏览器/无 IPC 降级：打印对话框
+        const pw = window.open('', '_blank', 'width=800,height=600');
+        pw.document.write(html);
+        pw.document.close();
+        pw.focus();
+        setTimeout(() => pw.print(), 500);
+      }
+      return;
+    }
+    const isWord = type === 'word';
+    const name = isWord ? '笔记导出.doc' : '笔记导出.html';
+    const filters = [isWord ? { name: 'Word 文档', extensions: ['doc'] } : { name: 'HTML 文件', extensions: ['html'] }];
+    if (window.api && window.api.exportFile) {
+      window.api.exportFile({ content: html, defaultName: name, filters: filters }).then(function (result) {
+        if (!result.canceled && window.showToast) window.showToast('已导出: ' + result.path);
+      });
+    } else {
+      // 浏览器降级：Blob 下载
+      const blob = new Blob([html], { type: isWord ? 'application/msword' : 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+  }
+
   safeClick('clearFormatBtn', () => {
     if (state.tinyEditor) {
       state.tinyEditor.execCommand('RemoveFormat');

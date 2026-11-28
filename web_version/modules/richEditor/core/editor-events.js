@@ -4,7 +4,7 @@
 
 import { state } from '../shared-state.js';
 import { toolbarDock, ckContainer } from '../dom-refs.js';
-import { showTinyImageContextMenu, showFileLinkContextMenu, insertTinyFileFromFile } from '../images-files.js';
+import { showTinyImageContextMenu, showFileLinkContextMenu, insertTinyFileFromFile, insertTinyImage } from '../images-files.js';
 import { syncLineNumbersDebounced } from './code-blocks.js';
 import { addLineNumbersToPreBlocks } from './code-blocks.js';
 import { openTinyMceCodeEditor } from './code-blocks.js';
@@ -46,6 +46,35 @@ export function bindEditorPostInit(editors) {
           e.stopImmediatePropagation();
           showTocContextMenu(state.tinyEditor, e.clientX, e.clientY);
           return;
+        }, true);
+
+        // ---- Ctrl+V 截图支持：剪贴板纯位图时走应用图片管线 ----
+        // TinyMCE paste_data_images:false 会剥离截图类 data-URI 图片；这里在 capture 阶段
+        // 先拦截：剪贴板只有位图（无文字内容）时直接经 insertTinyImage 插图，其余放行给 TinyMCE 管线
+        editorDoc.addEventListener('paste', function (e) {
+          if (!body.contains(e.target)) return;
+          // 内嵌脑图块：内部自行处理粘贴（capture 阶段先于块内监听，这里直接放行）
+          if (e.target.closest && e.target.closest('.mindmap-embed')) return;
+          let cd = e.clipboardData;
+          if (!cd) return;
+          let types = Array.from(cd.types || []);
+          let plain = '';
+          try { plain = types.indexOf('text/plain') !== -1 ? cd.getData('text/plain') : ''; } catch (err) { plain = ''; }
+          if (plain && plain.trim()) return;  // 有文字 → 交给 TinyMCE 粘贴管线
+          let imgFiles = [];
+          for (let i = 0; i < cd.items.length; i++) {
+            let it = cd.items[i];
+            if (it.kind === 'file' && it.type && it.type.indexOf('image/') === 0) {
+              let f = it.getAsFile();
+              if (f) imgFiles.push(f);
+            }
+          }
+          if (imgFiles.length === 0) return;  // 无位图 → 原行为
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          for (const f of imgFiles) {
+            insertTinyImage(f);
+          }
         }, true);
       }
 

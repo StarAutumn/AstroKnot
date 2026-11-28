@@ -101,7 +101,7 @@ export function insertTinyFileFromFile(file) {
   state.tinyEditor.insertContent(fileLinkHtml);
 }
 
-function insertTinyImage(file) {
+export function insertTinyImage(file) {
   if (!file || !file.type.startsWith('image/')) return;
   if (!state.tinyEditor) return;
   let reader = new FileReader();

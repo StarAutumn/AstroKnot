@@ -1,7 +1,7 @@
 // ============================================================
 //  main/ipc-file/project-io.js — 项目 I/O IPC 处理函数
 // ============================================================
-const { ipcMain, dialog, shell, app } = require('electron');
+const { ipcMain, dialog, shell, app, BrowserWindow } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const dataSettings = require('../../data-settings');
@@ -497,6 +497,41 @@ function bindProjectIOIPC(mainWindow) {
     } catch (err) {
       console.error('[export-file] 错误:', err);
       return { canceled: true, error: err.message };
+    }
+  });
+
+  // ── 导出笔记 PDF（离屏渲染 HTML → printToPDF → 系统保存对话框）──
+  ipcMain.handle('export-note-pdf', async (event, data) => {
+    let tmpPath = null;
+    let pdfWin = null;
+    try {
+      const { html, defaultName } = data || {};
+      const result = await dialog.showSaveDialog(mainWindow, {
+        title: '导出 PDF',
+        defaultPath: defaultName || '笔记导出.pdf',
+        filters: [{ name: 'PDF 文件', extensions: ['pdf'] }]
+      });
+      if (result.canceled) return { canceled: true };
+
+      // 离屏窗口渲染笔记 HTML（data URI 导航有长度上限，大笔记走临时文件）
+      tmpPath = path.join(app.getPath('temp'), 'astroknot-export-' + Date.now() + '.html');
+      fs.writeFileSync(tmpPath, html || '', 'utf-8');
+      pdfWin = new BrowserWindow({ show: false });
+      await pdfWin.loadFile(tmpPath);
+      await new Promise((resolve) => setTimeout(resolve, 300));  // 等待图片解码上屏
+      const pdfBuffer = await pdfWin.webContents.printToPDF({
+        pageSize: 'A4',
+        printBackground: true,
+        margins: { top: 0.6, bottom: 0.6, left: 0.6, right: 0.6 }
+      });
+      fs.writeFileSync(result.filePath, pdfBuffer);
+      return { canceled: false, path: result.filePath };
+    } catch (err) {
+      console.error('[export-note-pdf] 错误:', err);
+      return { canceled: true, error: err.message };
+    } finally {
+      if (pdfWin) pdfWin.destroy();
+      if (tmpPath) { try { fs.rmSync(tmpPath, { force: true }); } catch (e) { /* 临时文件清理失败可忽略 */ } }
     }
   });
 

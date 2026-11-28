@@ -4,6 +4,7 @@
 
 import { renumberAllHeadings } from './lists.js';
 import { getStylesForLevel } from './heading-templates.js';
+import { insertTinyImage } from './images-files.js';
 
 let _ctxMenuEl = null;
 
@@ -15,10 +16,21 @@ export function showTocContextMenu(editor, x, y) {
   var rng = editor.selection.getRng();
   var hasSelection = !rng.collapsed;
 
+  // 右键时选区完好：快照选中内容，供 execCommand('copy') 失败时降级写入剪贴板
+  var selHtmlSnap = hasSelection ? editor.selection.getContent({ format: 'html' }) : '';
+  var selTextSnap = hasSelection ? editor.selection.getContent({ format: 'text' }) : '';
+
   _ctxMenuEl = document.createElement('div');
   _ctxMenuEl.id = 'tmceTocCtxMenu';
 
   var items = [];
+
+  // 复制 / 粘贴 — 常用操作置顶
+  if (hasSelection) {
+    items.push('<div data-action="copy">\uD83D\uDCCB \u590D\u5236</div>');
+  }
+  items.push('<div data-action="paste">\uD83D\uDCE5 \u7C98\u8D34</div>');
+  items.push('<div class="tmce-ctx-sep"></div>');
 
   if (hasSelection) {
     // 有选中文字 → 弹出标题级别子菜单
@@ -45,6 +57,9 @@ export function showTocContextMenu(editor, x, y) {
   items.push('<div data-action="renumber">\uD83D\uDD04 \u91CD\u65B0\u7F16\u53F7\u6240\u6709\u6807\u9898</div>');
 
   _ctxMenuEl.innerHTML = items.join('');
+
+  // 阻止 mousedown 默认行为：避免点击菜单项时浏览器折叠编辑区选区（inline 模式下复制/粘贴依赖选区）
+  _ctxMenuEl.addEventListener('mousedown', function (e) { e.preventDefault(); });
   _ctxMenuEl.style.cssText =
     'position:fixed;z-index:10010;background:#0d1f2b;border:1px solid #2c6e7e;border-radius:8px;' +
     'padding:4px 0;min-width:170px;box-shadow:0 4px 20px rgba(0,0,0,0.7);' +
@@ -84,6 +99,10 @@ export function showTocContextMenu(editor, x, y) {
         if (selText) {
           addToToc(editor, selText, level);
         }
+      } else if (action === 'copy') {
+        copySelection(editor, selHtmlSnap, selTextSnap);
+      } else if (action === 'paste') {
+        pasteFromClipboard(editor);
       } else if (action === 'renumber') {
         renumberAllHeadings(editor);
       }
@@ -178,4 +197,112 @@ function addToToc(editor, text, level) {
   });
 
   // 右侧目录栏的 NodeChange 监听会自动刷新，无需手动调用
+}
+
+// ─── 复制：优先原生 execCommand（选区保真写入剪贴板 HTML+纯文本），失败降级 Async Clipboard API ───
+
+function copySelection(editor, selHtmlSnap, selTextSnap) {
+  var ok = false;
+  try { ok = editor.getDoc().execCommand('copy'); } catch (err) { ok = false; }
+  if (ok || !selTextSnap) return;
+  try {
+    if (navigator.clipboard && navigator.clipboard.write && window.ClipboardItem) {
+      navigator.clipboard.write([new ClipboardItem({
+        'text/plain': new Blob([selTextSnap], { type: 'text/plain' }),
+        'text/html': new Blob([selHtmlSnap], { type: 'text/html' })
+      })]).catch(function () {});
+    } else if (navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(selTextSnap).catch(function () {});
+    }
+  } catch (err) { /* 剪贴板不可用时静默 */ }
+}
+
+// ─── 粘贴：截图（纯位图）走应用图片管线；Electron 下原生 execCommand 走 TinyMCE 粘贴管线；浏览器降级 Async Clipboard ───
+
+function pasteFromClipboard(editor) {
+  editor.focus();
+  if (!(navigator.clipboard && navigator.clipboard.read)) {
+    pasteViaCommandOrText(editor, null);
+    return;
+  }
+  navigator.clipboard.read().then(function (clipItems) {
+    // 纯位图（无 text/html、text/plain）→ 截图：TinyMCE paste_data_images:false 会剥离截图，
+    // execCommand('paste') 路径贴不出图，需直接走应用图片管线（insertTinyImage）
+    var items = clipItems || [];
+    var imageOnly = items.length > 0 && items.every(function (item) {
+      var types = item.types || [];
+      return types.indexOf('text/html') === -1 && types.indexOf('text/plain') === -1 &&
+        types.some(function (t) { return t.indexOf('image/') === 0; });
+    });
+    if (imageOnly) {
+      pasteImageItems(items);
+    } else {
+      pasteViaCommandOrText(editor, items);
+    }
+  }).catch(function () {
+    pasteViaCommandOrText(editor, null);
+  });
+}
+
+// 剪贴板纯位图 → 转为 File 复用应用的图片插入管线（可缩放 wrapper + 右键菜单）
+function pasteImageItems(items) {
+  for (var i = 0; i < items.length; i++) {
+    var types = items[i].types || [];
+    for (var j = 0; j < types.length; j++) {
+      if (types[j].indexOf('image/') === 0) {
+        (function (item, type) {
+          item.getType(type).then(function (blob) {
+            var ext = (type.split('/')[1] || 'png').replace(/[^a-z0-9]/gi, '') || 'png';
+            insertTinyImage(new File([blob], 'paste.' + ext, { type: type }));
+          }).catch(function () {});
+        })(items[i], types[j]);
+        return;
+      }
+    }
+  }
+}
+
+function pasteViaCommandOrText(editor, clipItems) {
+  var ok = false;
+  try { ok = editor.getDoc().execCommand('paste'); } catch (err) { ok = false; }
+  if (ok) return;
+
+  if (!navigator.clipboard) return;
+  var insert = function (html, text) {
+    if (!html && !text) return;
+    editor.undoManager.transact(function () {
+      editor.execCommand('mceInsertClipboardContent', false, { html: html || undefined, text: text || undefined });
+    });
+  };
+  var readTextFallback = function () {
+    if (navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(function (t) { insert('', t); }).catch(function () {});
+    }
+  };
+  var readItems = function (items) {
+    if (!items || items.length === 0) { readTextFallback(); return; }
+    var html = '', text = '';
+    Promise.all(items.map(function (item) {
+      var jobs = [];
+      if (item.types.indexOf('text/html') !== -1) {
+        jobs.push(item.getType('text/html').then(function (b) { return b.text(); })
+          .then(function (s) { if (!html) html = s; }).catch(function () {}));
+      }
+      if (item.types.indexOf('text/plain') !== -1) {
+        jobs.push(item.getType('text/plain').then(function (b) { return b.text(); })
+          .then(function (s) { if (!text) text = s; }).catch(function () {}));
+      }
+      return Promise.all(jobs);
+    })).then(function () {
+      if (html || text) { insert(html, text); return; }
+      readTextFallback();
+    }).catch(readTextFallback);
+  };
+  if (clipItems) {
+    readItems(clipItems);
+  } else if (navigator.clipboard.read) {
+    navigator.clipboard.read().then(readItems).catch(readTextFallback);
+  } else if (navigator.clipboard.readText) {
+    readTextFallback();
+  }
 }
