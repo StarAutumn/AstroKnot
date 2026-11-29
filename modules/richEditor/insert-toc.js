@@ -5,6 +5,7 @@
 import { renumberAllHeadings } from './lists.js';
 import { getStylesForLevel } from './heading-templates.js';
 import { insertTinyImage } from './images-files.js';
+import { createAnnotation } from './core/annotations.js';
 
 let _ctxMenuEl = null;
 
@@ -15,6 +16,10 @@ export function showTocContextMenu(editor, x, y) {
 
   var rng = editor.selection.getRng();
   var hasSelection = !rng.collapsed;
+
+  // 选区几何快照（getRng 是活引用，必须 cloneRange）：点击菜单项时若选区已被
+  // 折叠（inline 编辑器浮层交互时序），「添加批注」可据此恢复选区再套格式
+  var selRngSnap = hasSelection ? rng.cloneRange() : null;
 
   // 右键时选区完好：快照选中内容，供 execCommand('copy') 失败时降级写入剪贴板
   var selHtmlSnap = hasSelection ? editor.selection.getContent({ format: 'html' }) : '';
@@ -33,6 +38,7 @@ export function showTocContextMenu(editor, x, y) {
   items.push('<div class="tmce-ctx-sep"></div>');
 
   if (hasSelection) {
+    items.push('<div data-action="annotate">\uD83D\uDCDD \u6DFB\u52A0\u6279\u6CE8</div>');
     // 有选中文字 → 弹出标题级别子菜单
     var levels = [
       { text: '\u6807\u9898 1', level: 1 },
@@ -103,6 +109,8 @@ export function showTocContextMenu(editor, x, y) {
         copySelection(editor, selHtmlSnap, selTextSnap);
       } else if (action === 'paste') {
         pasteFromClipboard(editor);
+      } else if (action === 'annotate') {
+        createAnnotation(editor, selRngSnap);
       } else if (action === 'renumber') {
         renumberAllHeadings(editor, true);  // 手动触发：强制编号（可为从未编号的文档启用）并进撤销栈
       }

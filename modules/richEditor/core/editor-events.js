@@ -13,12 +13,16 @@ import { bindOverlayEvents } from './overlay/index.js';
 import { injectMenuBar, injectToggleButton } from './toolbar-layout.js';
 import { bindWordCount } from '../word-count.js';
 import { showTocContextMenu } from '../insert-toc.js';
+import { setupTableResize } from './table-resize.js';
+import { setupAnnotations } from './annotations.js';
 
 export function bindEditorPostInit(editors) {
     state.tinyEditor = editors[0];
 
     bindOverlayEvents();
     bindWordCount();
+    setupTableResize(state.tinyEditor);
+    setupAnnotations(state.tinyEditor);
 
     let body = state.tinyEditor.getBody();
     if (body) {
@@ -44,6 +48,8 @@ export function bindEditorPostInit(editors) {
             showFileLinkContextMenu(fileLink, e);
             return;
           }
+          // 表格：放行给 TinyMCE table 插件原生右键菜单（单元格属性/行列操作/合并拆分单元格）
+          if (e.target.closest && e.target.closest('table')) return;
           e.preventDefault();
           e.stopImmediatePropagation();
           showTocContextMenu(state.tinyEditor, e.clientX, e.clientY);

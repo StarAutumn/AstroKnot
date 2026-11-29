@@ -48,7 +48,8 @@ export function initCKEditor() {
     content_css: 'lib/skins/content/dark/content.min.css',
     content_style: contentStyle +
       'body{font-size:' + (appState.editorFontSize || 14) + 'px !important;}' +
-      'span.gradient-text{background-clip:text;-webkit-background-clip:text;background-size:100% 100%;background-repeat:no-repeat;}',
+      'span.gradient-text{background-clip:text;-webkit-background-clip:text;background-size:100% 100%;background-repeat:no-repeat;}' +
+      '.tmce-annotation{cursor:pointer;}',
     icons_url: 'lib/icons/default/icons.min.js',
     theme_url: 'lib/themes/silver/theme.min.js',
     plugin_base_url: 'lib/plugins/',
@@ -152,7 +153,7 @@ export function initCKEditor() {
     quickbars_insert_toolbar: false,
     quickbars_selection_toolbar: false,
     toolbar_persist: true,
-    table_toolbar: 'tableprops tabledelete | tableinsertrowbefore tableinsertrowafter tabledeleterow | tableinsertcolbefore tableinsertcolafter tabledeletecol',
+    table_toolbar: 'tableprops tabledelete | tableinsertrowbefore tableinsertrowafter tabledeleterow | tableinsertcolbefore tableinsertcolafter tabledeletecol | tablemergecells tablesplitcells',
     image_title: true,
     link_default_target: '_blank',
     paste_data_images: false,
@@ -163,7 +164,7 @@ export function initCKEditor() {
       span: 'color,font-size,font-family,font-style,font-weight,letter-spacing,text-decoration,vertical-align,background-color,background-image,background,margin-right,margin-left,margin-top,margin-bottom,text-emphasis,-webkit-text-emphasis,text-emphasis-position,-webkit-text-emphasis-position,line-height,white-space,pointer-events,text-align,text-align-last,text-indent,padding-left,padding-right,padding-top,padding-bottom,border,border-radius,-webkit-text-fill-color,-webkit-background-clip,background-clip',
       '*': 'color,font-size,font-family,font-style,font-weight,letter-spacing,text-decoration,vertical-align,background-color,background-image,background,transform,transform-origin,display,height,width,margin,margin-right,margin-left,margin-top,margin-bottom,padding,padding-left,padding-right,padding-top,padding-bottom,border,text-align,text-align-last,text-indent,float,border-radius,opacity,box-shadow,text-emphasis,-webkit-text-emphasis,text-emphasis-position,-webkit-text-emphasis-position,position,left,bottom,line-height,white-space,pointer-events,overflow,-webkit-text-fill-color,-webkit-background-clip,background-clip,gap,align-items,flex-direction,flex-wrap,justify-content,cursor,user-select'
     },
-    extended_valid_elements: 'svg[*],line[*],polygon[*],rect[*],ellipse[*],path[*],circle[*],g[*],defs[*],use[*],text[*],div[contenteditable|data-block-id|data-min-height|data-mindmap|class|style|min-height],span[contenteditable|data-checked|class|style|title]',
+    extended_valid_elements: 'svg[*],line[*],polygon[*],rect[*],ellipse[*],path[*],circle[*],g[*],defs[*],use[*],text[*],div[contenteditable|data-block-id|data-min-height|data-mindmap|class|style|min-height],span[contenteditable|data-checked|data-annotation-id|data-note|class|style|title]',
     setup: function (editor) {
       editor.on('GetContent', function (e) {
         e.content = stripLineNumbersFromHTML(e.content);
