@@ -67,10 +67,13 @@ function ensureNote() {
     // 便签内按键不冒泡给编辑器快捷键层
     noteEl.addEventListener('keydown', function (e) { e.stopPropagation(); });
     // 删除批注按钮：解除高亮包裹（保留内部嵌套格式）并记入撤销栈
+    // 用 pointerup 直接触发：触屏上 bogus 区域内的 tap 合成 click 会被 TinyMCE
+    // 的非编辑区触摸处理吞掉（点击删除无反应的根因），pointer 事件不经过该链路
     const delBtn = noteEl.querySelector('#tmceAnnoDelete');
     delBtn.addEventListener('mouseenter', function () { this.style.color = '#e57373'; this.style.background = 'rgba(229,115,115,0.12)'; });
     delBtn.addEventListener('mouseleave', function () { this.style.color = '#5a8a9a'; this.style.background = ''; });
-    delBtn.addEventListener('click', deleteAnnotation);
+    delBtn.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); });
+    delBtn.addEventListener('pointerup', function (e) { e.preventDefault(); e.stopPropagation(); deleteAnnotation(); });
   }
   // 保证挂载在当前编辑器 body 内（Undo/Redo 恢复内容快照时可能被移出 DOM）
   const body = noteEditor ? noteEditor.getBody() : null;

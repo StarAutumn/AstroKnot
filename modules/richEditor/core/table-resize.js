@@ -24,10 +24,10 @@ const BAR_Z = 10030;
 function ensureBars() {
   if (colBar) return;
   colBar = document.createElement('div');
-  colBar.style.cssText = 'position:fixed;z-index:' + BAR_Z + ';width:7px;margin-left:-4px;cursor:col-resize;display:none;background:rgba(44,110,126,0.85);border-radius:3px;';
+  colBar.style.cssText = 'position:fixed;z-index:' + BAR_Z + ';width:7px;margin-left:-4px;cursor:col-resize;display:none;background:rgba(44,110,126,0.85);border-radius:3px;touch-action:none;';
   document.body.appendChild(colBar);
   rowBar = document.createElement('div');
-  rowBar.style.cssText = 'position:fixed;z-index:' + BAR_Z + ';height:7px;margin-top:-4px;cursor:row-resize;display:none;background:rgba(44,110,126,0.85);border-radius:3px;';
+  rowBar.style.cssText = 'position:fixed;z-index:' + BAR_Z + ';height:7px;margin-top:-4px;cursor:row-resize;display:none;background:rgba(44,110,126,0.85);border-radius:3px;touch-action:none;';
   document.body.appendChild(rowBar);
   bindBarDrag(colBar, 'col');
   bindBarDrag(rowBar, 'row');
@@ -242,4 +242,67 @@ export function setupTableResize(editor) {
   doc.addEventListener('mousemove', onMouseMove);
   doc.addEventListener('mouseleave', onMouseLeave);
   doc.addEventListener('scroll', onScroll, true);
+
+  // ---- 触屏支持 ----
+  // 长按单元格（400ms）→ 桥接 touch→mouse：TinyMCE 的单元格拖选由鼠标事件流驱动，
+  // 触屏 touchmove 不产生 mousemove，需合成分发（elementFromPoint 定位目标单元格）。
+  // 激活时临时关闭正文文本选择，避免原生长按选字与单元格选区叠加。
+  let touchSelCtx = null;
+  const bridgeMouse = function (type, x, y) {
+    const targetEl = type === 'mousedown' ? touchSelCtx.startTd : (document.elementFromPoint(x, y) || touchSelCtx.startTd);
+    targetEl.dispatchEvent(new MouseEvent(type, {
+      bubbles: true, cancelable: true, view: window,
+      clientX: x, clientY: y, button: 0
+    }));
+  };
+
+  body.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1) return;
+    const td = e.target.closest ? e.target.closest('td,th') : null;
+    if (!td || !body.contains(td)) return;
+    const t = e.touches[0];
+    touchSelCtx = {
+      startX: t.clientX, startY: t.clientY, startTd: td, active: false,
+      timer: setTimeout(function () {
+        if (!touchSelCtx) return;
+        touchSelCtx.active = true;
+        body.style.webkitUserSelect = 'none';
+        bridgeMouse('mousedown', touchSelCtx.startX, touchSelCtx.startY);
+      }, 400)
+    };
+  }, { passive: true });
+
+  body.addEventListener('touchmove', function (e) {
+    if (!touchSelCtx) return;
+    const t = e.touches[0];
+    const dx = t.clientX - touchSelCtx.startX;
+    const dy = t.clientY - touchSelCtx.startY;
+    if (!touchSelCtx.active) {
+      if (dx * dx + dy * dy > 144) {  // 移动超 12px → 判定为滚动，放弃长按拖选
+        clearTimeout(touchSelCtx.timer);
+        touchSelCtx = null;
+      }
+      return;
+    }
+    e.preventDefault();  // 拖选模式下阻止页面滚动
+    bridgeMouse('mousemove', t.clientX, t.clientY);
+  }, { passive: false });
+
+  const finishTouchSel = function (x, y) {
+    if (!touchSelCtx) return;
+    if (touchSelCtx.active) {
+      bridgeMouse('mouseup', x, y);
+      body.style.webkitUserSelect = '';
+    }
+    clearTimeout(touchSelCtx.timer);
+    touchSelCtx = null;
+  };
+  body.addEventListener('touchend', function (e) {
+    if (!touchSelCtx) return;
+    const t = e.changedTouches[0];
+    finishTouchSel(t ? t.clientX : touchSelCtx.startX, t ? t.clientY : touchSelCtx.startY);
+  }, { passive: true });
+  body.addEventListener('touchcancel', function () {
+    finishTouchSel(touchSelCtx ? touchSelCtx.startX : 0, touchSelCtx ? touchSelCtx.startY : 0);
+  }, { passive: true });
 }
