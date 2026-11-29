@@ -568,7 +568,9 @@ AstroKnot/
         │
         ├── core/                  # 内核
         │   ├── init.js            #   TinyMCE 7 初始化 & 事件绑定
-        │   ├── editor-events.js   #   编辑器事件（右键/拖放/搜索/缩放）
+        │   ├── editor-events.js   #   编辑器事件（右键/拖放/搜索/缩放/截图粘贴）
+        │   ├── annotations.js     #   文字批注（半透明高亮 + 富文本便签卡片）
+        │   ├── table-resize.js    #   表格列宽/行高拖拽调整
         │   ├── code-blocks.js     #   代码块 & Monaco Editor
         │   ├── formula.js         #   公式编辑器（LaTeX + MathLive）
         │   ├── video-editor.js    #   视频编辑器
@@ -857,23 +859,13 @@ AstroKnot-Data/
 
 ## 部署版本
 
-AstroKnot 提供两个版本：
+AstroKnot 提供桌面版：
 
 ### 桌面版（推荐）
 
 - **路径**：项目根目录（`main.js`, `index.html`, `AstroKnot.js`）
 - **启动**：`npm start` 或直接运行打包后的 `.exe`
 - **特性**：完整功能，包括文件系统访问、本地存储、全屏模式、无边框窗口
-
-### Web 版
-
-- **路径**：`web_version/` 目录
-- **启动**：部署到静态服务器或本地 HTTP 服务器
-- **特性**：浏览器访问，支持大部分功能，但受浏览器安全限制（无文件系统直接访问、部分 API 需要适配）
-- **限制**：
-  - 文件保存通过浏览器下载
-  - FFmpeg.wasm 性能受限
-  - 无 Electron IPC 能力
 
 ## License
 
