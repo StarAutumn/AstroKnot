@@ -298,7 +298,8 @@ function _makeSegLine(trunk, segIndex) {
     edgeType: 'fishbone',
     label: seg.label || '',
     labelHidden: seg.labelHidden !== false,
-    customColor: null
+    customColor: null,
+    nameStyle: seg.nameStyle || null
   });
   line.mesh.userData.trunkId = trunk.id;
   line.mesh.userData.segId = seg.id;

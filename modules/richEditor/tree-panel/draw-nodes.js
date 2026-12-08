@@ -6,6 +6,7 @@
 import { appState } from '../../module0_AppState.js';
 import { BASE_NODE_WIDTH, BASE_NODE_HEIGHT, getNodeLayoutSize, isNextStepNode } from '../../2DView/index.js';
 import { _injectCardOverlayStyle } from '../../2DView/interaction/card-overlays.js';
+import { getNameStyle, buildNameFont, drawNameUnderline } from '../../NodeNameStyle.js';
 
 // ── HTML 转纯文本（用于卡片正文摘要） ──
 function _sidebarHtmlToPlain(html) {
@@ -219,7 +220,8 @@ export function syncSidebarCardOverlays(s) {
 function getSidebarNodeWidth(node, scale, ctx) {
   const fontSize = Math.max(10, 14 * scale);
   const padding = 16 * scale;
-  ctx.font = `${fontSize}px system-ui, sans-serif`;
+  // 测量字体与实际绘制一致（名称样式会影响宽度）
+  ctx.font = buildNameFont(node, fontSize);
   const textWidth = ctx.measureText((node && node.name) || '').width;
   return Math.max(BASE_NODE_WIDTH * scale, textWidth + padding * 2);
 }
@@ -325,11 +327,14 @@ export function drawSidebarNode(x, y, node, s, selected = false, alpha = 1, high
 
   ctx.shadowColor = 'transparent';
   ctx.shadowBlur = 0;
-  ctx.fillStyle = isCurrentlyEditing ? '#00ff88' : selected ? '#000' : highlighted ? '#00ffff' : connectedStep ? '#CCAAFF' : connected ? '#00ffff' : '#c0f0ff';
-  ctx.font = `${fontSize}px system-ui, sans-serif`;
+  // 名称自定义色优先（名称属性设置），否则按状态配色
+  const nameStyle = getNameStyle(node);
+  ctx.fillStyle = nameStyle.color || (isCurrentlyEditing ? '#00ff88' : selected ? '#000' : highlighted ? '#00ffff' : connectedStep ? '#CCAAFF' : connected ? '#00ffff' : '#c0f0ff');
+  ctx.font = buildNameFont(nameStyle, fontSize);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(node.name || '', w / 2, h / 2);
+  if (nameStyle.underline) drawNameUnderline(ctx, node.name || '', w / 2, h / 2, fontSize, ctx.fillStyle);
   ctx.restore();
 }
 

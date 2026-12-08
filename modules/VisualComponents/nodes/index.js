@@ -28,5 +28,6 @@ export {
   createNodeMesh,
   updateNodeVisuals,
   destroyNodeMesh,
-  destroyNodeMeshImmediate
+  destroyNodeMeshImmediate,
+  refreshNodeLabel
 } from './mesh.js';

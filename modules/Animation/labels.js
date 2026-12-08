@@ -4,6 +4,7 @@
 // ============================================================
 import * as THREE from 'three';
 import { appState } from '../module0_AppState.js';
+import { getNameStyle } from '../NodeNameStyle.js';
 import { renderLabelCanvas, LABEL_BASE_SCALE } from '../VisualComponents/nodes/label-canvas.js';
 
 // ── 按距离排序标签 z-index：距离近的 z-index 高，避免远处标签遮挡近处元素 ──
@@ -32,7 +33,8 @@ export function _setLabelVisible(obj, shouldShow, borderColor) {
 
 // 重绘标签 Sprite 纹理（更新边框颜色；绘制统一走 label-canvas.js 共享渲染，保留折叠徽标 a/b）
 function _redrawLabelSprite(sprite, text, borderColor) {
-  const { canvas, bgW, bgH } = renderLabelCanvas(text, sprite.userData._labelBadge || null, borderColor);
+  const node = appState.nodeMap.get(sprite.userData._labelNodeId);
+  const { canvas, bgW, bgH } = renderLabelCanvas(text, sprite.userData._labelBadge || null, borderColor, getNameStyle(node));
 
   if (sprite.material.map) sprite.material.map.dispose();
   sprite.material.map = new THREE.CanvasTexture(canvas);

@@ -7,6 +7,7 @@
 // ============================================================
 
 import { appState } from '../../module0_AppState.js';
+import { getNameStyle, buildNameFont, drawNameUnderline } from '../../NodeNameStyle.js';
 import {
   ctx, transform,
   BASE_NODE_HEIGHT,
@@ -124,11 +125,14 @@ export function drawNode(x, y, node, selected = false, alpha = 1, connected = fa
 
   ctx.shadowColor = 'transparent';
   ctx.shadowBlur = 0;
-  ctx.fillStyle = selected ? '#000' : connectedStep ? '#CCAAFF' : connected ? '#00ffff' : '#c0f0ff';
-  ctx.font = `${fontSize}px system-ui, sans-serif`;
+  // 名称自定义色优先（名称属性设置），否则按选中/连接状态配色
+  const nameStyle = getNameStyle(node);
+  ctx.fillStyle = nameStyle.color || (selected ? '#000' : connectedStep ? '#CCAAFF' : connected ? '#00ffff' : '#c0f0ff');
+  ctx.font = buildNameFont(nameStyle, fontSize);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(node.name || '', w / 2, h / 2);
+  if (nameStyle.underline) drawNameUnderline(ctx, node.name || '', w / 2, h / 2, fontSize, ctx.fillStyle);
 
   // 悬停节点：右框中点（文本子节点）、下框中点（步骤子节点）显示带圆圈“+”
   if (node.id && node.id === hoveredNodeId && !isFreeDrawing && !isBoxSelecting) {

@@ -4,6 +4,7 @@
 // ============================================================
 import * as THREE from 'three';
 import { appState } from '../../module0_AppState.js';
+import { getNameStyle } from '../../NodeNameStyle.js';
 import { saveCurrentProjectData } from '../../TreeData/index.js';
 import { renderLabelCanvas, LABEL_BASE_SCALE } from './label-canvas.js';
 
@@ -120,7 +121,8 @@ function _startLabelRenameSprite(node) {
 
 // 更新 Sprite 标签的纹理文字（保留折叠徽标状态）
 function _updateLabelSpriteTexture(sprite, text) {
-  const { canvas, bgW, bgH } = renderLabelCanvas(text, sprite.userData._labelBadge || null);
+  const node = appState.nodeMap.get(sprite.userData._labelNodeId);
+  const { canvas, bgW, bgH } = renderLabelCanvas(text, sprite.userData._labelBadge || null, null, getNameStyle(node));
 
   if (sprite.material.map) sprite.material.map.dispose();
   sprite.material.map = new THREE.CanvasTexture(canvas);

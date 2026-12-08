@@ -7,11 +7,14 @@ import { appState } from '../module0_AppState.js';
 import { getVersionDecay } from '../versionGraph/versionAtmosphere.js';
 import { _SIMPLE_COL_SEL, _SIMPLE_COL_STEP, _SIMPLE_COL_CONN, _SIMPLE_COL_DEFAULT, _FIXED_COL_STEP, _FIXED_COL_CONN, _camForward, _tmpToNode, _tmpColor, _tmpRingColor } from './share.js';
 import { _setLabelVisible } from './labels.js';
+import { getSelFocusEdgeAlpha, getSelFocusNodeDim3D } from '../SelectionFocus.js';
 
 export function updateLines(tm) {
   // ========== 连线更新 ==========
   for (let it of appState.lineItems) {
     if (it.line.mesh.visible) it.line.update(tm);
+    // 选中聚焦：非直连连线整体按 50% 半透明（光晕/粒子每帧漏斗乘系数）
+    const _dimF = getSelFocusEdgeAlpha(it.line.mesh.userData.startId, it.line.mesh.userData.endId);
     const isConnectedLine = appState.connectedLineItems ? appState.connectedLineItems.has(it) : false;
     const isConnectedStepLine = appState.connectedStepLineItems ? appState.connectedStepLineItems.has(it) : false;
     // 状态缓存：状态未变时跳过 setHex（避免每帧重复 uniform 上传）
@@ -41,15 +44,15 @@ export function updateLines(tm) {
         }
       }
       if (!appState._lineToggleAnimActive && !appState.transitionActive && !appState._arrangeAnimLineControl) {
-        it.line.glowTube.material.opacity = (isConnectedStepLine || isConnectedLine)
+        it.line.glowTube.material.opacity = ((isConnectedStepLine || isConnectedLine)
           ? Math.max(appState.lineGlowOpacity ?? 1, 0.4)
-          : (appState.lineGlowOpacity ?? 1);
+          : (appState.lineGlowOpacity ?? 1)) * _dimF;
       }
     }
     if (it.line.particlePoints) {
       const ppMat = it.line.particlePoints.material;
       const tpMat = it.line.trailPointsMerged?.material;
-      if (!appState._lineToggleAnimActive && !appState.transitionActive && !appState._arrangeAnimLineControl) ppMat.opacity = 1.0;
+      if (!appState._lineToggleAnimActive && !appState.transitionActive && !appState._arrangeAnimLineControl) ppMat.opacity = 1.0 * _dimF;
       if (it.line._lastParticleState !== newState) {
         it.line._lastParticleState = newState;
         if (isConnectedStepLine) {
@@ -273,19 +276,21 @@ if (!appState.simple3D) {
       if (obj.ring) {
         obj.ring.visible = showReducedEffects && appState.ringVisible !== false && obj.mesh.visible;
       }
+      // 选中聚焦：非直连节点 LOD 光环同步变暗
+      const _selDimF = getSelFocusNodeDim3D(id);
       if (obj.glowSphere) {
         // 远距离用 opacity 渐变避免硬切换跳变
-        const lodOpacity = showFullEffects ? appState.nodeGlowOpacity : 0;
+        const lodOpacity = (showFullEffects ? appState.nodeGlowOpacity : 0) * _selDimF;
         obj.glowSphere.material.opacity = lodOpacity;
         obj.glowSphere.visible = lodOpacity > 0 && obj.mesh.visible;
       }
       if (obj.glowRing) {
-        const lodOpacity = showFullEffects ? appState.ringGlowOpacity : 0;
+        const lodOpacity = (showFullEffects ? appState.ringGlowOpacity : 0) * _selDimF;
         obj.glowRing.material.opacity = lodOpacity;
         obj.glowRing.visible = lodOpacity > 0 && appState.ringVisible !== false && obj.mesh.visible;
       }
       if (obj.surfaceGlowSphere) {
-        const lodOpacity = showReducedEffects ? appState.surfaceGlowOpacity : 0;
+        const lodOpacity = (showReducedEffects ? appState.surfaceGlowOpacity : 0) * _selDimF;
         obj.surfaceGlowSphere.material.opacity = lodOpacity;
         obj.surfaceGlowSphere.visible = lodOpacity > 0 && obj.mesh.visible;
       }

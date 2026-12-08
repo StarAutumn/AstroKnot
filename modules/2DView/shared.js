@@ -3,6 +3,8 @@
 //  所有模块级变量集中管理，避免循环依赖
 // ============================================================
 
+import { buildNameFont } from '../NodeNameStyle.js';
+
 // -------- Canvas & 容器 --------
 export let canvas, ctx;
 export let container;
@@ -157,7 +159,8 @@ export function getNodeWidth(node, scale) {
   const fontSize = Math.max(10, 14 * scale);
   if (!_measureCanvas) _measureCanvas = document.createElement('canvas');
   const mctx = _measureCanvas.getContext('2d');
-  mctx.font = `${fontSize}px system-ui, sans-serif`;
+  // 名称宽度测量必须与实际绘制字体一致（名称样式：衬线/加粗会改变宽度）
+  mctx.font = buildNameFont(node, fontSize);
   const textW = mctx.measureText(text).width;
   const padding = 24 * scale; // 左右内边距
   const width = Math.max(base, textW + padding);

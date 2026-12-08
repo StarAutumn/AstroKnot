@@ -6,8 +6,9 @@ import { appState } from '../module0_AppState.js';
 import { rebuildAllLines } from '../VisualComponents/index.js';
 import { saveCurrentProjectData } from '../TreeData/index.js';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { saveFishboneSegLabel, setFishboneSegColor, deleteFishboneSegmentWithHistory } from '../Fishbone/ops.js';
+import { saveFishboneSegLabel, setFishboneSegColor, deleteFishboneSegmentWithHistory, getFishboneSegNameStyle, saveFishboneSegNameStyle } from '../Fishbone/ops.js';
 import { highlightFishboneSeg, clearFishboneSegHighlight } from '../Fishbone/render3d.js';
+import { getNameCssText } from '../NodeNameStyle.js';
 
 // 连线信息提示框（全局单例）
 const lineTooltip = document.createElement('div');
@@ -65,10 +66,46 @@ function showLineTooltip(x, y, userData, zIndexOverride) {
   }
   const currentLabel = label || '点击添加标签';
 
+  // ── 名称属性：解析当前连线标签样式（树→后备存储 / 跨层→edge / 鱼骨→段元数据） ──
+  const _curNS = (function () {
+    if (userData.edgeType === 'fishbone') return getFishboneSegNameStyle(userData) || {};
+    if (userData.edgeType === 'cross') { const e = _getCrossEdge(userData); return (e && e.nameStyle) || {}; }
+    const _meta = appState.treeEdgeLabels.get(`${userData.startId}->${userData.endId}`);
+    return (_meta && _meta.nameStyle) || {};
+  })();
+
   lineTooltip.innerHTML = `
     <div style="font-size:16px; font-weight:bold; margin-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.2); padding-bottom:4px; display:flex; align-items:center; gap:6px;">
       🏷️ <span class="tooltip-label-text" contenteditable="true" spellcheck="false"
         style="outline:none; min-width:60px; display:inline-block; background:rgba(255,255,255,0.1); border-radius:4px; padding:2px 6px;">${currentLabel}</span>
+      <button id="lineLabelPropsBtn"
+        style="margin-left:auto; background:none; border:none; color:#0ff; font-size:12px; cursor:pointer; padding:0 2px; white-space:nowrap;"
+        title="标签名称样式属性">名称属性 ▾</button>
+    </div>
+    <div id="lineLabelPropsSubMenu"
+      style="display:none; position:absolute; top:34px; right:10px; z-index:20; background:rgba(9,22,31,0.97); border:1px solid rgba(0,255,255,0.6); border-radius:10px; padding:8px 14px; flex-direction:column; gap:7px; box-shadow:0 4px 16px rgba(0,0,0,0.55); min-width:150px;">
+      <label style="display:flex; align-items:center; gap:8px; color:#cfe6ff; font-size:12px;">
+        字体<select id="linePropFontFamily"
+          style="flex:1; background:#07161f; border:1px solid #2c6e7e; color:#eef; padding:2px 4px; border-radius:6px; font-size:12px; cursor:pointer;">
+          <option value="default">默认字体</option>
+          <option value="serif">宋体·衬线</option>
+          <option value="kai">楷体</option>
+          <option value="hei">黑体</option>
+          <option value="yahei">微软雅黑</option>
+          <option value="mono">等宽字体</option>
+          <option value="arial">Arial</option>
+          <option value="georgia">Georgia</option>
+          <option value="comic">圆体·手写</option>
+        </select></label>
+      <label style="display:flex; align-items:center; gap:8px; color:#cfe6ff; font-size:12px; cursor:pointer;">
+        <input type="checkbox" id="linePropBold">加粗</label>
+      <label style="display:flex; align-items:center; gap:8px; color:#cfe6ff; font-size:12px; cursor:pointer;">
+        <input type="checkbox" id="linePropUnderline">下划线</label>
+      <label style="display:flex; align-items:center; gap:8px; color:#cfe6ff; font-size:12px;">
+        颜色<input type="color" id="linePropColor" value="${_curNS.color || '#ffffff'}" data-value="${_curNS.color || ''}"
+          style="width:34px; height:22px; border:1px solid #2c6e7e; border-radius:6px; padding:0; cursor:pointer; background:none;">
+        <button id="linePropColorClear"
+          style="background:none; border:1px solid #2c6e7e; color:#9fc6dd; font-size:11px; cursor:pointer; padding:1px 6px; border-radius:6px;">默认</button></label>
     </div>
     <div style="font-size:12px;">${infoText}</div>
     <div style="margin-top:8px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -101,7 +138,7 @@ function showLineTooltip(x, y, userData, zIndexOverride) {
       const div = document.createElement('div');
       div.textContent = '';
       div.className = 'line-label';
-      div.style.cssText = 'color:#000000;font-size:12px;background:#ffffff;backdrop-filter:blur(6px);padding:2px 10px;border-radius:40px;border:1px solid #cccccc;white-space:nowrap;pointer-events:none;';
+      div.style.cssText = 'color:#000000;font-size:18px;background:#ffffff;backdrop-filter:blur(6px);padding:2px 10px;border-radius:40px;border:1px solid #cccccc;white-space:nowrap;pointer-events:none;' + getNameCssText(lineItem.line.mesh.userData.nameStyle);
       const obj = new CSS2DObject(div);
       // PolylineFlowLine 用 points 数组，SpiralFlowLine 用 start/end
       let mid;
@@ -157,7 +194,12 @@ function showLineTooltip(x, y, userData, zIndexOverride) {
     // 树连线：同步写入后备持久化存储（避免 2D 视图 lineItem 为 null 时丢失）
     if (userData.edgeType === 'tree' && userData.startId && userData.endId) {
       const treeKey = `${userData.startId}->${userData.endId}`;
-      appState.treeEdgeLabels.set(treeKey, { label: finalLabel, labelHidden: false });
+      const prevMeta = appState.treeEdgeLabels.get(treeKey);
+      appState.treeEdgeLabels.set(treeKey, {
+        label: finalLabel,
+        labelHidden: false,
+        nameStyle: (prevMeta && prevMeta.nameStyle) || userData.nameStyle || null
+      });
     }
     if (userData.edgeType === 'cross') {
       const edge = _getCrossEdge(userData);
@@ -223,6 +265,70 @@ function showLineTooltip(x, y, userData, zIndexOverride) {
       if (appState.startFishboneNodeCreate) appState.startFishboneNodeCreate();
     });
     nodeBtn.addEventListener('mousedown', (e) => e.stopPropagation());
+  }
+
+  // ── 名称属性：二级菜单（字体/加粗/下划线/颜色） ──
+  const propsBtn = lineTooltip.querySelector('#lineLabelPropsBtn');
+  const propsSubMenu = lineTooltip.querySelector('#lineLabelPropsSubMenu');
+  if (propsBtn && propsSubMenu) {
+    propsSubMenu.querySelector('#linePropFontFamily').value = _curNS.fontFamily || 'default';
+    propsSubMenu.querySelector('#linePropBold').checked = !!_curNS.bold;
+    propsSubMenu.querySelector('#linePropUnderline').checked = !!_curNS.underline;
+    propsBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      propsSubMenu.style.display = propsSubMenu.style.display === 'flex' ? 'none' : 'flex';
+    });
+    propsBtn.addEventListener('mousedown', (e) => e.stopPropagation());
+    const applyLineProps = function () {
+      const patch = {
+        fontFamily: propsSubMenu.querySelector('#linePropFontFamily').value || 'default',
+        bold: propsSubMenu.querySelector('#linePropBold').checked,
+        underline: propsSubMenu.querySelector('#linePropUnderline').checked,
+        color: propsSubMenu.querySelector('#linePropColor').dataset.value || null
+      };
+      userData.nameStyle = patch;
+      // 按连线类型持久化到对应存储
+      if (userData.edgeType === 'fishbone') {
+        saveFishboneSegNameStyle(userData, patch);
+      } else if (userData.edgeType === 'cross') {
+        const e = _getCrossEdge(userData);
+        if (e) e.nameStyle = patch;
+      } else {
+        const key = `${userData.startId}->${userData.endId}`;
+        const meta = appState.treeEdgeLabels.get(key) || { label: userData.label || '', labelHidden: false };
+        meta.nameStyle = patch;
+        appState.treeEdgeLabels.set(key, meta);
+      }
+      // 3D 标签 div 样式即时生效（无标签时先建占位，写入 mesh.userData 供后续创建用）
+      const lineItem = _getLineItem(userData);
+      if (lineItem) {
+        lineItem.line.mesh.userData.nameStyle = patch;
+        const labelObj = ensureLabelObj(lineItem);
+        // 注意：覆盖 cssText 会抹掉 CSS2DObject 构造时设置的 position:absolute，
+        // 必须补回，否则标签退化为 static 块级元素铺满整行（白色长条）
+        labelObj.element.style.cssText = 'position:absolute;color:#000000;font-size:18px;background:#ffffff;backdrop-filter:blur(6px);padding:2px 10px;border-radius:40px;border:1px solid #cccccc;white-space:nowrap;pointer-events:none;' + getNameCssText(patch);
+        labelObj.visible = lineItem.line.mesh.visible && appState.showAllLabels;
+      }
+      saveCurrentProjectData();
+      if (appState.is2DView && appState.refresh2DView) appState.refresh2DView();
+      if (appState.refreshTreePanel) appState.refreshTreePanel();
+    };
+    ['linePropFontFamily', 'linePropBold', 'linePropUnderline'].forEach(function (id) {
+      const el = propsSubMenu.querySelector('#' + id);
+      if (el) el.addEventListener('change', applyLineProps);
+    });
+    const nsColor = propsSubMenu.querySelector('#linePropColor');
+    if (nsColor) {
+      nsColor.addEventListener('input', function () { this.dataset.value = this.value; });
+      nsColor.addEventListener('change', applyLineProps);
+      const clearBtn = propsSubMenu.querySelector('#linePropColorClear');
+      if (clearBtn) clearBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        nsColor.value = '#ffffff';
+        nsColor.dataset.value = '';
+        applyLineProps();
+      });
+    }
   }
   const colorPicker = lineTooltip.querySelector('#lineColorPicker');
   const resetBtn = lineTooltip.querySelector('#lineColorReset');

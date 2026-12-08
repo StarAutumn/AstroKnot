@@ -5,6 +5,7 @@
 import { appState } from '../module0_AppState.js';
 import { hideContextMenu } from '../module8_ContextMenu.js';
 import { isNextStepNode } from '../2DView/Layout.js';
+import { applySelectionFocus3D } from '../SelectionFocus.js';
 
 // ==================== 选中操作 ====================
 
@@ -19,6 +20,7 @@ export function clearSelected() {
   appState.connectedLineItems = new Set();
   appState.connectedStepLineItems = new Set();
   updateSelectionUI();
+  applySelectionFocus3D(); // 选中聚焦变暗：清空选中时恢复全部不透明
   hideContextMenu();
 }
 
@@ -77,6 +79,8 @@ export function computeConnectedHighlight() {
       }
     }
   }
+  // 选中聚焦变暗：选区变化时同步应用/恢复 3D 节点与连线透明度
+  applySelectionFocus3D();
 }
 
 /**

@@ -12,6 +12,7 @@ import { BASE_NODE_HEIGHT, getNodeWidth, canvas, transform } from '../2DView/sha
 import { createNodeMesh, destroyNodeMesh, removeLinesForNodes, updateLinesVis } from '../VisualComponents/index.js';
 import { canvasToWorld } from '../2DView/interaction/coordinate-utils.js';
 import { draw, mark2DDirty } from '../2DView/render/index.js';
+import { getNameCssText } from '../NodeNameStyle.js';
 import {
   rebuildFishbone3D, findFishboneSegLine, refreshFishboneSeg, clearFishboneSegHighlight,
   trunkPointTo3D, FISHBONE_3D_SCALE, setFishboneTrunkOpacity, fishboneLayerY,
@@ -41,6 +42,28 @@ export function saveFishboneSegLabel(userData, finalLabel) {
   if (!hit) return;
   hit.seg.label = finalLabel;
   hit.seg.labelHidden = false;
+  saveCurrentProjectData();
+}
+
+// 读取鱼骨段标签名称样式（名称属性二级菜单）
+export function getFishboneSegNameStyle(userData) {
+  const hit = _locateSeg(userData);
+  return (hit && hit.seg.nameStyle) || null;
+}
+
+// 保存鱼骨段标签名称样式（同步到连线 mesh.userData 与标签 div）
+export function saveFishboneSegNameStyle(userData, nameStyle) {
+  const hit = _locateSeg(userData);
+  if (!hit) return;
+  hit.seg.nameStyle = nameStyle || null;
+  const line = findFishboneSegLine(userData.trunkId, userData.segId);
+  if (line) {
+    line.mesh.userData.nameStyle = hit.seg.nameStyle;
+    if (line.labelObj && line.labelObj.element) {
+      // 覆盖 cssText 需补回 position:absolute（CSS2DObject 构造时的一次性内联样式）
+    line.labelObj.element.style.cssText = 'position:absolute;color:#000000;font-size:18px;background:#ffffff;backdrop-filter:blur(6px);padding:2px 10px;border-radius:40px;border:1px solid #cccccc;white-space:nowrap;pointer-events:none;' + getNameCssText(hit.seg.nameStyle);
+    }
+  }
   saveCurrentProjectData();
 }
 

@@ -4,6 +4,7 @@
 //  - 主绘制 drawSidebar2D、视图刷新、键盘平移（帧率解耦）
 // ============================================================
 import { appState } from '../../module0_AppState.js';
+import { buildNameFont, drawNameUnderline } from '../../NodeNameStyle.js';
 import {
   layoutTree, assignCoordinates, extractNodePositions,
   resolveNodeOverlaps, resolveNodeLineOverlaps,
@@ -179,11 +180,13 @@ function drawSidebarTreeRecursive(layout, positionMap, s, parentCollapsedProgres
       const edgeLabel = lineItem?.line.mesh.userData.label || treeMeta?.label;
       const edgeLabelHidden = lineItem?.line.mesh.userData.labelHidden ?? treeMeta?.labelHidden ?? true;
       if (edgeLabel && !edgeLabelHidden && appState.showAllLabels) {
-        s.ctx.fillStyle = '#ffd966';
-        s.ctx.font = '11px system-ui, sans-serif';
+        const lblStyle = lineItem?.line.mesh.userData.nameStyle || treeMeta?.nameStyle || null;
+        s.ctx.fillStyle = (lblStyle && lblStyle.color) || '#ffd966';
+        s.ctx.font = buildNameFont(lblStyle, 16.5);
         s.ctx.textAlign = 'center';
         s.ctx.textBaseline = 'middle';
-        s.ctx.fillText(edgeLabel, labelMidX, labelMidY - 8);
+        s.ctx.fillText(edgeLabel, labelMidX, labelMidY - 12);
+        if (lblStyle && lblStyle.underline) drawNameUnderline(s.ctx, edgeLabel, labelMidX, labelMidY - 12, 16.5, s.ctx.fillStyle);
       }
     }
     drawSidebarTreeRecursive(child, positionMap, s, effectiveProgress, false, layerNodeIds, deferredCards);
@@ -257,11 +260,13 @@ function drawSidebarCrossEdges(positionMap, s, layerNodeIds = null) {
         const midPt = getSidebarPolylineThirdSegmentMidpoint(points);
         s.ctx.save();
         s.ctx.globalAlpha = edgeAlpha;
-        s.ctx.fillStyle = '#ffd966';
-        s.ctx.font = '11px system-ui, sans-serif';
+        const lblStyle = edge.nameStyle || null;
+        s.ctx.fillStyle = (lblStyle && lblStyle.color) || '#ffd966';
+        s.ctx.font = buildNameFont(lblStyle, 16.5);
         s.ctx.textAlign = 'center';
         s.ctx.textBaseline = 'middle';
-        s.ctx.fillText(edge.label, midPt.x, midPt.y - 8);
+        s.ctx.fillText(edge.label, midPt.x, midPt.y - 12);
+        if (lblStyle && lblStyle.underline) drawNameUnderline(s.ctx, edge.label, midPt.x, midPt.y - 12, 16.5, s.ctx.fillStyle);
         s.ctx.restore();
       }
     } else {
@@ -271,11 +276,13 @@ function drawSidebarCrossEdges(positionMap, s, layerNodeIds = null) {
         const midY = (y1 + y2) / 2;
         s.ctx.save();
         s.ctx.globalAlpha = edgeAlpha;
-        s.ctx.fillStyle = '#ffd966';
-        s.ctx.font = '11px system-ui, sans-serif';
+        const lblStyle = edge.nameStyle || null;
+        s.ctx.fillStyle = (lblStyle && lblStyle.color) || '#ffd966';
+        s.ctx.font = buildNameFont(lblStyle, 16.5);
         s.ctx.textAlign = 'center';
         s.ctx.textBaseline = 'middle';
-        s.ctx.fillText(edge.label, midX, midY - 8);
+        s.ctx.fillText(edge.label, midX, midY - 12);
+        if (lblStyle && lblStyle.underline) drawNameUnderline(s.ctx, edge.label, midX, midY - 12, 16.5, s.ctx.fillStyle);
         s.ctx.restore();
       }
     }

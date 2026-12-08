@@ -3,6 +3,8 @@
 // ============================================================
 
 import { appState } from '../../module0_AppState.js';
+import { buildNameFont, drawNameUnderline } from '../../NodeNameStyle.js';
+import { getSelFocusNodeAlpha, getSelFocusEdgeAlpha } from '../../SelectionFocus.js';
 import { countDescendants } from '../../TreeData/data-factory.js';
 import {
   ctx, canvas,
@@ -59,7 +61,7 @@ export function drawTreeRecursive(layout, positionMap, parentCollapsedProgress =
       if (_isRectInViewport(pos.x, pos.y, nodeW, nodeH)) {
         // 节点透明度：统一走 getNodeVisibilityAlpha（祖先折叠动画链 + 鱼骨支路折叠隐藏/动画），
         // 2D 卡片显隐与树连线 / 命中判定保持一致
-        const nodeAlpha = getNodeVisibilityAlpha(nodeId);
+        const nodeAlpha = getNodeVisibilityAlpha(nodeId) * getSelFocusNodeAlpha(nodeId);
         const hasCross = nodeId ? hasCrossEdges(nodeId) : false;
         // 折叠节点：右下角显示 a/b 徽标（a=直接子节点数，b=全部后代节点数）
         const collapsedBadge = isCurrentlyCollapsed && node.children?.length
@@ -133,7 +135,7 @@ export function drawTreeRecursive(layout, positionMap, parentCollapsedProgress =
     // 连线透明度：两端节点统一走 getNodeVisibilityAlpha（祖先折叠动画链 + 鱼骨支路折叠隐藏/动画），
     // 与卡片显隐/命中判定/3D 树连线保持一致
     const parentAlpha = nodeId ? getNodeVisibilityAlpha(nodeId) : 1;
-    const childAlpha = Math.min(parentAlpha, getNodeVisibilityAlpha(child.node.id)) * _getAnim2DLineAlpha();
+    const childAlpha = Math.min(parentAlpha, getNodeVisibilityAlpha(child.node.id)) * _getAnim2DLineAlpha() * getSelFocusEdgeAlpha(nodeId, child.node.id);
     const childInLayer = isNodeInCurrentLayer(child.node.id);
     const edgeData = { edgeType: 'tree', startId: nodeId, endId: child.node.id, label: '', labelHidden: true, customColor: customColorHex };
     const dashPattern = isStepNode ? [8, 3, 2, 3] : [];
@@ -198,12 +200,14 @@ export function drawTreeRecursive(layout, positionMap, parentCollapsedProgress =
         const edgeLabel = lineItem?.line.mesh.userData.label || treeMeta?.label;
         const edgeLabelHidden = lineItem?.line.mesh.userData.labelHidden ?? treeMeta?.labelHidden ?? true;
         if (edgeLabel && !edgeLabelHidden && appState.showAllLabels && childAlpha > 0.01) {
+          const lblStyle = lineItem?.line.mesh.userData.nameStyle || treeMeta?.nameStyle || null;
           ctx.globalAlpha = Math.min(1, childAlpha);   // 标签随连线透明度显隐（鱼骨折叠/普通折叠动画）
-          ctx.fillStyle = '#ffd966';
-          ctx.font = '11px system-ui, sans-serif';
+          ctx.fillStyle = (lblStyle && lblStyle.color) || '#ffd966';
+          ctx.font = buildNameFont(lblStyle, 16.5);
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(edgeLabel, labelMidX, labelMidY - 8);
+          ctx.fillText(edgeLabel, labelMidX, labelMidY - 12);
+          if (lblStyle && lblStyle.underline) drawNameUnderline(ctx, edgeLabel, labelMidX, labelMidY - 12, 16.5, ctx.fillStyle);
           ctx.globalAlpha = 1;
         }
       }
@@ -269,7 +273,7 @@ export function drawCrossEdges(positionMap) {
     if (!sourceInLayer || !targetInLayer) continue;
     const sourceAlpha = getNodeVisibilityAlpha(edge.source);
     const targetAlpha = getNodeVisibilityAlpha(edge.target);
-    const edgeAlpha = Math.min(sourceAlpha, targetAlpha) * _getAnim2DLineAlpha();
+    const edgeAlpha = Math.min(sourceAlpha, targetAlpha) * _getAnim2DLineAlpha() * getSelFocusEdgeAlpha(edge.source, edge.target);
     if (edgeAlpha <= 0) continue;
     const sourcePos = _getAnim2DPos(edge.source, positionMap.get(edge.source));
     const targetPos = _getAnim2DPos(edge.target, positionMap.get(edge.target));
@@ -338,12 +342,16 @@ export function drawCrossEdges(positionMap) {
       const edgeLabel = lineItem?.line.mesh.userData.label || edge.label;
       const edgeLabelHidden = lineItem?.line.mesh.userData.labelHidden ?? edge.labelHidden;
       if (edgeLabel && !edgeLabelHidden && appState.showAllLabels) {
+        const lblStyle = lineItem?.line.mesh.userData.nameStyle || edge.nameStyle || null;
         const midPt = getPolylineThirdSegmentMidpoint(points);
-        ctx.fillStyle = '#ffd966';
-        ctx.font = '11px system-ui, sans-serif';
+        ctx.globalAlpha = Math.min(1, edgeAlpha);   // 标签随连线透明度显隐（含选中聚焦变暗）
+        ctx.fillStyle = (lblStyle && lblStyle.color) || '#ffd966';
+        ctx.font = buildNameFont(lblStyle, 16.5);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(edgeLabel, midPt.x, midPt.y - 8);
+        ctx.fillText(edgeLabel, midPt.x, midPt.y - 12);
+        if (lblStyle && lblStyle.underline) drawNameUnderline(ctx, edgeLabel, midPt.x, midPt.y - 12, 16.5, ctx.fillStyle);
+        ctx.globalAlpha = 1;
       }
     } else {
       drawLine(x1, y1, x2, y2, edgeAlpha, strokeColor, edgeData, [6, 4], isCrossEndConnected, crossGlowColor);
@@ -351,13 +359,17 @@ export function drawCrossEdges(positionMap) {
       const edgeLabel = lineItem?.line.mesh.userData.label || edge.label;
       const edgeLabelHidden = lineItem?.line.mesh.userData.labelHidden ?? edge.labelHidden;
       if (edgeLabel && !edgeLabelHidden && appState.showAllLabels) {
+        const lblStyle = lineItem?.line.mesh.userData.nameStyle || edge.nameStyle || null;
         const midX = (x1 + x2) / 2;
         const midY = (y1 + y2) / 2;
-        ctx.fillStyle = '#ffd966';
-        ctx.font = '11px system-ui, sans-serif';
+        ctx.globalAlpha = Math.min(1, edgeAlpha);   // 标签随连线透明度显隐（含选中聚焦变暗）
+        ctx.fillStyle = (lblStyle && lblStyle.color) || '#ffd966';
+        ctx.font = buildNameFont(lblStyle, 16.5);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(edgeLabel, midX, midY - 8);
+        ctx.fillText(edgeLabel, midX, midY - 12);
+        if (lblStyle && lblStyle.underline) drawNameUnderline(ctx, edgeLabel, midX, midY - 12, 16.5, ctx.fillStyle);
+        ctx.globalAlpha = 1;
       }
     }
   }

@@ -4,6 +4,8 @@
 //  支持折叠徽标 a/b：a=直接子节点数，b=全部后代数（样式与 2D 徽标一致）
 // ============================================================
 
+import { buildNameFont, drawNameUnderline } from '../../NodeNameStyle.js';
+
 export const LABEL_FONT_SIZE = 28;   // 名字字号
 export const LABEL_PAD_X = 20;       // 名字左右内边距
 export const LABEL_PAD_Y = 8;        // 名字上下内边距
@@ -16,16 +18,16 @@ export const LABEL_BASE_SCALE = 0.02; // Sprite 基础缩放
  * @param {string|null} borderColor 名字胶囊边框色（null 用默认灰色；选中态高亮色由 _setLabelVisible 传入）
  * @returns {{canvas: HTMLCanvasElement, bgW: number, bgH: number}}
  */
-export function renderLabelCanvas(text, badge = null, borderColor = null) {
+export function renderLabelCanvas(text, badge = null, borderColor = null, style = null) {
   const fontSize = LABEL_FONT_SIZE;
   const padX = LABEL_PAD_X;
   const padY = LABEL_PAD_Y;
   const bgH = fontSize + padY * 2;
 
-  // 先用临时 canvas 测量文字宽度
+  // 先用临时 canvas 测量文字宽度（字体与实际绘制一致：名称样式会影响宽度）
   const tmpCanvas = document.createElement('canvas');
   const tmpCtx = tmpCanvas.getContext('2d');
-  tmpCtx.font = `${fontSize}px system-ui, sans-serif`;
+  tmpCtx.font = buildNameFont(style, fontSize);
   const textWidth = tmpCtx.measureText(text).width;
   const nameW = Math.max(textWidth + padX * 2, bgH * 2.2);
 
@@ -71,12 +73,13 @@ export function renderLabelCanvas(text, badge = null, borderColor = null) {
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // 名字文字
-  ctx.fillStyle = '#ffffff';
-  ctx.font = `${fontSize}px system-ui, sans-serif`;
+  // 名字文字（名称属性自定义色优先）
+  ctx.fillStyle = (style && style.color) || '#ffffff';
+  ctx.font = buildNameFont(style, fontSize);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(text, nameW / 2, bgH / 2);
+  if (style && style.underline) drawNameUnderline(ctx, text, nameW / 2, bgH / 2, fontSize, '#ffffff');
 
   // 折叠徽标 a/b（名字右侧，垂直居中；配色同 2D _drawCollapsedBadge）
   if (badge) {

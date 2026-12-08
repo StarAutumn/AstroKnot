@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { appState } from '../../module0_AppState.js';
+import { getNameStyle } from '../../NodeNameStyle.js';
 import {
   _getSharedGlowSphereTex,
   _getSharedGlowRingTex,
@@ -34,7 +35,8 @@ export function labelAnimScale(label, f) {
 }
 
 function _createLabelSprite(text, nodeId) {
-  const { canvas, bgW, bgH } = renderLabelCanvas(text, null);
+  const node = appState.nodeMap.get(nodeId);
+  const { canvas, bgW, bgH } = renderLabelCanvas(text, null, null, getNameStyle(node));
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.needsUpdate = true;
@@ -80,7 +82,7 @@ export function updateNodeLabelBadge(nodeId, badge) {
   const isConnected = !isSel && (appState.connectedNodeIds ? appState.connectedNodeIds.has(nodeId) : false);
   const isConnectedStep = !isSel && !isConnected && (appState.connectedStepNodeIds ? appState.connectedStepNodeIds.has(nodeId) : false);
   const borderColor = isSel ? '#FFD700' : isConnectedStep ? '#AA44FF' : isConnected ? '#4488FF' : '#aaddff';
-  const { canvas, bgW, bgH } = renderLabelCanvas(text, badge || null, borderColor);
+  const { canvas, bgW, bgH } = renderLabelCanvas(text, badge || null, borderColor, getNameStyle(appState.nodeMap.get(nodeId)));
   if (sprite.material.map) sprite.material.map.dispose();
   sprite.material.map = new THREE.CanvasTexture(canvas);
   sprite.material.needsUpdate = true;
@@ -92,6 +94,14 @@ export function updateNodeLabelBadge(nodeId, badge) {
   // 同步 Animation/labels.js 的重绘缓存（_setLabelVisible 按缓存判断是否重绘）
   sprite._lastBorder = borderColor;
   sprite._lastLabelName = text;
+}
+
+// 按当前文本与折叠徽标重绘节点 3D 标签纹理（名称样式变更时调用）
+export function refreshNodeLabel(nodeId) {
+  const obj = appState.nodeMeshes.get(nodeId);
+  const sprite = obj?.label;
+  if (!sprite) return;
+  updateNodeLabelBadge(nodeId, sprite.userData._labelBadge || null);
 }
 
 // ==================== 节点几何体 ====================

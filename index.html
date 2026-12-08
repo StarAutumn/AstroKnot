@@ -15,7 +15,7 @@
       "imports": {
         "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
         "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/",
-        "@soundtouchjs/audio-worklet": "https://cdn.jsdelivr.net/npm/@soundtouchjs/audio-worklet@2.0.3/.dist/index.js",
+        "@soundtouchjs/audio-worklet": "lib/soundtouch-processor.js",
         "@ffmpeg/ffmpeg": "https://unpkg.com/@ffmpeg/ffmpeg@0.12.15/dist/esm/index.js",
         "@ffmpeg/util": "https://unpkg.com/@ffmpeg/util@0.12.2/dist/esm/index.js",
         "pdfjs-dist": "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs",
@@ -31,12 +31,16 @@
                     oiint: ['\\mathop{\\unicode{x222F}\\vphantom{\\oint}}\\limits'],
                     oiiint: ['\\mathop{\\unicode{x2230}\\vphantom{\\oint}}\\limits']
                 }
-            }
+            },
+            chtml: { fontURL: 'lib/katex-fonts/' }  // 公式字体本地化（离线可用）
         };
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+    <script src="lib/mathjax-tex-chtml.js" id="MathJax-script" async></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/mathlive"></script>
+    <script defer src="lib/mathlive.min.js"></script>
+    <!-- MathLive 静态字体注册：KaTeX @font-face（url(fonts/...) 相对本 css → lib/fonts/），
+         其中 --ML__static-fonts:true 令 MathLive 跳过运行时字体抓取（不再依赖 fontsDirectory） -->
+    <link rel="stylesheet" href="lib/mathlive-fonts.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 
     <!-- 主样式表（拆分） -->
@@ -56,22 +60,22 @@
     <script src="https://unpkg.com/wavesurfer.js@7/dist/plugins/regions.min.js"></script>
 
     <!-- 拼音标注库 pinyin-pro -->
-    <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.27.0/dist/index.js"></script>
+    <script src="lib/pinyin-pro.js"></script>
 
     <!-- 简繁转换库 opencc-js -->
-    <script src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.min.js"></script>
+    <script src="lib/opencc-js.min.js"></script>
 
     <!-- 图片裁剪库 Cropper.js (MIT) -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
+    <link rel="stylesheet" href="lib/cropper.min.css">
+    <script src="lib/cropper.min.js"></script>
 
     <!-- ECharts 图表库 (Apache-2.0) -->
-    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+    <script src="lib/echarts.min.js"></script>
 
     <!-- Reveal.js 幻灯片演示 (MIT) -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/theme/black.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.min.js"></script>
+    <link rel="stylesheet" href="lib/reveal.css">
+    <link rel="stylesheet" href="lib/reveal-theme-black.css">
+    <script src="lib/reveal.min.js"></script>
 
     <!-- Univer 表格编辑器 (Apache-2.0) -->
     <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
@@ -85,7 +89,7 @@
     <script src="https://unpkg.com/@univerjs/preset-sheets-sort@0.25.0/lib/umd/index.js"></script>
     <script src="https://unpkg.com/@univerjs/preset-sheets-sort@0.25.0/lib/umd/locales/zh-CN.js"></script>
     <script src="https://unpkg.com/@univerjs/preset-sheets-find-replace@0.25.0/lib/umd/index.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="lib/marked.min.js"></script>
     <script src="https://unpkg.com/@univerjs/preset-sheets-find-replace@0.25.0/lib/umd/locales/zh-CN.js"></script>
     <script src="https://unpkg.com/@univerjs/preset-sheets-conditional-formatting@0.25.0/lib/umd/index.js"></script>
     <script
@@ -109,10 +113,10 @@
     <link rel="stylesheet" href="https://unpkg.com/@univerjs/preset-sheets-thread-comment@0.25.0/lib/index.css">
 
     <!-- docx-preview Word文档预览 (MIT) — 依赖 JSZip 解压 docx，必须先加载 -->
-    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.3/dist/docx-preview.min.js"></script>
+    <script src="lib/jszip.min.js"></script>
+    <script src="lib/docx-preview.min.js"></script>
     <!-- lunar-javascript 农历/节气/节日 (MIT) — UMD，挂载 Solar/Lunar 到 window -->
-    <script src="https://cdn.jsdelivr.net/npm/lunar-javascript/lunar.js"></script>
+    <script src="lib/lunar.js"></script>
 </head>
 
 <body>
@@ -1691,6 +1695,34 @@
                 title="重命名">✏️</button>
             <input type="text" id="contextRenameInput" placeholder="新名称" autocomplete="off"
                 style="display:none; flex:1; background:#07161f; border:1px solid #2c6e7e; color:#eef; padding:2px 4px; border-radius:12px; font-size:13px; min-width:120px;">
+            <button id="contextNamePropsBtn"
+                style="background:none; border:none; color:#0ff; font-size:12px; cursor:pointer; padding:0 2px; margin-left:auto; white-space:nowrap;"
+                title="名称样式属性">名称属性 ▾</button>
+        </div>
+        <div id="namePropsSubMenu"
+            style="display:none; position:absolute; top:36px; right:12px; z-index:20; background:rgba(9,22,31,0.97); border:1px solid var(--panel-border); border-radius:10px; padding:8px 14px; flex-direction:column; gap:7px; box-shadow:0 4px 16px rgba(0,0,0,0.55); min-width:150px;">
+            <label style="display:flex; align-items:center; gap:8px; color:#cfe6ff; font-size:12px;">
+                字体<select id="namePropFontFamily"
+                    style="flex:1; background:#07161f; border:1px solid #2c6e7e; color:#eef; padding:2px 4px; border-radius:6px; font-size:12px; cursor:pointer;">
+                    <option value="default">默认字体</option>
+                    <option value="serif">宋体·衬线</option>
+                    <option value="kai">楷体</option>
+                    <option value="hei">黑体</option>
+                    <option value="yahei">微软雅黑</option>
+                    <option value="mono">等宽字体</option>
+                    <option value="arial">Arial</option>
+                    <option value="georgia">Georgia</option>
+                    <option value="comic">圆体·手写</option>
+                </select></label>
+            <label style="display:flex; align-items:center; gap:8px; color:#cfe6ff; font-size:12px; cursor:pointer;">
+                <input type="checkbox" id="namePropBold">加粗</label>
+            <label style="display:flex; align-items:center; gap:8px; color:#cfe6ff; font-size:12px; cursor:pointer;">
+                <input type="checkbox" id="namePropUnderline">下划线</label>
+            <label style="display:flex; align-items:center; gap:8px; color:#cfe6ff; font-size:12px;">
+                颜色<input type="color" id="namePropColor" value="#ffffff" data-value=""
+                    style="width:34px; height:22px; border:1px solid #2c6e7e; border-radius:6px; padding:0; cursor:pointer; background:none;">
+                <button id="namePropColorClear"
+                    style="background:none; border:1px solid #2c6e7e; color:#9fc6dd; font-size:11px; cursor:pointer; padding:1px 6px; border-radius:6px;">默认</button></label>
         </div>
         <div id="crossLayerSection"
             style="display:none; border-top:1px solid var(--panel-border); padding-top:6px; margin-bottom:4px;">

@@ -3,12 +3,15 @@
 // ============================================================
 import { appState } from './module0_AppState.js';
 import { saveCurrentProjectData, renderProjectList } from './TreeData/index.js';
-import { updateNodeVisuals, addSingleTreeLine } from './VisualComponents/index.js';
+import { updateNodeVisuals, addSingleTreeLine, refreshNodeLabel } from './VisualComponents/index.js';
+import { invalidateNodeWidthCache } from './2DView/shared.js';
+import { getNameStyle } from './NodeNameStyle.js';
 import { showPrompt, showConfirm } from './module4_Confirm.js';
 import { showLineTooltip, hideLineTooltip } from './MoveMode/LineTooltip.js';
 import { clearSelected, setSelectedNode, getPrimarySelectedId, updateSelectionUI, deleteSelectedNodes, toggleChildren, startAddConnectionMode, startRemoveConnectionMode, cancelConnectionMode, showToast } from './SelectAndEdit/index.js';
 import { withHistory, history } from './module3_History.js';
 import { activateSplitScreen } from './richEditor/content-io/index.js';
+import { refreshSidebar2DView } from './richEditor/tree-panel/index.js';
 import { removeCardOverlay, removeWebpageOverlay } from './2DView/interaction/index.js';
 
 let contextMenuEventsBound = false;
@@ -166,6 +169,17 @@ export function showContextMenu(x, y, nodeId) {
   document.getElementById('contextRenameInput').style.display = 'none';
   document.getElementById('contextRenameInput').value = node.name;
 
+  // ── 名称属性子菜单：同步勾选状态并收起 ──
+  const _ns = getNameStyle(node);
+  document.getElementById('namePropFontFamily').value = _ns.fontFamily || (_ns.font === true ? 'serif' : 'default');
+  document.getElementById('namePropBold').checked = !!_ns.bold;
+  document.getElementById('namePropUnderline').checked = !!_ns.underline;
+  const _nsColorInput = document.getElementById('namePropColor');
+  _nsColorInput.value = _ns.color || '#ffffff';
+  _nsColorInput.dataset.value = _ns.color || '';  // 空 = 默认配色
+  const _propsSubMenu = document.getElementById('namePropsSubMenu');
+  if (_propsSubMenu) _propsSubMenu.style.display = 'none';
+
   // 恢复被「鱼骨线多选精简菜单」隐藏的节点行（安全幂等，单节点菜单永远显示全部行）
   ['nodeSizeRow', 'ringSpeedRow', 'nodeShapeRow', 'node3DShapeRow',
    'cardModeRow', 'connectionRow', 'folderRow', 'opsRow',
@@ -301,6 +315,8 @@ export function hideContextMenu() {
   hideLineTooltip();
   const crossSection = document.getElementById('crossLayerSection');
   if (crossSection) crossSection.style.display = 'none';
+  const propsSubMenu = document.getElementById('namePropsSubMenu');
+  if (propsSubMenu) propsSubMenu.style.display = 'none';
   appState.contextTargetId = null;
   appState._isSidebarContextMenu = false;
 }
@@ -607,6 +623,55 @@ export function bindContextMenuEvents() {
     }
   });
   
+  // ── 名称属性：二级菜单（字体/加粗/下划线勾选） ──
+  const namePropsBtn = document.getElementById('contextNamePropsBtn');
+  const namePropsSubMenu = document.getElementById('namePropsSubMenu');
+  if (namePropsBtn && namePropsSubMenu) {
+    namePropsBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      namePropsSubMenu.style.display = namePropsSubMenu.style.display === 'flex' ? 'none' : 'flex';
+    });
+    const applyNameProps = withHistory(function () {
+      const id = appState.contextTargetId;
+      if (!id) return;
+      const patch = {
+        fontFamily: document.getElementById('namePropFontFamily').value || 'default',
+        bold: document.getElementById('namePropBold').checked,
+        underline: document.getElementById('namePropUnderline').checked,
+        color: document.getElementById('namePropColor').dataset.value || null
+      };
+      const ids = id === 'multi' ? Array.from(appState.selectedNodeIds) : [id];
+      for (const nid of ids) {
+        const node = appState.nodeMap.get(nid);
+        if (!node) continue;
+        node.nameStyle = { ...patch };
+        invalidateNodeWidthCache(nid);   // 2D 名称宽度缓存按新样式失效重建
+        refreshNodeLabel(nid);           // 3D 名字胶囊纹理重绘（含宽高比自适应）
+        if (appState.is2DView && appState.refresh2DView) appState.refresh2DView();
+        refreshSidebar2DView();          // 编辑器左侧树面板同步重绘
+      }
+    });
+    ['namePropFontFamily', 'namePropBold', 'namePropUnderline'].forEach(function (elId) {
+      const el = document.getElementById(elId);
+      if (el) el.addEventListener('change', applyNameProps);
+    });
+    // 颜色选择器：input 事件实时更新色块数据态（change 收尾时统一应用并记历史）
+    const nsColorInput = document.getElementById('namePropColor');
+    if (nsColorInput) {
+      nsColorInput.addEventListener('input', function () { this.dataset.value = this.value; });
+      nsColorInput.addEventListener('change', applyNameProps);  // 取色器选色结束 → 应用
+      const nsColorClear = document.getElementById('namePropColorClear');
+      if (nsColorClear) {
+        nsColorClear.addEventListener('click', function (e) {
+          e.stopPropagation();
+          nsColorInput.value = '#ffffff';
+          nsColorInput.dataset.value = '';
+          applyNameProps();
+        });
+      }
+    }
+  }
+
   document.getElementById('toggleChildrenContextBtn').addEventListener('click', withHistory(function (e) {
     e.stopPropagation();
     e.preventDefault();          // 防止任何默认行为

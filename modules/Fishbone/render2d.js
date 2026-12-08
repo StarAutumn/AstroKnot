@@ -5,6 +5,7 @@
 
 import { appState } from '../module0_AppState.js';
 import { ctx, transform, BASE_NODE_HEIGHT, getNodeWidth, getNodeLayoutSize, boxSelectSegKeys } from '../2DView/shared.js';
+import { buildNameFont, drawNameUnderline } from '../NodeNameStyle.js';
 import { getBreathingLineColor } from '../2DView/render/frame-state.js';
 import {
   isDraggingSeg, segStart, segCurrent, currentTrunk, selectedSeg, trunkDrawMode,
@@ -161,15 +162,19 @@ export function drawFishbone2D() {
     }
     // 段标签：画在段中点上方（样式与普通连线 2D 标签一致）
     if (appState.showAllLabels && segs.length) {
-      ctx.fillStyle = '#ffd966';
-      ctx.font = '11px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       for (let i = 0; i < segs.length && i < pts.length - 1; i++) {
         const seg = segs[i];
         const hidden = seg.labelHidden !== false;   // 默认隐藏，保存标签后置 false
         if (seg && seg.label && !hidden) {
-          ctx.fillText(seg.label, (pts[i].x + pts[i + 1].x) / 2, (pts[i].y + pts[i + 1].y) / 2 - 8);
+          const segStyle = seg.nameStyle || null;
+          ctx.fillStyle = (segStyle && segStyle.color) || '#ffd966';
+          ctx.font = buildNameFont(segStyle, 16.5);
+          const mx = (pts[i].x + pts[i + 1].x) / 2;
+          const my = (pts[i].y + pts[i + 1].y) / 2 - 12;
+          ctx.fillText(seg.label, mx, my);
+          if (segStyle && segStyle.underline) drawNameUnderline(ctx, seg.label, mx, my, 16.5, ctx.fillStyle);
         }
       }
     }
@@ -433,6 +438,7 @@ export function fishboneSegUserData2D(trunk, segIndex) {
     label: seg.label || '',
     labelHidden: seg.labelHidden !== false,
     customColor: seg.customColor || null,
+    nameStyle: seg.nameStyle || null,
     startId: null,
     endId: null
   };

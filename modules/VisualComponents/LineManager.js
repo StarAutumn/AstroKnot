@@ -29,7 +29,8 @@ export function addSingleTreeLine(parentId, childId) {
       parentId: parentId,
       label: '',
       labelHidden: true,
-      customColor: null
+      customColor: null,
+      nameStyle: null
     }
   );
   appState.scene.add(l.mesh);
@@ -59,7 +60,8 @@ export function rebuildAllLines() {
       treeLabelMap.set(key, {
         label: ud.label || '',
         labelHidden: ud.labelHidden !== undefined ? ud.labelHidden : true,
-        customColor: it.line.customColor ? '#' + it.line.customColor.getHexString() : null
+        customColor: it.line.customColor ? '#' + it.line.customColor.getHexString() : null,
+        nameStyle: ud.nameStyle || null
       });
     }
   }
@@ -72,7 +74,7 @@ export function rebuildAllLines() {
   function addTree(node, pid) {
     if (pid && pid !== appState.VIRTUAL_ROOT_ID && appState.positions.has(pid) && appState.positions.has(node.id)) {
       const key = `${pid}->${node.id}`;
-      const saved = treeLabelMap.get(key) || { label: '', labelHidden: true, customColor: null };
+      const saved = treeLabelMap.get(key) || { label: '', labelHidden: true, customColor: null, nameStyle: null };
       let l = new SpiralFlowLine(
         appState.positions.get(pid),
         appState.positions.get(node.id),
@@ -84,7 +86,8 @@ export function rebuildAllLines() {
           parentId: pid,
           label: saved.label,
           labelHidden: saved.labelHidden,
-          customColor: saved.customColor ? new THREE.Color(saved.customColor) : null
+          customColor: saved.customColor ? new THREE.Color(saved.customColor) : null,
+          nameStyle: saved.nameStyle || null
         }
       );
       appState.scene.add(l.mesh);
@@ -127,7 +130,8 @@ export function rebuildAllLines() {
           edgeType: 'cross',
           label: e.label || '',
           labelHidden: e.labelHidden !== undefined ? e.labelHidden : true,
-          customColor: e.customColor || null
+          customColor: e.customColor || null,
+          nameStyle: e.nameStyle || null
         });
         appState.scene.add(pl.mesh);
         appState.lineItems.push({ line: pl, startId: e.source, endId: e.target, edgeType: 'cross', isPolyline: true });
@@ -145,6 +149,7 @@ export function rebuildAllLines() {
           label: e.label || '',
           labelHidden: e.labelHidden !== undefined ? e.labelHidden : true,
           customColor: e.customColor || null,
+          nameStyle: e.nameStyle || null,
           flowIndex: flowIndex
         }
       );

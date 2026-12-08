@@ -4,6 +4,8 @@
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { appState } from '../module0_AppState.js';
+import { getNameCssText } from '../NodeNameStyle.js';
+import { getSelFocusEdgeAlpha } from '../SelectionFocus.js';
 
 // 🎯 视锥裁剪辅助：点是否在相机前方（复用临时向量避免每帧每线 new）
 const _camForwardTmp = new THREE.Vector3();
@@ -152,7 +154,8 @@ export class SpiralFlowLine {
     const hasLabel = !!(label && label.trim() !== '');
     this.mesh.userData = {
       startId, endId, edgeType, parentId, label,
-      labelHidden: options.labelHidden !== undefined ? options.labelHidden : true
+      labelHidden: options.labelHidden !== undefined ? options.labelHidden : true,
+      nameStyle: options.nameStyle || null
     };
 
     this.off = phase;
@@ -163,7 +166,7 @@ export class SpiralFlowLine {
       const div = document.createElement('div');
       div.textContent = label;
       div.className = 'line-label';
-      div.style.cssText = 'color:#000000;font-size:12px;background:#ffffff;backdrop-filter:blur(6px);padding:2px 10px;border-radius:40px;border:1px solid #cccccc;white-space:nowrap;pointer-events:none;';
+      div.style.cssText = 'color:#000000;font-size:18px;background:#ffffff;backdrop-filter:blur(6px);padding:2px 10px;border-radius:40px;border:1px solid #cccccc;white-space:nowrap;pointer-events:none;' + getNameCssText(options.nameStyle);
       this.labelObj = new CSS2DObject(div);
       const mid = new THREE.Vector3().addVectors(this.start, this.end).multiplyScalar(0.5);
       this.labelObj.position.copy(mid);
@@ -517,8 +520,11 @@ export class SpiralFlowLine {
   }
 
   setOpacity(op) {
-    this.mesh.material.opacity = op;
-    this.mesh.material.transparent = op < 0.99;
+    // 选中聚焦变暗：非直连连线按 50% 半透明（_lastBaseOp 记录稳态基础透明度，供聚焦恢复时重放）
+    this._lastBaseOp = op;
+    const _dim = getSelFocusEdgeAlpha(this.mesh.userData.startId, this.mesh.userData.endId);
+    this.mesh.material.opacity = op * _dim;
+    this.mesh.material.transparent = this.mesh.material.opacity < 0.99;
   }
 
   dispose() {
@@ -598,7 +604,7 @@ export class PolylineFlowLine {
     this._buildGeometry();
     this._buildMaterials(options);
     this._buildParticles();
-    this._buildLabel(label);
+    this._buildLabel(label, options.nameStyle);
     this._frameParity = _renderFrame & 1;
     this._distToCamera = 0;
   }
@@ -686,7 +692,8 @@ export class PolylineFlowLine {
     this.mesh.userData = {
       startId: this.startId, endId: this.endId, edgeType,
       label: label || '',
-      labelHidden: labelHidden !== undefined ? labelHidden : true
+      labelHidden: labelHidden !== undefined ? labelHidden : true,
+      nameStyle: options.nameStyle || null
     };
     this.glowTube.visible = true;
     this.customColor = options.customColor || null;
@@ -789,14 +796,14 @@ export class PolylineFlowLine {
     }
   }
 
-  _buildLabel(label) {
+  _buildLabel(label, nameStyle) {
     const hasLabel = !!(label && label.trim() !== '');
     this.labelObj = null;
     if (hasLabel) {
       const div = document.createElement('div');
       div.textContent = label;
       div.className = 'line-label';
-      div.style.cssText = 'color:#000000;font-size:12px;background:#ffffff;backdrop-filter:blur(6px);padding:2px 10px;border-radius:40px;border:1px solid #cccccc;white-space:nowrap;pointer-events:none;';
+      div.style.cssText = 'color:#000000;font-size:18px;background:#ffffff;backdrop-filter:blur(6px);padding:2px 10px;border-radius:40px;border:1px solid #cccccc;white-space:nowrap;pointer-events:none;' + getNameCssText(nameStyle);
       this.labelObj = new CSS2DObject(div);
       const mid = this.curve.getPointAt(0.5);
       this.labelObj.position.copy(mid);
@@ -1065,8 +1072,11 @@ export class PolylineFlowLine {
   }
 
   setOpacity(op) {
-    this.mesh.material.opacity = op;
-    this.mesh.material.transparent = op < 0.99;
+    // 选中聚焦变暗：非直连连线按 50% 半透明（_lastBaseOp 记录稳态基础透明度，供聚焦恢复时重放）
+    this._lastBaseOp = op;
+    const _dim = getSelFocusEdgeAlpha(this.mesh.userData.startId, this.mesh.userData.endId);
+    this.mesh.material.opacity = op * _dim;
+    this.mesh.material.transparent = this.mesh.material.opacity < 0.99;
   }
 
   _applyCustomColor(color) {
