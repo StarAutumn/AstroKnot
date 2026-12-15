@@ -15,11 +15,26 @@ export const createEmptyTree = () => ({
 });
 
 /**
+ * 兼容旧版初始数据：主进程 create-project-folder 曾以 { id:'root', name:'根' } 作为树根写入
+ * project.json，与渲染端虚拟根约定（__VIRTUAL_ROOT__）不一致，会被误当真实节点渲染成"根"节点。
+ * 命中旧特征时升级为虚拟根结构，children 保留挂到虚拟根下。
+ * @param {Object} tree 树节点
+ * @returns {Object} 规范化后的树
+ */
+export function normalizeMethodsTree(tree) {
+  if (tree && tree.id === 'root' && tree.name === '根') {
+    const vr = createEmptyTree();
+    vr.children = tree.children || [];
+    return vr;
+  }
+  return tree;
+}
+
+/**
  * 获取空项目数据模板
  * @returns {Object} { methodsTree, crossEdges, positions, nodeRichContents, cameraView }
  */
-export const getEmptyProjectData = () => ({
-  methodsTree: createEmptyTree(),
+export const getEmptyProjectData = () => ({  methodsTree: createEmptyTree(),
   crossEdges: [],
   positions: new Map(),
   positions2D: {},

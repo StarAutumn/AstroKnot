@@ -137,7 +137,10 @@ export function drawTreeRecursive(layout, positionMap, parentCollapsedProgress =
     const parentAlpha = nodeId ? getNodeVisibilityAlpha(nodeId) : 1;
     const childAlpha = Math.min(parentAlpha, getNodeVisibilityAlpha(child.node.id)) * _getAnim2DLineAlpha() * getSelFocusEdgeAlpha(nodeId, child.node.id);
     const childInLayer = isNodeInCurrentLayer(child.node.id);
-    const edgeData = { edgeType: 'tree', startId: nodeId, endId: child.node.id, label: '', labelHidden: true, customColor: customColorHex };
+    // 连线样式：优先 3D lineItem userData，回退 treeEdgeLabels 持久化存储
+    const _lsMeta = (lineItem?.line.mesh.userData.lineStyle) ||
+      (nodeId ? (appState.treeEdgeLabels.get(`${nodeId}->${child.node.id}`)?.lineStyle) : null) || null;
+    const edgeData = { edgeType: 'tree', startId: nodeId, endId: child.node.id, label: '', labelHidden: true, customColor: customColorHex, lineStyle: _lsMeta };
     const dashPattern = isStepNode ? [8, 3, 2, 3] : [];
     if (!isRoot && nodeId !== null && childInLayer) {
       const parentSize = pos ? getNodeLayoutSize(node, node.sizeScale || 1) : null;
@@ -326,7 +329,7 @@ export function drawCrossEdges(positionMap) {
         crossGlowColor = '#00ffff';
       }
     }
-    const edgeData = { edgeType: 'cross', startId: edge.source, endId: edge.target, label: edge.label, labelHidden: edge.labelHidden, customColor: edge.customColor };
+    const edgeData = { edgeType: 'cross', startId: edge.source, endId: edge.target, label: edge.label, labelHidden: edge.labelHidden, customColor: edge.customColor, lineStyle: edge.lineStyle || null, _crossEdgeRef: edge };
 
     // 查找对应的 lineItem（用 Map O(1) 查找替换 find O(n) 线性搜索）
     const lineItem = _lineItemsMap.get(`${edge.source}->${edge.target}`)
@@ -338,11 +341,12 @@ export function drawCrossEdges(positionMap) {
       for (const wp of edge.waypoints) points.push({ x: wp.x, y: wp.y });
       points.push({ x: x2, y: y2 });
       drawPolyline(points, edgeAlpha, strokeColor, edgeData, [6, 4], isCrossEndConnected, crossGlowColor);
-      // 标签画在折线第 3 段中点附近
-      const edgeLabel = lineItem?.line.mesh.userData.label || edge.label;
-      const edgeLabelHidden = lineItem?.line.mesh.userData.labelHidden ?? edge.labelHidden;
+      // 标签画在折线第 3 段中点附近（多条同对连线时 _lineItemsMap 按 key 会互相覆盖，
+      // 故标签/样式一律以 edge 自身数据为准，lineItem 仅兜底旧数据）
+      const edgeLabel = edge.label || lineItem?.line.mesh.userData.label;
+      const edgeLabelHidden = edge.labelHidden !== undefined ? edge.labelHidden : (lineItem?.line.mesh.userData.labelHidden ?? true);
       if (edgeLabel && !edgeLabelHidden && appState.showAllLabels) {
-        const lblStyle = lineItem?.line.mesh.userData.nameStyle || edge.nameStyle || null;
+        const lblStyle = edge.nameStyle || null;
         const midPt = getPolylineThirdSegmentMidpoint(points);
         ctx.globalAlpha = Math.min(1, edgeAlpha);   // 标签随连线透明度显隐（含选中聚焦变暗）
         ctx.fillStyle = (lblStyle && lblStyle.color) || '#ffd966';
@@ -355,11 +359,11 @@ export function drawCrossEdges(positionMap) {
       }
     } else {
       drawLine(x1, y1, x2, y2, edgeAlpha, strokeColor, edgeData, [6, 4], isCrossEndConnected, crossGlowColor);
-      // 标签 — 与树连线标签渲染方式完全一致
-      const edgeLabel = lineItem?.line.mesh.userData.label || edge.label;
-      const edgeLabelHidden = lineItem?.line.mesh.userData.labelHidden ?? edge.labelHidden;
+      // 标签 — 与树连线标签渲染方式完全一致（同上：以 edge 自身数据为准）
+      const edgeLabel = edge.label || lineItem?.line.mesh.userData.label;
+      const edgeLabelHidden = edge.labelHidden !== undefined ? edge.labelHidden : (lineItem?.line.mesh.userData.labelHidden ?? true);
       if (edgeLabel && !edgeLabelHidden && appState.showAllLabels) {
-        const lblStyle = lineItem?.line.mesh.userData.nameStyle || edge.nameStyle || null;
+        const lblStyle = edge.nameStyle || null;
         const midX = (x1 + x2) / 2;
         const midY = (y1 + y2) / 2;
         ctx.globalAlpha = Math.min(1, edgeAlpha);   // 标签随连线透明度显隐（含选中聚焦变暗）

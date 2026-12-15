@@ -61,7 +61,8 @@ export function rebuildAllLines() {
         label: ud.label || '',
         labelHidden: ud.labelHidden !== undefined ? ud.labelHidden : true,
         customColor: it.line.customColor ? '#' + it.line.customColor.getHexString() : null,
-        nameStyle: ud.nameStyle || null
+        nameStyle: ud.nameStyle || null,
+        lineStyle: ud.lineStyle || null
       });
     }
   }
@@ -87,11 +88,13 @@ export function rebuildAllLines() {
           label: saved.label,
           labelHidden: saved.labelHidden,
           customColor: saved.customColor ? new THREE.Color(saved.customColor) : null,
-          nameStyle: saved.nameStyle || null
+          nameStyle: saved.nameStyle || null,
+          lineStyle: saved.lineStyle || null
         }
       );
       appState.scene.add(l.mesh);
       appState.lineItems.push({ line: l, startId: pid, endId: node.id, edgeType: 'tree' });
+      l.applyLineStyle();
     }
     if (node.children) node.children.forEach(c => addTree(c, node.id));
   }
@@ -131,10 +134,13 @@ export function rebuildAllLines() {
           label: e.label || '',
           labelHidden: e.labelHidden !== undefined ? e.labelHidden : true,
           customColor: e.customColor || null,
-          nameStyle: e.nameStyle || null
+          nameStyle: e.nameStyle || null,
+          lineStyle: e.lineStyle || null,
+          _crossEdgeRef: e
         });
         appState.scene.add(pl.mesh);
         appState.lineItems.push({ line: pl, startId: e.source, endId: e.target, edgeType: 'cross', isPolyline: true });
+        pl.applyLineStyle();
         continue;
       }
 
@@ -150,11 +156,14 @@ export function rebuildAllLines() {
           labelHidden: e.labelHidden !== undefined ? e.labelHidden : true,
           customColor: e.customColor || null,
           nameStyle: e.nameStyle || null,
-          flowIndex: flowIndex
+          flowIndex: flowIndex,
+          lineStyle: e.lineStyle || null,
+          _crossEdgeRef: e
         }
       );
       appState.scene.add(l.mesh);
       appState.lineItems.push({ line: l, startId: e.source, endId: e.target, edgeType: 'cross' });
+      l.applyLineStyle();
     }
   }
   updateLinesVis();
@@ -170,10 +179,14 @@ export function updateLinesForNodes(movedNodeIds) {
       if (!startPos || !endPos) continue;
 
       if (it.isPolyline && it.line instanceof PolylineFlowLine) {
-        const edgeData = appState.crossEdges.find(e =>
-          e.source === it.startId && e.target === it.endId &&
-          e.waypoints && e.waypoints.length > 0
-        );
+        // 拐点数据按 edge 引用精确匹配（同对节点多条折线时按端点对查找会拿错拐点）
+        const ref = it.line.mesh.userData._crossEdgeRef;
+        const edgeData = (ref && appState.crossEdges.includes(ref) && ref.waypoints && ref.waypoints.length > 0)
+          ? ref
+          : appState.crossEdges.find(e =>
+              e.source === it.startId && e.target === it.endId &&
+              e.waypoints && e.waypoints.length > 0
+            );
         const baseY = startPos.y;
         const points3D = [startPos.clone()];
         if (edgeData?.waypoints) {

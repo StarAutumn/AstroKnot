@@ -326,6 +326,10 @@ class AppState {
     if (!proj) return;
     const data = proj.data;
     this.methodsTree = JSON.parse(JSON.stringify(data.methodsTree));
+    // 兼容旧版初始数据：主进程曾以 { id:'root', name:'根' } 作树根，会被误渲染成"根"节点——升级为虚拟根
+    if (this.methodsTree?.id === 'root' && this.methodsTree.name === '根') {
+      this.methodsTree = { id: this.VIRTUAL_ROOT_ID, name: '(虚拟根)', desc: '', children: this.methodsTree.children || [] };
+    }
     this.crossEdges = JSON.parse(JSON.stringify(data.crossEdges));
     this.rebuildNodeMapFromTree();
     this.positions.clear();

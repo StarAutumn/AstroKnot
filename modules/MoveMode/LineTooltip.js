@@ -24,14 +24,16 @@ document.body.appendChild(lineTooltip);
 
 // ─── 辅助：通过 userData 查找对应的 crossEdge ───
 function _getCrossEdge(userData) {
-  if (userData._crossEdgeRef) return userData._crossEdgeRef;
+  // 精确引用优先（同对节点多条连线时按端点对查找会误命中第一条）
+  if (userData._crossEdgeRef && appState.crossEdges.includes(userData._crossEdgeRef)) return userData._crossEdgeRef;
+  // 兜底：仅旧数据（线 userData 无 edge 引用）使用，多条同对连线时可能不精确
   return appState.crossEdges.find(e =>
     (e.source === userData.startId && e.target === userData.endId) ||
     (e.source === userData.endId && e.target === userData.startId)
   );
 }
 
-// ─── 辅助：通过 userData 查找 lineItem（引用对比 + ID 回退） ───
+// ─── 辅助：通过 userData 查找 lineItem（引用对比 + edge 引用 + ID 回退） ───
 function _getLineItem(userData) {
   // 鱼骨段：仅在 fishboneLineItems 中引用匹配（不做 ID 回退，防止误配）
   if (userData.edgeType === 'fishbone') {
@@ -39,6 +41,10 @@ function _getLineItem(userData) {
   }
   let item = appState.lineItems.find(it => it.line.mesh.userData === userData);
   if (item) return item;
+  // 跨层连线带 edge 引用：按引用精确匹配（同对节点多条连线时 ID 回退会误命中第一条）
+  if (userData._crossEdgeRef) {
+    return appState.lineItems.find(it => it.line.mesh.userData._crossEdgeRef === userData._crossEdgeRef) || null;
+  }
   return appState.lineItems.find(it => {
     const ud = it.line.mesh.userData;
     return ud.edgeType === userData.edgeType &&
@@ -72,6 +78,14 @@ function showLineTooltip(x, y, userData, zIndexOverride) {
     if (userData.edgeType === 'cross') { const e = _getCrossEdge(userData); return (e && e.nameStyle) || {}; }
     const _meta = appState.treeEdgeLabels.get(`${userData.startId}->${userData.endId}`);
     return (_meta && _meta.nameStyle) || {};
+  })();
+
+  // ── 连线样式：树→后备存储 / 跨层→edge（鱼骨段暂不支持） ──
+  const _curLS = (function () {
+    if (userData.edgeType === 'fishbone') return null;
+    if (userData.edgeType === 'cross') { const e = _getCrossEdge(userData); return (e && e.lineStyle) || userData.lineStyle || null; }
+    const _meta = appState.treeEdgeLabels.get(`${userData.startId}->${userData.endId}`);
+    return (_meta && _meta.lineStyle) || userData.lineStyle || null;
   })();
 
   lineTooltip.innerHTML = `
@@ -112,6 +126,21 @@ function showLineTooltip(x, y, userData, zIndexOverride) {
       <label style="font-size:12px;">🎨 连线颜色</label>
       <input type="color" id="lineColorPicker" value="${userData.customColor || '#ffffff'}" style="width:36px; height:28px; padding:0; border:none; border-radius:6px; cursor:pointer;">
       <button id="lineColorReset" style="font-size:11px; padding:2px 8px; background:#2c4a5a; border:none; color:white; border-radius:12px; cursor:pointer;">默认</button>
+    </div>
+    <div style="margin-top:8px; display:flex; align-items:center; gap:8px; ${userData.edgeType === 'fishbone' ? 'display:none;' : ''}">
+      <label style="font-size:12px; white-space:nowrap;">🔗 连线样式</label>
+      <select id="lineStyleSelect"
+        style="flex:1; background:#07161f; border:1px solid #2c6e7e; color:#eef; padding:2px 4px; border-radius:6px; font-size:12px; cursor:pointer;">
+        <option value="">默认样式</option>
+        <option value="one-solid">单向单实线</option>
+        <option value="one-dashed">单向虚线</option>
+        <option value="one-dashdot">单向点划线</option>
+        <option value="one-double">单向双实线</option>
+        <option value="both-solid">双向单实线</option>
+        <option value="both-dashed">双向虚线</option>
+        <option value="both-dashdot">双向点划线</option>
+        <option value="both-double">双向双实线</option>
+      </select>
     </div>
     <div style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
       <button id="addFishboneBranchBtn" title="从该线段拉出一条分支"
@@ -198,7 +227,8 @@ function showLineTooltip(x, y, userData, zIndexOverride) {
       appState.treeEdgeLabels.set(treeKey, {
         label: finalLabel,
         labelHidden: false,
-        nameStyle: (prevMeta && prevMeta.nameStyle) || userData.nameStyle || null
+        nameStyle: (prevMeta && prevMeta.nameStyle) || userData.nameStyle || null,
+        lineStyle: (prevMeta && prevMeta.lineStyle) || userData.lineStyle || null
       });
     }
     if (userData.edgeType === 'cross') {
@@ -213,6 +243,35 @@ function showLineTooltip(x, y, userData, zIndexOverride) {
     saveCurrentProjectData();
     if (appState.is2DView && appState.refresh2DView) appState.refresh2DView();
     if (appState.refreshTreePanel) appState.refreshTreePanel();
+  }
+
+  // ── 连线样式下拉框（默认/单向·双向 × 实线/虚线/点划线/双实线） ──
+  const styleSelect = lineTooltip.querySelector('#lineStyleSelect');
+  if (styleSelect) {
+    styleSelect.value = _curLS ? `${_curLS.dir}-${_curLS.style}` : '';
+    styleSelect.addEventListener('mousedown', e => e.stopPropagation());
+    styleSelect.addEventListener('change', () => {
+      const val = styleSelect.value;
+      const meta = val ? { style: val.split('-')[1], dir: val.split('-')[0] } : null;
+      // 写持久化源（跨层→edge / 树→后备存储）+ 浮层 userData 同步
+      if (userData.edgeType === 'cross') {
+        const edge = _getCrossEdge(userData);
+        if (edge) edge.lineStyle = meta;
+      } else {
+        const treeKey = `${userData.startId}->${userData.endId}`;
+        const prev = appState.treeEdgeLabels.get(treeKey) || { label: userData.label || '', labelHidden: false };
+        appState.treeEdgeLabels.set(treeKey, { ...prev, lineStyle: meta });
+      }
+      userData.lineStyle = meta;
+      // 3D 连线即时应用（2D 由重绘读取 edge/meta 数据）
+      const lineItem = _getLineItem(userData);
+      if (lineItem) {
+        lineItem.line.mesh.userData.lineStyle = meta;
+        lineItem.line.applyLineStyle();
+      }
+      saveCurrentProjectData();
+      if (appState.is2DView && appState.refresh2DView) appState.refresh2DView();
+    });
   }
 
   labelSpan.addEventListener('focus', () => {

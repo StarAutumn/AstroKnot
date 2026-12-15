@@ -8,6 +8,7 @@ import { showToast } from '../SelectAndEdit/index.js';
 import { buildSceneFromTree } from '../VisualComponents/index.js';
 import { saveCurrentProjectData } from './persistence.js';
 import { renderProjectList } from './project-ui.js';
+import { normalizeMethodsTree } from './data-factory.js';
 
 /**
  * 加载指定项目，先保存当前项目，再恢复目标项目数据
@@ -52,7 +53,7 @@ export function loadProject(projectId) {
   let data = proj.data;
 
   // 恢复数据
-  appState.methodsTree = JSON.parse(JSON.stringify(data.methodsTree));
+  appState.methodsTree = normalizeMethodsTree(JSON.parse(JSON.stringify(data.methodsTree)));
   appState.crossEdges = JSON.parse(JSON.stringify(data.crossEdges));
   // 恢复树连线标签（plain object → Map）
   appState.treeEdgeLabels = new Map();

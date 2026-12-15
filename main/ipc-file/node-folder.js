@@ -70,7 +70,9 @@ function bindNodeFolderIPC(mainWindow) {
 
       const initialData = {
         projectName: finalName,
-        methodsTree: { id: 'root', name: '根', children: [] },
+        // 初始树根必须与渲染端虚拟根约定一致（__VIRTUAL_ROOT__），
+        // 旧值 { id:'root', name:'根' } 会被渲染端误当真实节点，3D 出现"根"节点
+        methodsTree: { id: '__VIRTUAL_ROOT__', name: '(虚拟根)', desc: '', children: [] },
         crossEdges: [],
         positions: {},
         positions2D: {},

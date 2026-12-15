@@ -26,6 +26,7 @@ import { saveCurrentProjectData, renderProjectList } from './TreeData/index.js';
 import { buildSceneFromTree } from './VisualComponents/index.js';
 import { clearSelected, showToast } from './SelectAndEdit/index.js';
 import { rebuildFishbone3D } from './Fishbone/render3d.js';
+import { normalizeMethodsTree } from './TreeData/data-factory.js';
 
 
 /**
@@ -59,7 +60,7 @@ export function applyLoadedData(data, folderName, folderPath) {
   }
 
   // 3. 更新 appState 中的数据
-  appState.methodsTree = data.methodsTree;
+  appState.methodsTree = normalizeMethodsTree(data.methodsTree);
   appState.crossEdges = data.crossEdges || [];
   appState.rebuildNodeMapFromTree();
 

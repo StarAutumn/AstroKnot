@@ -17,21 +17,43 @@ import { isNodeInCurrentLayer } from './visibility.js';
 // ============================================================
 //  绘制连线（单条，兼容旧调用；内部走批量收集）
 // ============================================================
-export function drawLine(x1, y1, x2, y2, alpha = 1, color = '#2c6e7e', edgeData = null, dash = [], glow = false, glowColor = null, drawArrow = true) {
+export function drawLine(x1, y1, x2, y2, alpha = 1, color = '#2c6e7e', edgeData = null, dash = [], glow = false, glowColor = null, drawArrow = true, arrowStart = false) {
   const lineWidth = glow ? 3 : 2;
+  // 用户连线样式（lineStyle={style,dir}）：虚线/点划线覆盖 dash，双实线=法线偏移两条细线，dir=both 两端箭头
+  const ls = edgeData && edgeData.lineStyle;
+  let effDash = dash;
+  let isDouble = false;
+  let bothEnds = arrowStart;
+  if (ls) {
+    if (ls.style === 'dashed') effDash = [6, 4];
+    else if (ls.style === 'dashdot') effDash = [8, 4, 2, 4];
+    else if (ls.style === 'double') isDouble = true;
+    if (ls.dir === 'both') bothEnds = true;
+  }
   // 命中区仍按单条记录
   setLineHitAreas([...lineHitAreas, { x1, y1, x2, y2, edgeData, color, lineWidth }]);
-  // 批量收集：同色同宽同 dash 的线段合并为一次 stroke
-  _batchPush(x1, y1, x2, y2, alpha, color, lineWidth, dash);
-  // 光晕单独收集（宽度不同）
+  if (isDouble) {
+    const l = Math.hypot(x2 - x1, y2 - y1) || 1;
+    const nx = -(y2 - y1) / l * 2.2, ny = (x2 - x1) / l * 2.2;
+    _batchPush(x1 + nx, y1 + ny, x2 + nx, y2 + ny, alpha, color, lineWidth * 0.6, effDash);
+    _batchPush(x1 - nx, y1 - ny, x2 - nx, y2 - ny, alpha, color, lineWidth * 0.6, effDash);
+  } else {
+    _batchPush(x1, y1, x2, y2, alpha, color, lineWidth, effDash);
+  }
+  // 光晕单独收集（宽度不同；双实线保持中心单条光晕）
   if (glow) {
     const pulse = 0.5 + 0.5 * Math.sin(_renderHue * 0.08);
-    _batchPush(x1, y1, x2, y2, alpha * (0.3 + pulse * 0.3), glowColor || color, 5 + pulse * 4, dash);
+    _batchPush(x1, y1, x2, y2, alpha * (0.3 + pulse * 0.3), glowColor || color, 5 + pulse * 4, effDash);
   }
   // 箭头单独画（fill，无法批量 stroke）
-  if (drawArrow) {
+  if (drawArrow || bothEnds) {
     if (!_arrowBatch) _arrowBatch = [];
-    _arrowBatch.push({ x1, y1, x2, y2, color, alpha });   // alpha 随箭头记录：折叠/隐藏时同步淡出
+    if (drawArrow) {
+      _arrowBatch.push({ x1, y1, x2, y2, color, alpha });   // alpha 随箭头记录：折叠/隐藏时同步淡出
+    }
+    if (bothEnds) {
+      _arrowBatch.push({ x1, y1, x2, y2, color, alpha, start: true });   // 起点箭头（双向连线）
+    }
   }
 }
 
@@ -70,13 +92,15 @@ export function flushLineBatch() {
   }
   ctx.setLineDash([]);
   ctx.globalAlpha = 1;
-  // 箭头批量 fill
+  // 箭头批量 fill（start 标记 = 双向连线的起点反向箭头）
   if (_arrowBatch && _arrowBatch.length) {
     const arrowLen = 12;
     for (const a of _arrowBatch) {
-      const angle = Math.atan2(a.y2 - a.y1, a.x2 - a.x1);
-      const tipX = a.x2 - 4 * Math.cos(angle);
-      const tipY = a.y2 - 4 * Math.sin(angle);
+      const angle = a.start
+        ? Math.atan2(a.y1 - a.y2, a.x1 - a.x2)
+        : Math.atan2(a.y2 - a.y1, a.x2 - a.x1);
+      const tipX = a.start ? a.x1 + 4 * Math.cos(angle) : a.x2 - 4 * Math.cos(angle);
+      const tipY = a.start ? a.y1 + 4 * Math.sin(angle) : a.y2 - 4 * Math.sin(angle);
       ctx.globalAlpha = a.alpha !== undefined ? a.alpha : 1;   // 箭头透明度与所属连线一致
       ctx.beginPath();
       ctx.moveTo(tipX, tipY);
@@ -97,10 +121,12 @@ export function flushLineBatch() {
 // ============================================================
 export function drawPolyline(points, alpha = 1, color = '#2c6e7e', edgeData = null, dash = [], glow = false, glowColor = null) {
   if (points.length < 2) return;
+  // 双向连线：第一段起点补反向箭头
+  const bothEnds = !!(edgeData && edgeData.lineStyle && edgeData.lineStyle.dir === 'both');
   for (let i = 0; i < points.length - 1; i++) {
     const isLast = (i === points.length - 2);
     drawLine(points[i].x, points[i].y, points[i + 1].x, points[i + 1].y,
-      alpha, color, edgeData, dash, glow, glowColor, isLast);
+      alpha, color, edgeData, dash, glow, glowColor, isLast, i === 0 && bothEnds);
   }
 }
 

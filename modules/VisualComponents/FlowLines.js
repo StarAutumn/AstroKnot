@@ -38,6 +38,119 @@ function _isLineInFrustum(start, end) {
   return _isInFrontOfCamera(_frustumMidTmp);
 }
 
+// ============================================================
+//  连线样式装饰（虚线/点划线/双实线/双向粒子对流）
+//  lineStyle = { style: 'solid'|'dashed'|'dashdot'|'double', dir: 'one'|'both' } | null
+//  虚线/点划线：onBeforeCompile 注入 shader，沿管长按余弦波解析计算透明度
+//  （逐像素数学计算无限平滑，幂函数压低谷值——加性混合下暗区真正暗掉）
+//  双实线：主 tube 几何重建为法线偏移 -off 的细管，+off 细管挂装饰组（共享主材质）
+//  双向：一半螺旋粒子取反向参数（从另一端出发对流），无箭头装饰
+// ============================================================
+// 注入样式渐隐 shader（主体管 + 泛光管共用）：顶点传 vLineT=uv.x，片元乘余弦波 alpha。
+// 衰减陡度 uStyleSharp（幂）：谷值压得比正弦更低，加性混合下暗区真正暗掉；重复次数随线长更新。
+function _ensureStyleShader(mat) {
+  if (mat._styleShader) return;
+  const uniforms = { uStyleRepeat: { value: 4 }, uStyleSharp: { value: 2.5 }, uStyleScroll: { value: 0 }, uStyleDot: { value: 0 } };
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uStyleRepeat = uniforms.uStyleRepeat;
+    shader.uniforms.uStyleSharp = uniforms.uStyleSharp;
+    shader.uniforms.uStyleScroll = uniforms.uStyleScroll;
+    shader.uniforms.uStyleDot = uniforms.uStyleDot;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying float vLineT;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLineT = uv.x;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>
+varying float vLineT;
+uniform float uStyleRepeat;
+uniform float uStyleSharp;
+uniform float uStyleScroll;
+uniform float uStyleDot;
+float _styleFade(float u) {
+  float t = fract(u * uStyleRepeat + uStyleScroll);
+  // 主划峰（整周期余弦）；点划线在划峰后较近处叠一个 2 倍频窄亮点峰（暗隙短）
+  float mainPeak = pow(0.5 + 0.5 * cos((t - 0.22) * 6.28318), uStyleSharp);
+  float dotPeak = pow(0.5 + 0.5 * cos((t - 0.62) * 12.566), uStyleSharp);
+  return max(mainPeak, dotPeak * uStyleDot);
+}`)
+      .replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\n\tdiffuseColor.a *= _styleFade(vLineT);');
+  };
+  mat.customProgramCacheKey = () => 'stylefade';
+  mat._styleShader = uniforms;
+  mat.needsUpdate = true;
+}
+
+// 卸载样式 shader（恢复原材质渲染）
+function _removeStyleShader(mat) {
+  if (!mat._styleShader) return;
+  mat.onBeforeCompile = null;
+  mat.customProgramCacheKey = null;
+  delete mat._styleShader;
+  mat.needsUpdate = true;
+}
+
+// 清理样式装饰组（双管材质与主材质共享实例不 dispose）
+function _disposeStyleGroup(line) {
+  if (!line.styleGroup) return;
+  appState.scene.remove(line.styleGroup);
+  line.styleGroup.traverse(o => {
+    if (o.geometry) o.geometry.dispose();
+    if (o.material && o.material !== line.mesh.material) o.material.dispose();
+  });
+  line.styleGroup = null;
+}
+
+function _applyLineStyleImpl(line) {
+  const ls = line.mesh.userData.lineStyle || null;
+  _disposeStyleGroup(line);
+  const group = new THREE.Group();
+
+  // 虚线/点划线：注入/更新 shader（虚线单峰周期 2；点划线双峰周期 3，主划后多一个窄亮点）
+  const wantStripe = ls && (ls.style === 'dashed' || ls.style === 'dashdot');
+  if (wantStripe) {
+    const isDashDot = ls.style === 'dashdot';
+    _ensureStyleShader(line.mesh.material);
+    _ensureStyleShader(line.glowTube.material);
+    const rep = Math.max(1, Math.round((line.len || 1) / (isDashDot ? 3.0 : 2.0)));
+    const sharp = isDashDot ? 4.0 : 2.5;   // 点划线衰减更陡（峰窄尾短，划点间暗隙紧凑）
+    line.mesh.material._styleShader.uStyleRepeat.value = rep;
+    line.glowTube.material._styleShader.uStyleRepeat.value = rep;
+    line.mesh.material._styleShader.uStyleSharp.value = sharp;
+    line.glowTube.material._styleShader.uStyleSharp.value = sharp;
+    line.mesh.material._styleShader.uStyleDot.value = isDashDot ? 1 : 0;
+    line.glowTube.material._styleShader.uStyleDot.value = isDashDot ? 1 : 0;
+  } else {
+    _removeStyleShader(line.mesh.material);
+    _removeStyleShader(line.glowTube.material);
+  }
+
+  // 双实线：主 tube 重建为偏移细管，第二条挂装饰组共享主材质（颜色/透明度/流光自动同步）
+  const isDouble = !!(ls && ls.style === 'double');
+  line._rebuildStyleTube(isDouble ? -1 : 0);
+  if (isDouble) {
+    const twinCurve = line._styleOffsetCurve(1);
+    const seg = line.points ? Math.max(16, line.points.length * 8) : 16;
+    const twin = new THREE.Mesh(
+      new THREE.TubeGeometry(twinCurve, seg, 0.03 * 0.66, 6, false),
+      line.mesh.material   // 共享主材质：自定义色/流光/聚焦变暗自动跟随
+    );
+    group.add(twin);
+  }
+
+  if (group.children.length) {
+    line.styleGroup = group;
+    appState.scene.add(group);
+  }
+
+  // 双向连线：一半螺旋粒子取反向参数（从另一端出发，与正向粒子对流）
+  const both = !!(ls && ls.dir === 'both');
+  if (line.particles) {
+    for (let i = 0; i < line.particles.length; i++) {
+      line.particles[i].rev = both && (i % 2 === 1);
+    }
+  }
+}
+
 // 🎯 分帧计数器：每帧递增，连线粒子按奇偶交错更新（减半粒子 CPU 开销）
 let _renderFrame = 0;
 export function _bumpRenderFrame() { _renderFrame++; }
@@ -47,7 +160,7 @@ export function _bumpRenderFrame() { _renderFrame++; }
 // ============================================================
 export class SpiralFlowLine {
   constructor(start, end, phase, options = {}) {
-    const { label = '', edgeType = 'cross', parentId = null, startId = null, endId = null, customColor = null, flowIndex = 0 } = options;
+    const { label = '', edgeType = 'cross', parentId = null, startId = null, endId = null, customColor = null, flowIndex = 0, _crossEdgeRef = null } = options;
     const dir = new THREE.Vector3().subVectors(end, start).normalize();
     const up = new THREE.Vector3(0, 1, 0);
     if (Math.abs(dir.dot(up)) > 0.9999) up.set(1, 0, 0);
@@ -155,7 +268,9 @@ export class SpiralFlowLine {
     this.mesh.userData = {
       startId, endId, edgeType, parentId, label,
       labelHidden: options.labelHidden !== undefined ? options.labelHidden : true,
-      nameStyle: options.nameStyle || null
+      nameStyle: options.nameStyle || null,
+      lineStyle: options.lineStyle || null,
+      _crossEdgeRef   // 跨层连线的数据源 edge 引用（同对节点多条连线时精确匹配，null = 树连线）
     };
 
     this.off = phase;
@@ -297,6 +412,28 @@ export class SpiralFlowLine {
       const mid = new THREE.Vector3().addVectors(this.start, this.end).multiplyScalar(0.5);
       this.labelObj.position.copy(mid);
     }
+
+    // 样式装饰跟随端点重建（双实线偏移管 / 箭头位置朝向 / 虚线条纹周期）
+    this._tubeSign = 0;
+    this.applyLineStyle();
+  }
+
+  // ── 连线样式装饰 ──
+  applyLineStyle() { _applyLineStyleImpl(this); }
+
+  // 双实线偏移曲线：沿 normal 方向 ±0.09（flowIndex 错开基础上叠加）
+  _styleOffsetCurve(sign) {
+    const off = this.normal.clone().multiplyScalar(0.09 * sign);
+    return new THREE.CatmullRomCurve3([this.start.clone().add(off), this.end.clone().add(off)]);
+  }
+
+  // 重建主 tube 几何：sign=0 中线全径（实线），±1 = 偏移细管（双实线之一）
+  _rebuildStyleTube(sign) {
+    if ((this._tubeSign ?? 0) === sign) return;
+    this._tubeSign = sign;
+    const curve = sign === 0 ? new THREE.CatmullRomCurve3([this.start, this.end]) : this._styleOffsetCurve(sign);
+    this.mesh.geometry.dispose();
+    this.mesh.geometry = new THREE.TubeGeometry(curve, 16, 0.03 * (sign === 0 ? 1 : 0.66), 6, false);
   }
 
   startFlowAnimation(startTime) {
@@ -334,6 +471,9 @@ export class SpiralFlowLine {
       this.glowTexture.offset.y = (-t * 0.1 + this.off) % 1;
       this.texture.needsUpdate = true;
       this.mesh.material.emissiveIntensity = 1 + Math.sin(t * 1.5 + this.off) * 0.7;
+      // 样式分段随流光滚动（与泛光管纹理偏移同步）
+      if (this.mesh.material._styleShader) this.mesh.material._styleShader.uStyleScroll.value = off;
+      if (this.glowTube.material._styleShader) this.glowTube.material._styleShader.uStyleScroll.value = off;
     }
 
     if (appState.simple3D) {
@@ -423,7 +563,8 @@ export class SpiralFlowLine {
       }
       
       // 复用模块级临时向量（避免每粒子 new Vector3）
-      _particlePosTmp.copy(this.start).lerp(this.end, tt);
+      // 双向连线：反向粒子（p.rev）沿 end→start 运动（tt 翻转，含流光动画对称）
+      _particlePosTmp.copy(this.start).lerp(this.end, p.rev ? 1 - tt : tt);
       const angle = t * p.speed_angle + p.angle_off;
       const r = 0.12;
       _particleOffTmp.set(0, 0, 0)
@@ -510,6 +651,7 @@ export class SpiralFlowLine {
   setVisible(v) {
     if (!this.mesh) return;
     this.mesh.visible = v;
+    if (this.styleGroup) this.styleGroup.visible = v;   // 样式装饰（双管/箭头）随线显隐
     const showEffects = v && !appState.simple3D;
     if (this.glowTube) this.glowTube.visible = showEffects;
     if (this.labelObj) {
@@ -533,6 +675,7 @@ export class SpiralFlowLine {
       appState.scene.remove(this.labelObj);
       this.labelObj = null;
     }
+    _disposeStyleGroup(this);
     this.mesh.geometry.dispose();
     this.mesh.material.dispose();
     this.texture.dispose();
@@ -693,7 +836,9 @@ export class PolylineFlowLine {
       startId: this.startId, endId: this.endId, edgeType,
       label: label || '',
       labelHidden: labelHidden !== undefined ? labelHidden : true,
-      nameStyle: options.nameStyle || null
+      nameStyle: options.nameStyle || null,
+      lineStyle: options.lineStyle || null,
+      _crossEdgeRef: options._crossEdgeRef || null   // 跨层连线的数据源 edge 引用（同对节点多条连线时精确匹配）
     };
     this.glowTube.visible = true;
     this.customColor = options.customColor || null;
@@ -847,6 +992,31 @@ export class PolylineFlowLine {
       }
       this.particlePoints.geometry.attributes.position.needsUpdate = true;
     }
+
+    // 样式装饰跟随端点重建（双实线偏移管 / 箭头位置朝向 / 虚线条纹周期）
+    this._tubeSign = 0;
+    this.applyLineStyle();
+  }
+
+  // ── 连线样式装饰 ──
+  applyLineStyle() { _applyLineStyleImpl(this); }
+
+  // 双实线偏移点列：整条折线沿首尾总方向的水平法线平移（拐角自动保持平行）
+  _styleOffsetCurve(sign) {
+    const a = this.points[0], b = this.points[this.points.length - 1];
+    const dx = b.x - a.x, dz = b.z - a.z;
+    const l = Math.hypot(dx, dz) || 1;
+    const nx = -dz / l * 0.09 * sign, nz = dx / l * 0.09 * sign;
+    return new THREE.CatmullRomCurve3(this.points.map(p => new THREE.Vector3(p.x + nx, p.y, p.z + nz)));
+  }
+
+  // 重建主 tube 几何：sign=0 中线全径（实线），±1 = 偏移细管（双实线之一）
+  _rebuildStyleTube(sign) {
+    if ((this._tubeSign ?? 0) === sign) return;
+    this._tubeSign = sign;
+    const curve = sign === 0 ? new THREE.CatmullRomCurve3(this.points) : this._styleOffsetCurve(sign);
+    this.mesh.geometry.dispose();
+    this.mesh.geometry = new THREE.TubeGeometry(curve, Math.max(16, this.points.length * 8), 0.03 * (sign === 0 ? 1 : 0.66), 6, false);
   }
 
   update(t) {
@@ -877,6 +1047,9 @@ export class PolylineFlowLine {
         this.glowTube.material.map.needsUpdate = true;
       }
       this.mesh.material.emissiveIntensity = 1 + Math.sin(t * 1.5 + this.phase) * 0.7;
+      // 样式分段随流光滚动（与泛光管纹理偏移同步）
+      if (this.mesh.material._styleShader) this.mesh.material._styleShader.uStyleScroll.value = off;
+      if (this.glowTube.material._styleShader) this.glowTube.material._styleShader.uStyleScroll.value = off;
     }
 
     if (appState.simple3D) {
@@ -954,7 +1127,8 @@ export class PolylineFlowLine {
       }
 
       // 复用模块级临时向量（避免每粒子 new Vector3）
-      this.curve.getPointAt(tt, _particlePosTmp);
+      // 双向连线：反向粒子（p.rev）沿曲线反向运动（tt 翻转，含流光动画对称）
+      this.curve.getPointAt(p.rev ? 1 - tt : tt, _particlePosTmp);
       this.curve.getTangentAt(tt, _polyTangentTmp);
       _polyUpTmp.set(0, 1, 0);
       if (Math.abs(_polyTangentTmp.dot(_polyUpTmp)) > 0.9999) _polyUpTmp.set(1, 0, 0);
@@ -1034,6 +1208,7 @@ export class PolylineFlowLine {
       appState.scene.remove(this.labelObj);
       this.labelObj = null;
     }
+    _disposeStyleGroup(this);
     this.mesh.geometry.dispose();
     this.mesh.material.dispose();
     if (this.mesh.material.map) this.mesh.material.map.dispose();
@@ -1062,6 +1237,7 @@ export class PolylineFlowLine {
   setVisible(v) {
     if (!this.mesh) return;
     this.mesh.visible = v;
+    if (this.styleGroup) this.styleGroup.visible = v;   // 样式装饰（双管/箭头）随线显隐
     const showEffects = v && !appState.simple3D;
     if (this.glowTube) this.glowTube.visible = showEffects;
     if (this.labelObj) {
