@@ -10,7 +10,7 @@ import { getVersionDecay } from '../versionGraph/versionAtmosphere.js';
 import { updateFishbone3D } from '../Fishbone/render3d.js';
 import { updateNodeSatellites } from '../VisualComponents/Satellites.js';
 import { _updateLabelZIndices } from './labels.js';
-import { updateNodeMeshColors } from './node-colors.js';
+import { updateNodeMeshColors, updateNodeBorderColors2D } from './node-colors.js';
 import { updateTransitionEffects, updateBackgroundFx, updateSkyAndGlow, updateMeteors } from './scene-fx.js';
 import { updateLines, updateNodeAnimations } from './lines-nodes.js';
 import { updateArrange3D, updateArrange2D, updateCameraAnimation } from './arrange.js';
@@ -42,7 +42,20 @@ export function animate() {
   // 帧率控制：锁 90fps，空闲 30s 后降至 30fps
   _initInteractionListeners();
   const _now = performance.now();
-  const _idle = (_now - (appState.lastInteractionTime || _now)) > _IDLE_THRESHOLD;
+  // 2D 存在持续动画（项目节点流光 / 跨层呼吸 / 选中高亮）时不降频，否则 30s 后降到 ~30fps 会明显卡顿
+  let _has2DAnim = false;
+  if (appState.is2DView) {
+    if ((appState.selectedNodeIds && appState.selectedNodeIds.size > 0) ||
+        (appState.crossEdges && appState.crossEdges.length > 0) ||
+        appState._hasProjectFlow2D || appState._hasNodeBreath2D) {
+      _has2DAnim = true;
+    } else if (appState.nodeMap) {
+      for (const n of appState.nodeMap.values()) {
+        if (n && n.linkedProjectId) { _has2DAnim = true; break; }
+      }
+    }
+  }
+  const _idle = !_has2DAnim && (_now - (appState.lastInteractionTime || _now)) > _IDLE_THRESHOLD;
   const _interval = _idle ? _IDLE_INTERVAL : _TARGET_INTERVAL;
   const _elapsed = _now - _last3DFrameTime;
   if (_last3DFrameTime > 0 && _elapsed < _interval) return;
@@ -91,7 +104,12 @@ export function animate() {
     }
 
     // ========== 节点颜色更新（完整 HSL 循环，与 2D 常驻模式共用） ==========
-    updateNodeMeshColors(tm, _frameSkipCounter);
+    // 纯 2D 模式只算边框色 hex，不写 3D 材质；视图过渡期仍需渲染 3D 则走完整更新
+    if (appState.is2DView && !appState._viewTransitioning) {
+      updateNodeBorderColors2D(tm, _frameSkipCounter);
+    } else {
+      updateNodeMeshColors(tm, _frameSkipCounter);
+    }
 
     // ========== 图层水面波纹更新 ==========
     if (appState.layerHighlights) {
@@ -132,7 +150,7 @@ export function animate() {
     const _vDecay = getVersionDecay();
     tm += _frameDt * (0.005 + _vDecay * _vDecay * 0.995);
     appState.tm = tm;
-    updateNodeMeshColors(tm, _frameSkipCounter);  // 2D 卡片边框色读取 3D mesh 材质色，颜色循环不能停
+    updateNodeBorderColors2D(tm, _frameSkipCounter);  // 2D 卡片边框色：只算颜色 hex，不写 3D 材质
     updateArrange2D(_frameDt);  // 2D 排列动画相位推进（此分支提前 return，不推进会导致排列冻结）
     if (typeof appState.redraw2DView === 'function') appState.redraw2DView();
     return;

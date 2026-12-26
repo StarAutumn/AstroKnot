@@ -206,11 +206,25 @@ export function refresh2DView() {
 // 3D 动画循环每帧调用本函数：动画/交互活跃时全速重绘；
 // 空闲时降频（~8fps）只维持色相循环/呼吸光的最低成本，避免 2D 模式 60fps 常驻全量重绘
 // 把平板等弱性能设备的主线程吃满（交互卡顿的根源）
+// 直接检测 2D 是否有持续动画元素：项目星系节点（边缘流光）/ 跨图层连线（呼吸外圈）
+// 不依赖 draw() 内写入的缓存标志，避免标志未及时更新导致仍被 8fps 节流
+function _hasAnimated2DElements() {
+  if (appState.crossEdges && appState.crossEdges.length > 0) return true;
+  if (appState.nodeMap) {
+    for (const n of appState.nodeMap.values()) {
+      if (n && n.linkedProjectId) return true;
+    }
+  }
+  return false;
+}
 let _lastAutoDraw = 0;
 export function redraw2DView() {
   if (!visible) return;
   const animated = animations.length > 0 || isFreeDrawing || hoveredNodeId ||
-    appState.arrangeAnim2DActive || hasFishboneAnim() || appState._viewTransitioning;
+    appState.arrangeAnim2DActive || hasFishboneAnim() || appState._viewTransitioning ||
+    appState._hasProjectFlow2D || appState._hasNodeBreath2D ||
+    (appState.selectedNodeIds && appState.selectedNodeIds.size > 0) ||
+    _hasAnimated2DElements();
   const now = performance.now();
   if (!animated && now - _lastAutoDraw < 120) return;
   _lastAutoDraw = now;

@@ -18,6 +18,8 @@ import {
   completeConvertChildMode, cancelConvertChildMode
 } from '../../../module8_ContextMenu.js';
 import { openRichEditor } from '../../../richEditor/index.js';
+import { switchProjectWithTransition } from '../../../VisualComponents/projectTransition.js';
+import { resolveLinkedProject } from '../../../TreeData/index.js';
 import { showLineTooltip, hideLineTooltip } from '../../LineTooltip.js';
 import { clearFishboneSegHighlight, highlightFishboneSeg, rebuildFishbone3D, refreshFishboneTrunkPositions, FISHBONE_3D_SCALE, computeFishboneSkeleton3D, trunkPointTo3D, fishboneLayerY } from '../../../Fishbone/render3d.js';
 import { showFishboneContextMenu } from '../../../Fishbone/context-menu.js';
@@ -776,6 +778,14 @@ export function bindClickHandlers() {
       const id = getHitNodeId(hits);
       if (id) {
         const node = appState.nodeMap.get(id);
+        // 项目节点双击 → 相机飞向星系核 + 渐黑过渡后切换到对应项目
+        if (node && node.linkedProjectId) {
+          const target = resolveLinkedProject(node);
+          if (!target) { showToast('对应项目已不存在'); return; }
+          if (target.id === appState.currentProjectId) { showToast('已在当前项目中'); return; }
+          switchProjectWithTransition(id, target.id, target.name);
+          return;
+        }
         // 网页节点双击 → 打开内置浏览器加载页面
         if (node && node.displayMode === 'webpage') {
           if (window.AppRunner) {

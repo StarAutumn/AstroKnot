@@ -12,6 +12,11 @@ const {
   _copyDirSync, generateProjectMd, collectTreeNodeIds,
   sanitizeNodeFolderName, getNodeFolderName, sanitizeFileName, atomicWrite,
 } = require('./helpers');
+const { writeProjectPointer, resolvePointerFile, resolveOpenTarget } = require('../project-association');
+const {
+  isArchiveFile, readArchiveMarker, packProjectFolderToArchive,
+  extractArchiveToWorkspace, repackArchiveFromWorkspace,
+} = require('../project-archive');
 
 // ── IPC：项目 I/O ──
 function bindProjectIOIPC(mainWindow) {
@@ -67,10 +72,13 @@ function bindProjectIOIPC(mainWindow) {
       }
     }
 
-    // 写入每个节点的 content.html
+    // 写入每个节点的 content.html（统一写入 {节点名}_{id前8位} 目录，并写入 .nodeid 标记供读取时还原完整 nodeId）
     for (const [nodeId, content] of Object.entries(nodeRichContents || {})) {
-      const nodeDir = path.join(nodesDir, nodeId);
+      const node = nodeMap.get(nodeId);
+      const folderName = node ? getNodeFolderName(node) : sanitizeNodeFolderName('未知节点') + '_' + nodeId.slice(0, 8);
+      const nodeDir = path.join(nodesDir, folderName);
       fs.mkdirSync(nodeDir, { recursive: true });
+      fs.writeFileSync(path.join(nodeDir, '.nodeid'), nodeId, 'utf-8');
       fs.writeFileSync(path.join(nodeDir, 'content.html'), content, 'utf-8');
     }
 
@@ -80,6 +88,8 @@ function bindProjectIOIPC(mainWindow) {
       const node = nodeMap.get(nodeId);
       const folderName = node ? getNodeFolderName(node) : sanitizeNodeFolderName('未知节点') + '_' + nodeId.slice(0, 8);
       const nodeDir = path.join(nodesDir, folderName);
+      fs.mkdirSync(nodeDir, { recursive: true });
+      fs.writeFileSync(path.join(nodeDir, '.nodeid'), nodeId, 'utf-8');
       const overlaysDir = path.join(nodeDir, 'overlays');
       saveOverlays(overlaysDir, overlays);
     }
@@ -89,7 +99,10 @@ function bindProjectIOIPC(mainWindow) {
       if (!fileSystem) continue;
       const node = nodeMap.get(nodeId);
       const folderName = node ? getNodeFolderName(node) : sanitizeNodeFolderName('未知节点') + '_' + nodeId.slice(0, 8);
-      const sandboxDir = path.join(nodesDir, folderName, 'sandbox');
+      const nodeDir = path.join(nodesDir, folderName);
+      fs.mkdirSync(nodeDir, { recursive: true });
+      fs.writeFileSync(path.join(nodeDir, '.nodeid'), nodeId, 'utf-8');
+      const sandboxDir = path.join(nodeDir, 'sandbox');
       // 先清空旧的 sandbox 目录，避免残留已删除的文件
       if (fs.existsSync(sandboxDir)) {
         fs.rmSync(sandboxDir, { recursive: true, force: true });
@@ -131,9 +144,15 @@ function bindProjectIOIPC(mainWindow) {
         const folderName = entry.name;
         const nodeDir = path.join(nodesDir, folderName);
 
-        // 从文件夹名解析 nodeId（格式：节点名称_[nodeId前8位]）
-        const nodeIdMatch = folderName.match(/_(.+)$/);
-        const nodeId = nodeIdMatch ? nodeIdMatch[1] : folderName;
+        // 解析 nodeId：优先读取 .nodeid 标记（完整 nodeId），其次从文件夹名解析（格式：节点名称_[nodeId前8位]）
+        let nodeId = '';
+        try {
+          nodeId = fs.readFileSync(path.join(nodeDir, '.nodeid'), 'utf-8').trim();
+        } catch (_) {}
+        if (!nodeId) {
+          const nodeIdMatch = folderName.match(/_(.+)$/);
+          nodeId = nodeIdMatch ? nodeIdMatch[1] : folderName;
+        }
 
         // 读取 content.html
         const contentPath = path.join(nodeDir, 'content.html');
@@ -162,17 +181,28 @@ function bindProjectIOIPC(mainWindow) {
       }
     }
 
+    // 单文件容器项目（.astroknot 解包到工作区）：名称取自 project.json 或原文件名
+    const archiveMarker = readArchiveMarker(folderPath);
+    let folderName = path.basename(folderPath);
+    if (archiveMarker) {
+      folderName = projectCore.projectName
+        || path.basename(archiveMarker.archivePath, path.extname(archiveMarker.archivePath));
+    }
+
     return {
       success: true,
       data: { ...projectCore, nodeRichContents, overlayImages, nodeFileSystems },
-      folderName: path.basename(folderPath),
-      folderPath
+      folderName,
+      folderPath,
+      archivePath: archiveMarker ? archiveMarker.archivePath : null
     };
   }
 
-  // ── 选择文件夹 ──
-  ipcMain.handle('select-folder', async () => {
-    const defaultPath = dataSettings.getProjectsDir();
+  // ── 选择文件夹（可传默认起始目录，不传则默认项目目录）──
+  ipcMain.handle('select-folder', async (event, defaultPathArg) => {
+    const defaultPath = (typeof defaultPathArg === 'string' && defaultPathArg)
+      ? defaultPathArg
+      : dataSettings.getProjectsDir();
     const result = await dialog.showOpenDialog(mainWindow, {
       properties: ['openDirectory'],
       title: '选择文件夹',
@@ -239,9 +269,14 @@ function bindProjectIOIPC(mainWindow) {
     try {
       let savePath = projectData.savePath;
       const projectName = projectData.projectName || 'knowledge_graph';
+      const targetFolderPath = projectData.targetFolderPath;
       let rootPath;
 
-      if (!savePath) {
+      if (targetFolderPath && fs.existsSync(targetFolderPath) && fs.existsSync(path.join(targetFolderPath, 'project.json'))) {
+        // 项目已存在自己的文件夹（库内项目 / 外部项目 / .astroknot 解包工作区）：原地保存，不弹窗
+        savePath = path.resolve(targetFolderPath);
+        rootPath = path.dirname(savePath);
+      } else if (!savePath) {
         const defaultPath = dataSettings.getProjectsDir();
         const result = await dialog.showOpenDialog(mainWindow, {
           properties: ['openDirectory'],
@@ -262,6 +297,14 @@ function bindProjectIOIPC(mainWindow) {
         return { success: false, error: result.error };
       }
 
+      // 单文件容器项目（.astroknot）：保存后回写压缩包；普通项目：生成入口指针
+      const archiveMarker = readArchiveMarker(savePath);
+      if (archiveMarker) {
+        await repackArchiveFromWorkspace(savePath);
+        return { success: true, path: savePath, rootPath: rootPath, archivePath: archiveMarker.archivePath };
+      }
+      writeProjectPointer(savePath);
+
       return { success: true, path: savePath, rootPath: rootPath };
     } catch (err) {
       console.error('[save-project] 错误:', err);
@@ -270,26 +313,60 @@ function bindProjectIOIPC(mainWindow) {
   });
 
   // ── 列出保存目录中的所有项目（启动时加载最近项目列表）──
+  // 项目文件夹内含 project.json；文件夹内缺少 {项目名}.astroknot 入口文件时补生成，
+  // 并把旧版并列指针（projectsDir/项目名.astroknot）迁移进项目文件夹
   ipcMain.handle('list-projects', async () => {
     try {
       const savePath = dataSettings.getProjectsDir();
       if (!savePath || !fs.existsSync(savePath)) return { list: [] };
 
       const list = [];
+      const seenFolders = new Set();
       const entries = fs.readdirSync(savePath, { withFileTypes: true });
+
+      // 1) 项目文件夹
       for (const entry of entries) {
         if (!entry.isDirectory()) continue;
-        const projectJsonPath = path.join(savePath, entry.name, 'project.json');
+        const folderPath = path.join(savePath, entry.name);
+        const projectJsonPath = path.join(folderPath, 'project.json');
         if (!fs.existsSync(projectJsonPath)) continue;
         try {
           const data = JSON.parse(fs.readFileSync(projectJsonPath, 'utf-8'));
           const stat = fs.statSync(projectJsonPath);
           list.push({
             name: data.projectName || entry.name,
-            folderPath: path.join(savePath, entry.name),
+            folderPath,
             savedAt: stat.mtimeMs
           });
+          seenFolders.add(path.resolve(folderPath));
+          // 补生成/刷新 .astroknot 入口文件，并同步设置文件夹自定义图标（幂等）
+          writeProjectPointer(folderPath);
         } catch (_) {}
+      }
+
+      // 2) 兼容旧版并列指针文件：对应项目已在列表中则迁移（删除旧并列指针，文件夹内指针已补生成）
+      //    同时把项目库里的 .astroknot 单文件容器（ZIP）作为项目条目列出
+      for (const entry of entries) {
+        if (!entry.isFile() || !entry.name.toLowerCase().endsWith('.astroknot')) continue;
+        const pointerPath = path.join(savePath, entry.name);
+        // 单文件容器（.astroknot ZIP）不是入口指针，绝不能被当作旧指针删除
+        if (isArchiveFile(pointerPath)) {
+          try {
+            const stat = fs.statSync(pointerPath);
+            list.push({
+              name: path.basename(pointerPath, path.extname(pointerPath)),
+              folderPath: pointerPath,
+              archivePath: pointerPath,
+              savedAt: stat.mtimeMs
+            });
+          } catch (_) {}
+          continue;
+        }
+        const folderPath = resolvePointerFile(pointerPath);
+        if (folderPath && seenFolders.has(path.resolve(folderPath))) {
+          writeProjectPointer(folderPath);
+          try { fs.unlinkSync(pointerPath); } catch (_) {}
+        }
       }
       list.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
       return { list };
@@ -299,28 +376,29 @@ function bindProjectIOIPC(mainWindow) {
     }
   });
 
-  // ── 从文件夹加载项目 ──
+  // ── 从文件加载项目（.astroknot 单文件容器 / 入口指针；选中 project.json 时取其所在文件夹）──
   ipcMain.handle('load-project', async () => {
     try {
+      const defaultPath = dataSettings.getProjectsDir() || undefined;
       const result = await dialog.showOpenDialog(mainWindow, {
-        properties: ['openDirectory'],
-        title: '选择项目文件夹'
+        properties: ['openFile'],
+        title: '选择 AstroKnot 项目文件',
+        defaultPath,
+        filters: [
+          { name: 'AstroKnot 项目文件 (*.astroknot)', extensions: ['astroknot'] },
+          { name: '所有文件', extensions: ['*'] }
+        ]
       });
       if (result.canceled) return { canceled: true };
 
-      let folderPath = result.filePaths[0];
-
-      if (!fs.existsSync(path.join(folderPath, 'project.json'))) {
-        const subDirs = fs.readdirSync(folderPath, { withFileTypes: true })
-          .filter(d => d.isDirectory())
-          .map(d => d.name);
-
-        for (const subDir of subDirs) {
-          if (fs.existsSync(path.join(folderPath, subDir, 'project.json'))) {
-            folderPath = path.join(folderPath, subDir);
-            break;
-          }
-        }
+      const filePath = result.filePaths[0];
+      let folderPath = await resolveOpenTarget(filePath);
+      // 兼容：在文件夹形态项目里直接选中 project.json，取其所在目录
+      if (!folderPath && path.basename(filePath).toLowerCase() === 'project.json') {
+        folderPath = path.dirname(filePath);
+      }
+      if (!folderPath) {
+        return { success: false, error: '不是有效的 AstroKnot 项目文件' };
       }
 
       const readResult = _readProjectData(folderPath);
@@ -332,7 +410,8 @@ function bindProjectIOIPC(mainWindow) {
         success: true,
         data: readResult.data,
         folderName: readResult.folderName,
-        folderPath: readResult.folderPath
+        folderPath: readResult.folderPath,
+        archivePath: readResult.archivePath
       };
     } catch (err) {
       console.error('[load-project] 错误:', err);
@@ -341,12 +420,17 @@ function bindProjectIOIPC(mainWindow) {
   });
 
   // ── 从指定文件夹路径加载项目（无需弹窗选择，供最近项目打开使用）──
+  // folderPath 也可以是项目库里的 .astroknot 单文件容器（自动解包到工作区）
   ipcMain.handle('load-project-from-folder', async (event, folderPath) => {
     try {
       if (!folderPath || !fs.existsSync(folderPath)) {
         return { success: false, error: '文件夹不存在' };
       }
-      const readResult = _readProjectData(folderPath);
+      let targetFolder = folderPath;
+      if (isArchiveFile(folderPath)) {
+        targetFolder = await extractArchiveToWorkspace(folderPath);
+      }
+      const readResult = _readProjectData(targetFolder);
       if (!readResult.success) {
         return { success: false, error: readResult.error };
       }
@@ -354,7 +438,8 @@ function bindProjectIOIPC(mainWindow) {
         success: true,
         data: readResult.data,
         folderName: readResult.folderName,
-        folderPath: readResult.folderPath
+        folderPath: readResult.folderPath,
+        archivePath: readResult.archivePath
       };
     } catch (err) {
       console.error('[load-project-from-folder] 错误:', err);
@@ -376,10 +461,38 @@ function bindProjectIOIPC(mainWindow) {
         success: true,
         data: readResult.data,
         folderName: readResult.folderName,
-        folderPath: readResult.folderPath
+        folderPath: readResult.folderPath,
+        archivePath: readResult.archivePath
       };
     } catch (err) {
       console.error('[read-project-from-folder] 错误:', err);
+      return { success: false, error: err.message };
+    }
+  });
+
+  // ── 导出项目为 .astroknot 单文件容器（ZIP）──
+  ipcMain.handle('export-project-archive', async (event, folderPath, projectName) => {
+    try {
+      if (!folderPath || !fs.existsSync(path.join(folderPath, 'project.json'))) {
+        return { success: false, error: '项目文件夹不存在或无效' };
+      }
+      const safeName = String(projectName || '未命名项目').replace(/[<>:"/\\|?*]/g, '_').slice(0, 80) || '未命名项目';
+      const defaultDir = app.getPath('documents') || dataSettings.getProjectsDir() || undefined;
+      const result = await dialog.showSaveDialog(mainWindow, {
+        title: '导出为 .astroknot 文件',
+        defaultPath: path.join(defaultDir, safeName + '.astroknot'),
+        filters: [
+          { name: 'AstroKnot 项目文件', extensions: ['astroknot'] },
+          { name: '所有文件', extensions: ['*'] }
+        ]
+      });
+      if (result.canceled || !result.filePath) return { canceled: true };
+      let targetPath = result.filePath;
+      if (!targetPath.toLowerCase().endsWith('.astroknot')) targetPath += '.astroknot';
+      await packProjectFolderToArchive(folderPath, targetPath);
+      return { success: true, path: targetPath };
+    } catch (err) {
+      console.error('[export-project-archive] 错误:', err);
       return { success: false, error: err.message };
     }
   });
@@ -473,6 +586,10 @@ function bindProjectIOIPC(mainWindow) {
       }
 
       fs.cpSync(sourcePath, targetPath, { recursive: true });
+      // 另存为文件夹项目：不继承单文件容器的来源标记（否则保存副本会回写原 .astroknot）
+      try { fs.rmSync(path.join(targetPath, '.astroknot-archive.json'), { force: true }); } catch (_) {}
+      // 在另存位置旁生成 .astroknot 入口指针文件
+      writeProjectPointer(targetPath);
 
       return { canceled: false, path: targetPath };
     } catch (err) {

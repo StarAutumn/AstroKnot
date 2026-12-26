@@ -18,6 +18,7 @@ import { _disposeCardLabel } from './card-label.js';
 import { handleLabelClick } from './interaction.js';
 import { animateNodeIn, cancelNodeAnimation } from './animations.js';
 import { renderLabelCanvas, LABEL_BASE_SCALE } from './label-canvas.js';
+import { createGalaxyForNode, disposeGalaxy } from './galaxy.js';
 
 // ── 标签 Sprite 创建 ──
 
@@ -119,86 +120,100 @@ function createNodeGeometry(shape, radius) {
 }
 
 export function createNodeMesh(node, pos) {
+  const isGalaxyNode = !!node.linkedProjectId;
   const mat = new THREE.MeshStandardMaterial({
     color: 0xffaa88,
     emissive: 0xff44aa,
     emissiveIntensity: 0.6
   });
+  // 项目星系盘节点：原球体不渲染（material.visible=false 不进入渲染队列，
+  // 但 Raycaster 仍可命中），仅作命中代理与星系盘/标签挂载父节点
+  if (isGalaxyNode) mat.visible = false;
   const shape3D = node.node3DShape || 'sphere';
-  const sphereGeo = createNodeGeometry(shape3D, appState.NODE_RADIUS);
+  // 项目星系节点不可见球体作为点击命中代理：半径取 NODE_RADIUS*3，约为星系盘可见半径的 60%
+  // （覆盖核球与内段旋臂，既不会像原来那样整片星空都可点，也不会只限核球一点）
+  const hitRadius = isGalaxyNode ? appState.NODE_RADIUS * 3 : appState.NODE_RADIUS;
+  const sphereGeo = createNodeGeometry(shape3D, hitRadius);
   const sphere = new THREE.Mesh(sphereGeo, mat);
   sphere.position.copy(pos);
   sphere.userData = { id: node.id, name: node.name, desc: node.desc };
   sphere.scale.setScalar(node.sizeScale || 1);
   appState.scene.add(sphere);
 
-  // 🌟 泛光球壳（共享 Canvas 纹理）
-  const glowSphereTex = _getSharedGlowSphereTex();
+  // 星系盘项目节点不再创建泛光球壳/星环/光晕环/表面泛光，仅保留星系盘本身
+  let glowSphere = null;
+  let ring = null;
+  let glowRing = null;
+  let surfaceGlowSphere = null;
+  if (!isGalaxyNode) {
+    // 🌟 泛光球壳（共享 Canvas 纹理）
+    const glowSphereTex = _getSharedGlowSphereTex();
 
-  const glowMat = new THREE.MeshBasicMaterial({
-    map: glowSphereTex,
-    color: 0x88aaff,
-    transparent: true,
-    depthWrite: false,
-    depthTest: false,
-    side: THREE.DoubleSide,
-    blending: THREE.AdditiveBlending
-  });
+    const glowMat = new THREE.MeshBasicMaterial({
+      map: glowSphereTex,
+      color: 0x88aaff,
+      transparent: true,
+      depthWrite: false,
+      depthTest: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending
+    });
 
-  const glowSphereGeo = new THREE.SphereGeometry(appState.NODE_RADIUS + 0.2, 32, 32);
-  const glowSphere = new THREE.Mesh(glowSphereGeo, glowMat);
-  sphere.add(glowSphere);
+    const glowSphereGeo = new THREE.SphereGeometry(appState.NODE_RADIUS + 0.2, 32, 32);
+    glowSphere = new THREE.Mesh(glowSphereGeo, glowMat);
+    sphere.add(glowSphere);
 
-  // 光环
-  const ringMaterial = new THREE.MeshStandardMaterial({
-    color: 0x88ccff,
-    emissive: 0x33aacc,
-    emissiveIntensity: 2.5
-  });
-  const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(appState.NODE_RADIUS + 0.22, 0.022, 32, 48),
-    ringMaterial
-  );
-  sphere.add(ring);
+    // 光环
+    const ringMaterial = new THREE.MeshStandardMaterial({
+      color: 0x88ccff,
+      emissive: 0x33aacc,
+      emissiveIntensity: 2.5
+    });
+    ring = new THREE.Mesh(
+      new THREE.TorusGeometry(appState.NODE_RADIUS + 0.22, 0.022, 32, 48),
+      ringMaterial
+    );
+    sphere.add(ring);
 
-  // 🌟 光晕环（泛光光环，共享 Canvas 纹理）
-  const glowRingGeo = new THREE.TorusGeometry(
-    appState.NODE_RADIUS + 0.22,
-    0.07,
-    32, 48
-  );
+    // 🌟 光晕环（泛光光环，共享 Canvas 纹理）
+    const glowRingGeo = new THREE.TorusGeometry(
+      appState.NODE_RADIUS + 0.22,
+      0.07,
+      32, 48
+    );
 
-  const glowTex = _getSharedGlowRingTex();
+    const glowTex = _getSharedGlowRingTex();
 
-  const glowRingMat = new THREE.MeshBasicMaterial({
-    map: glowTex,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    depthTest: false,
-    transparent: true,
-    side: THREE.DoubleSide
-  });
-  const glowRing = new THREE.Mesh(glowRingGeo, glowRingMat);
-  sphere.add(glowRing);
+    const glowRingMat = new THREE.MeshBasicMaterial({
+      map: glowTex,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      depthTest: false,
+      transparent: true,
+      side: THREE.DoubleSide
+    });
+    glowRing = new THREE.Mesh(glowRingGeo, glowRingMat);
+    sphere.add(glowRing);
 
-  // 🌟 独立泛光球壳（球面径向向外扩散，直接挂载到场景，共享 Canvas 纹理）
-  const surfaceGlowTex = _getSharedSurfaceGlowTex();
+    // 🌟 独立泛光球壳（球面径向向外扩散，直接挂载到场景，共享 Canvas 纹理）
+    const surfaceGlowTex = _getSharedSurfaceGlowTex();
 
-  const surfaceGlowMat = new THREE.MeshBasicMaterial({
-    map: surfaceGlowTex,
-    color: 0xffffff,
-    transparent: true,
-    depthWrite: false,
-    depthTest: false,
-    side: THREE.DoubleSide,
-    blending: THREE.AdditiveBlending
-  });
+    const surfaceGlowMat = new THREE.MeshBasicMaterial({
+      map: surfaceGlowTex,
+      color: 0xffffff,
+      transparent: true,
+      depthWrite: false,
+      depthTest: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending
+    });
 
-  const surfaceGlowGeo = new THREE.SphereGeometry(appState.NODE_RADIUS + 0.02, 32, 32);
-  const surfaceGlowSphere = new THREE.Mesh(surfaceGlowGeo, surfaceGlowMat);
-  surfaceGlowSphere.position.copy(pos);
-  surfaceGlowSphere.scale.setScalar(node.sizeScale || 1);
-  appState.scene.add(surfaceGlowSphere);
+    const surfaceGlowGeo = new THREE.SphereGeometry(appState.NODE_RADIUS + 0.02, 32, 32);
+    surfaceGlowSphere = new THREE.Mesh(surfaceGlowGeo, surfaceGlowMat);
+    surfaceGlowSphere.position.copy(pos);
+    surfaceGlowSphere.scale.setScalar(node.sizeScale || 1);
+    appState.scene.add(surfaceGlowSphere);
+  }
 
   const ringSpeed = {
     rx: 0.5 + Math.random() * 0.8,
@@ -214,10 +229,10 @@ export function createNodeMesh(node, pos) {
 
   // 极简模式下隐藏节点特效
   if (appState.simple3D) {
-    glowSphere.visible = false;
-    ring.visible = false;
-    glowRing.visible = false;
-    surfaceGlowSphere.visible = false;
+    if (glowSphere) glowSphere.visible = false;
+    if (ring) ring.visible = false;
+    if (glowRing) glowRing.visible = false;
+    if (surfaceGlowSphere) surfaceGlowSphere.visible = false;
   }
 
   // ── 卡片/网页模式：3D 下在球体上加图标 ──
@@ -228,6 +243,14 @@ export function createNodeMesh(node, pos) {
   } else if (node.displayMode === 'webpage') {
     cardIcon = _createWebpageIcon();
     sphere.add(cardIcon);
+  }
+
+  // 🌌 项目星系盘（linkedProjectId 专属）：旋臂粒子盘作为子对象挂到球体，
+  // 跟随缩放/移动/入场动画等既有链路；原球体/星环/泛光均不创建
+  let galaxy = null;
+  if (isGalaxyNode) {
+    galaxy = createGalaxyForNode(node.id);
+    sphere.add(galaxy.tilt);
   }
 
   // 3D 模式下卡片节点默认显示普通球体，选中时在上方投影全息卡片
@@ -243,6 +266,7 @@ export function createNodeMesh(node, pos) {
     label: label,
     cardLabel,
     cardIcon,
+    galaxy,
     visible: true,
     ringSpeed
   });
@@ -298,8 +322,9 @@ export function updateNodeVisuals(nodeId) {
     obj.mesh.visible = true;
     if (!appState.simple3D) {
       if (obj.glowSphere) obj.glowSphere.visible = true;
-      if (obj.ring) obj.ring.visible = true;
-      if (obj.glowRing) obj.glowRing.visible = true;
+      // 星系盘节点隐藏硬质圆环（避免遮挡旋臂盘面），由 LOD 分支同步守护
+      if (obj.ring && !obj.galaxy) obj.ring.visible = true;
+      if (obj.glowRing && !obj.galaxy) obj.glowRing.visible = true;
       if (obj.surfaceGlowSphere) obj.surfaceGlowSphere.visible = true;
     }
     if (obj.label) {
@@ -346,6 +371,7 @@ export function destroyNodeMesh(id) {
   if (obj.glowSphere) obj.mesh.remove(obj.glowSphere);
   if (obj.ring) obj.mesh.remove(obj.ring);
   if (obj.glowRing) obj.mesh.remove(obj.glowRing);
+  if (obj.galaxy) disposeGalaxy(obj.galaxy);
   obj.mesh.geometry.dispose();
   obj.mesh.material.dispose();
   if (obj.surfaceGlowSphere) {
@@ -375,5 +401,6 @@ export function destroyNodeMeshImmediate(id) {
     obj.surfaceGlowSphere.material.dispose();
     obj.surfaceGlowSphere.geometry.dispose();
   }
+  if (obj.galaxy) disposeGalaxy(obj.galaxy);
   appState.nodeMeshes.delete(id);
 }

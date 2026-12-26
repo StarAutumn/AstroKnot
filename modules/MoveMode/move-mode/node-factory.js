@@ -249,7 +249,7 @@ function placeNodeIn2D(newId, parentId, offsetX, offsetY, isStepFlow) {
 // ============================================================
 //  创建节点并添加到项目和场景
 // ============================================================
-export function createNodeInProject({ name, desc, sizeScale, nodeType, blockType, isStepFlow, parentId, offsetX, offsetY, asNextStep }) {
+export function createNodeInProject({ name, desc, sizeScale, nodeType, blockType, isStepFlow, parentId, offsetX, offsetY, asNextStep, linkedProjectId, linkedProjectPath }) {
   let createdNode = null;
   const doAdd = withHistory(function () {
     const parentNode = parentId ? appState.nodeMap.get(parentId) : appState.methodsTree;
@@ -264,6 +264,9 @@ export function createNodeInProject({ name, desc, sizeScale, nodeType, blockType
     if (nodeType) newNode.nodeType = nodeType;
     if (blockType) newNode.blockType = blockType;
     if (isStepFlow) newNode.isStepFlow = true;
+    // 项目关联标记必须在 createNodeMesh 前写入，否则首次创建按普通球体渲染
+    if (linkedProjectId) newNode.linkedProjectId = linkedProjectId;
+    if (linkedProjectPath) newNode.linkedProjectPath = linkedProjectPath;
 
     if (!parentNode.children) parentNode.children = [];
     parentNode.children.push(newNode);

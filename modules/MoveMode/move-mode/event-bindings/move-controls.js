@@ -86,6 +86,7 @@ export function bindMoveControls() {
       saveCurrentProjectData();
       if (appState.refresh2DView) appState.refresh2DView();
       if (appState.refreshTreePanel) appState.refreshTreePanel();
+      if (window.refreshNoteLinkColors) window.refreshNoteLinkColors();
     });
   }
   if (clearColorBtn) {
@@ -103,6 +104,7 @@ export function bindMoveControls() {
       rebuildAllLines();
       if (appState.refresh2DView) appState.refresh2DView();
       if (appState.refreshTreePanel) appState.refreshTreePanel();
+      if (window.refreshNoteLinkColors) window.refreshNoteLinkColors();
     });
   }
 }

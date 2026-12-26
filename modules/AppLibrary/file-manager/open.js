@@ -139,7 +139,7 @@ export const openMethods = {
         }
         const { applyLoadedData } = await import('../../module9_FileIO.js');
         const folderName = relPath.split(/[/\\]/).pop();
-        applyLoadedData(result.data, folderName, result.folderPath);
+        applyLoadedData(result.data, folderName, result.folderPath, result.archivePath);
         this._showToast(`已加载项目: ${folderName}`);
         return;
       }

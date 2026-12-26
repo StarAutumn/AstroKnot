@@ -20,6 +20,14 @@ function _getProjectFolderPath() {
   return proj?.folderPath || null;
 }
 
+// 与主进程 getNodeFolderName 规则保持一致：{安全节点名}_{id前8位}
+function _sanitizeNodeFolderName(name) {
+  return String(name || '未命名').replace(/[<>:"\\/|?*]/g, '_').slice(0, 50) || '未命名';
+}
+function _nodeFolderName(node) {
+  return _sanitizeNodeFolderName(node.name) + '_' + String(node.id).slice(0, 8);
+}
+
 /**
  * 处理节点创建事件：在磁盘上创建 nodes/{节点名称_[nodeId前8位]} 文件夹
  * 若节点携带 richContent（粘贴场景），顺带写入 content.html
@@ -65,16 +73,44 @@ async function handleNodeDeleted(e) {
   if (!folderPath) return;
 
   if (!window.api?.deleteNodeFolder) return;
+  // 仍存活节点的文件夹名：供主进程清理历史残留目录时避免误删
+  const aliveFolderNames = [];
+  if (appState.nodeMap) {
+    for (const n of appState.nodeMap.values()) {
+      if (n && n.id) aliveFolderNames.push(_nodeFolderName(n));
+    }
+  }
   for (const node of nodes) {
     if (!node || !node.id) continue;
     try {
-      const result = await window.api.deleteNodeFolder(folderPath, node);
+      const result = await window.api.deleteNodeFolder(folderPath, node, aliveFolderNames);
       if (!result.success && !result.skipped) {
         console.warn('[节点磁盘同步] 删除文件夹失败:', node.id, result.error);
       }
     } catch (err) {
       console.warn('[节点磁盘同步] 删除文件夹异常:', node.id, err);
     }
+  }
+}
+
+/**
+ * 处理节点改名事件：同步重命名磁盘上的节点文件夹
+ * detail: { nodeId, oldName, newName }
+ */
+async function handleNodeRenamed(e) {
+  const { nodeId, oldName, newName } = e.detail || {};
+  if (!nodeId || !newName || oldName === newName) return;
+  const folderPath = _getProjectFolderPath();
+  if (!folderPath) return;
+
+  if (!window.api?.renameNodeFolder) return;
+  try {
+    const result = await window.api.renameNodeFolder(folderPath, nodeId, oldName || '', newName);
+    if (!result.success && !result.skipped) {
+      console.warn('[节点磁盘同步] 重命名文件夹失败:', nodeId, result.error);
+    }
+  } catch (err) {
+    console.warn('[节点磁盘同步] 重命名文件夹异常:', nodeId, err);
   }
 }
 
@@ -86,4 +122,5 @@ export function initNodeDiskSync() {
   _initialized = true;
   window.addEventListener('astroknot-node-created', handleNodeCreated);
   window.addEventListener('astroknot-node-deleted', handleNodeDeleted);
+  window.addEventListener('astroknot-node-renamed', handleNodeRenamed);
 }

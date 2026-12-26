@@ -74,9 +74,18 @@ export function bindSavepathTab(ctx) {
       }
       const result = await window.api.selectFolder();
       if (result.canceled) return;
-      appState.currentProjectSavePath = result.path;
-      if (savePathInput) savePathInput.value = result.path;
+      let pickedPath = result.path;
+      // 同步主进程的项目目录（菜单里的「项目目录」与磁盘项目列表扫描位置）
+      if (window.api.setProjectsDir) {
+        try {
+          const res = await window.api.setProjectsDir(pickedPath);
+          if (res && res.success && res.path) pickedPath = res.path;
+        } catch (_) {}
+      }
+      appState.currentProjectSavePath = pickedPath;
+      if (savePathInput) savePathInput.value = pickedPath;
       saveSettingsToStorage();
+      if (window.refreshProjectDirDisplay) window.refreshProjectDirDisplay();
     });
   }
 

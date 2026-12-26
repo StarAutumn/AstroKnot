@@ -8,7 +8,7 @@ import { BASE_NODE_WIDTH, BASE_NODE_HEIGHT } from '../shared.js';
 // ============================================================
 //  绘制节点形状（支持四种图形：圆角矩形/椭圆/菱形/体育场形）
 // ============================================================
-export function drawNodeShape(sx, sy, sw, sh, shape, scale) {
+export function traceNodeShape(sx, sy, sw, sh, shape, scale) {
   ctx.beginPath();
   switch (shape) {
     case 'diamond':
@@ -45,6 +45,10 @@ export function drawNodeShape(sx, sy, sw, sh, shape, scale) {
       else ctx.rect(sx, sy, sw, sh);
       break;
   }
+}
+
+export function drawNodeShape(sx, sy, sw, sh, shape, scale) {
+  traceNodeShape(sx, sy, sw, sh, shape, scale);
   ctx.fill();
   ctx.stroke();
 }

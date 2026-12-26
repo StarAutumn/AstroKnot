@@ -23,6 +23,8 @@ export function loadProject(projectId) {
 
   let proj = appState.projects.find(p => p.id === projectId);
   if (!proj) return;
+  // 重新打开该项目时恢复在列表中的显示
+  proj.hiddenFromList = false;
 
   // 延迟加载：如果项目数据未加载（从磁盘扫描的轻量条目），先从磁盘加载
   if (!proj.data) {
@@ -30,7 +32,10 @@ export function loadProject(projectId) {
       window.api.loadProjectFromFolder(proj.folderPath).then(result => {
         if (result && result.success) {
           import('../module9_FileIO.js').then(({ applyLoadedData }) => {
-            applyLoadedData(result.data, proj.name, proj.folderPath);
+            // .astroknot 单文件容器：加载后 folderPath 指向解包工作区，archivePath 指向原压缩包
+            if (result.folderPath) proj.folderPath = result.folderPath;
+            if (result.archivePath) proj.archivePath = result.archivePath;
+            applyLoadedData(result.data, proj.name, proj.folderPath, result.archivePath);
             renderProjectList();
           });
         } else {

@@ -435,6 +435,32 @@ export async function initQuickNotes() {
     const si = document.getElementById('quickNoteSearchInput');
     if (si) si.addEventListener('input', renderQuickNotesList);
 
+    // 绑定「笔记目录」切换按钮（选择文件夹作为新的快速笔记目录）
+    const qDirBtn = document.getElementById('changeQuicknotesDirBtn');
+    if (qDirBtn) {
+        qDirBtn.addEventListener('click', async function () {
+            if (!window.api?.selectFolder || !window.api?.setQuicknotesDir) return;
+            try {
+                const curDir = window.api.getQuicknotesDir ? await window.api.getQuicknotesDir() : '';
+                const picked = await window.api.selectFolder(curDir || undefined);
+                if (!picked || picked.canceled || !picked.path) return;
+                const res = await window.api.setQuicknotesDir(picked.path);
+                if (!res || !res.success) {
+                    showToast('设置快速笔记目录失败: ' + (res?.error || '未知错误'));
+                    return;
+                }
+                appState.quickNoteSavePath = res.path;
+                await refreshQuicknotesDirDisplay();
+                await loadQuickNotes();
+                renderQuickNotesList();
+                showToast('快速笔记目录已切换: ' + res.path);
+            } catch (err) {
+                showToast('设置快速笔记目录失败: ' + (err?.message || err));
+            }
+        });
+    }
+    refreshQuicknotesDirDisplay();
+
     // 键盘事件：Enter 确认 / Escape 取消重命名
     const ql = document.getElementById('quickNotesList');
     if (ql) {
@@ -458,4 +484,24 @@ export async function initQuickNotes() {
             openRichEditorCK(null, noteId, initCKEditor);
         };
     }
+}
+
+/**
+ * 刷新 AstroKnot 菜单里的「笔记目录」显示（主进程 quicknotesDir）
+ */
+export async function refreshQuicknotesDirDisplay() {
+    const el = document.getElementById('quicknotesDirPath');
+    if (!el) return;
+    if (!window.__ELECTRON__ || !window.api?.getQuicknotesDir) {
+        const bar = document.getElementById('quicknotesDirBar');
+        if (bar) bar.style.display = 'none';
+        return;
+    }
+    try {
+        const dir = await window.api.getQuicknotesDir();
+        const s = String(dir || '');
+        // 路径较长时只显示尾部（如 …\AstroKnot-Data\quicknotes），完整路径放在 tooltip
+        el.textContent = s.length > 26 ? '…' + s.slice(-25) : s;
+        el.title = s;
+    } catch (_) {}
 }

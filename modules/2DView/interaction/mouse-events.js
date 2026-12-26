@@ -8,7 +8,8 @@ import { appState } from '../../module0_AppState.js';
 import { setSelectedNode, clearSelected, completeAddConnection, completeRemoveConnection, showToast } from '../../SelectAndEdit/index.js';
 import { openRichEditor } from '../../richEditor/index.js';
 import { hideContextMenu, completeConvertChildMode } from '../../module8_ContextMenu.js';
-import { saveCurrentProjectData } from '../../TreeData/index.js';
+import { saveCurrentProjectData, resolveLinkedProject } from '../../TreeData/index.js';
+import { switchProjectWithTransition } from '../../VisualComponents/projectTransition.js';
 import {
   canvas, transform,
   isDragging, setDragging, dragStart, setMouseDownPos, mouseDownPos,
@@ -730,6 +731,14 @@ export function onDoubleClick(e) {
   );
   if (hit?.id) {
     const node = appState.nodeMap.get(hit.id);
+    // 项目节点双击 → 渐黑过渡后切换到对应项目（2D 视图无相机飞行）
+    if (node && node.linkedProjectId) {
+      const target = resolveLinkedProject(node);
+      if (!target) { showToast('对应项目已不存在'); return; }
+      if (target.id === appState.currentProjectId) { showToast('已在当前项目中'); return; }
+      switchProjectWithTransition(hit.id, target.id, target.name);
+      return;
+    }
     // 网页节点双击 → 打开内置浏览器加载页面
     if (node && node.displayMode === 'webpage') {
       if (window.AppRunner) {
@@ -795,6 +804,7 @@ export function handleClick(worldPos, e) {
         const newName = input.value.trim();
         try {
           if (newName && newName !== node.name) {
+            const oldName = node.name;
             node.name = newName;
             const obj = appState.nodeMeshes.get(renameHit.id);
             if (obj) {
@@ -803,6 +813,9 @@ export function handleClick(worldPos, e) {
             }
             saveCurrentProjectData();
             if (appState.refreshTreePanel) appState.refreshTreePanel();
+            window.dispatchEvent(new CustomEvent('astroknot-node-renamed', {
+              detail: { nodeId: node.id, oldName: oldName, newName: newName }
+            }));
           }
         } finally {
           input.remove();

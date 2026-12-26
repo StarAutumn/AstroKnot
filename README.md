@@ -69,8 +69,8 @@ AstroKnot 是一个**将知识图谱、分布式 IDE、内置浏览器和日历�
 | **项目类型** | 个人 AI 辅助开发的知识管理桌面应用 |
 | **核心概念** | 将知识节点以 3D 星图/2D 思维导图呈现，每个节点是独立的知识单元 |
 | **技术栈** | Electron 29 + Three.js + TinyMCE 7 + Monaco Editor + esbuild-wasm + GitHub REST API |
-| **代码规模** | ~320 个源文件，~120,000 行代码（JS 270 + CSS 32 + HTML 20） |
-| **模块数量** | 30+ 功能模块，90+ IPC 通道 |
+| **代码规模** | ~410 个源文件，~130,000 行代码（JS 387 + CSS 25 + HTML 1） |
+| **模块数量** | 30+ 功能模块，130+ IPC 通道 |
 | **部署方式** | Electron 桌面版（完整功能）+ Web 版（浏览器访问，部分受限） |
 | **数据存储** | 集中式 `AstroKnot-Data/` 目录，Markdown + JSON 混合格式 |
 | **版本控制** | 内置类 Git DAG 版本图，增量存储，内容寻址 blob |
@@ -82,7 +82,8 @@ AstroKnot 是一个**将知识图谱、分布式 IDE、内置浏览器和日历�
 
 基于 **Electron + Three.js** 构建，融合多种专业编辑器引擎：
 
-- 主进程：`main.js` 委托 `main/index.js`，按 IPC 域拆分为 `ipc-window/file/storage/browser/version-graph/emergency/data-settings/github` + `main-terminal`
+- 主进程：`main.js` 委托 `main/index.js`，按 IPC 域拆分为 `ipc-window/file/storage/browser/version-graph/emergency/data-settings/github` + `main-terminal`；单实例锁 + 二次启动参数转发（已运行时双击 `.astroknot` 直接切到对应项目）
+- 项目文件形态：`project-association.js` 负责 `.astroknot` 入口指针、文件夹图标（`desktop.ini`）与系统关联（HKCU 注册表，无需管理员）；`project-archive.js` 负责 `.astroknot` 单文件容器（ZIP 打包/解包到工作区/保存回写）
 - GitHub 云同步：`main/ipc-file/github.js` 封装 GitHub REST API，Token 经 `safeStorage` 加密落盘，支持仓库列表拉取、批量上传（项目/快速笔记/日记/回收站）与按需下载恢复
 - 3D 渲染：Three.js 星云粒子、螺旋连线、节点光环、Bloom 辉光（0.5x 分辨率降 GPU 开销）
 - 2D 渲染：Canvas 2D 批量绘制（连线按颜色/线宽分组 stroke）、parentMap O(1) 查找、节点颜色 hex 缓存
@@ -116,7 +117,12 @@ AstroKnot 是一个**将知识图谱、分布式 IDE、内置浏览器和日历�
 - **历史记录** — 完整的撤销/重做，操作原子化
 - **快速笔记** — 独立的富文本笔记列表，支持文本模式和代码模式（Web 项目沙盒）切换；新建笔记自动编号命名（快速笔记1、快速笔记2...），右键支持"添加为节点""打开文件所在位置"
 - **项目持久化** — Markdown + JSON 混合格式存储，支持多项目，节点文件夹使用节点名称命名（格式：节点名称_[nodeId前8位]）；快速笔记磁盘文件夹采用与节点一致的命名规范
-- **节点级磁盘同步** — 节点创建/删除实时同步到磁盘，内容自动保存（3s debounce），沙盒文件增量同步
+- **项目文件关联与文件夹图标** — 项目文件夹内置 `{项目名}.astroknot` 入口指针并自动设置 `icon.ico` 文件夹图标；资源管理器双击指针进入项目文件夹，右键文件夹有「用 AstroKnot 打开」，文件夹「打开方式」列表含 AstroKnot（单实例运行时再次双击会转发到已打开窗口并切换项目）
+- **`.astroknot` 单文件容器（ZIP）** — 项目右键「📦 导出为 .astroknot 文件」生成可分享的单文件（内部为 ZIP：project.json + nodes/ + sandbox/ + overlays/，不打包指针与 desktop.ini）；双击任意位置的 `.astroknot` 由 AstroKnot 解包到 `system/workspace/` 打开，保存自动回写该文件；放在项目目录里的 `.astroknot` 也会作为项目列出（名称前显示文件图标）
+- **项目目录切换** — AstroKnot 菜单「网络项目」面板顶部显示当前项目目录，点 📁 选择文件夹即可切换项目库（默认 `AstroKnot/AstroKnot-Data/projects`），切换后列表只显示新目录中的项目
+- **节点文件夹清理** — 节点改名同步重命名磁盘文件夹；删除节点按 `.nodeid` 标记与多目标兜底清理，不残留空文件夹
+- **项目星系节点** — 项目类型节点在 3D 中呈现为倾斜星系盘（悬臂/星星/泛光/颜色流转），2D 中为流光节点；双击切换项目带相机前冲动画，富文本笔记链接使用同款星系图标（按节点颜色着色）
+- **节点级磁盘同步** — 节点创建/删除/改名实时同步到磁盘，内容自动保存（3s debounce），沙盒文件增量同步
 - **版本控制** — 版本图系统，支持提交、分支、diff、回滚，类似 Git 的版本管理（已保存项目存储在 `.versiongraph/`，未保存项目临时存储在 `userData/version-graphs-tmp/`）
 - **代码沙盒 IDE** — VSCode 风格迷你 IDE，Monaco Editor + 文件树 + 标签页 + esbuild-wasm 打包，支持 HTML/CSS/JS 实时预览、分屏编辑、面包屑导航、Markdown 预览、Minimap、控制台、终端、全局搜索、本地历史、Emmet 缩写、代码片段模板
 - **GitHub 项目导入** — 从 GitHub 仓库导入前端项目到沙盒 IDE，自动解析文件结构
@@ -180,6 +186,8 @@ npm test
 - 打包后的 .exe 程序图标
 - 启动闪屏
 
+`icon.ico` 同时用作项目文件夹的自定义图标（`desktop.ini`）与 `.astroknot` 文件图标；`.astroknot` 文件/压缩包项目专用图标为 `assets/astroknot-file.ico`（星球图标 + 右下角文件徽标）。
+
 ## 项目结构
 
 ```
@@ -188,17 +196,19 @@ AstroKnot/
 ├── index.html                # 主页面（含启动闪屏、自定义标题栏、任务栏等）
 ├── main.js                   # Electron 主进程入口（仅 require('./main/index.js')）
 ├── main/                     # 主进程按 IPC 域拆分
-│   ├── index.js              #   主启动入口（窗口创建、生命周期、各 IPC 模块注册）
+│   ├── index.js              #   主启动入口（窗口创建、生命周期、单实例锁、二次启动参数转发、各 IPC 模块注册）
+│   ├── project-association.js #  .astroknot 入口指针/系统关联（文件关联、文件夹右键「用 AstroKnot 打开」、打开方式）/文件夹图标/启动参数解析
+│   ├── project-archive.js    #   .astroknot 单文件容器（ZIP 打包/解包到工作区/保存回写/来源标记）
 │   ├── ipc-window.js         #   窗口控制 IPC（最小化/最大化/关闭/全屏）
 │   ├── ipc-file/             #   文件操作 IPC（按功能域拆分为 15 个子模块）
 │   │   ├── index.js          #     入口（转发至 coordinator.js）
 │   │   ├── coordinator.js    #     汇总所有子模块的 IPC 注册
-│   │   ├── project-io.js     #     项目加载/保存/导出/打开外部链接
+│   │   ├── project-io.js     #     项目加载/保存/导出/打开外部链接；项目库扫描（含 .astroknot 单文件）、原地保存、导出/打开单文件容器
 │   │   ├── project-data.js   #     项目数据读写辅助函数
-│   │   ├── node-folder.js    #     节点文件夹创建/删除/写入/定位
+│   │   ├── node-folder.js    #     节点文件夹创建/删除/写入/定位；.nodeid 标记、节点改名同步重命名、删除兜底
 │   │   ├── sandbox-sync.js   #     Sandbox 文件实时同步（写入/删除/重命名）
 │   │   ├── quick-notes.js    #     快速笔记 I/O（保存/加载/打开所在文件夹）
-│   │   ├── trash.js          #     回收站（移入/列出/恢复/永久删除）
+│   │   ├── trash.js          #     回收站（移入/列出/恢复/永久删除；压缩包项目同步回收/恢复）
 │   │   ├── file-manager.js   #     文件管理器（目录树/读写/增删改/复制移动）
 │   │   ├── app-library.js    #     全局应用库（清单/sandbox 读写/入口查找/HTTP 服务）
 │   │   ├── ide-fs.js         #     IDE 真实文件系统（导入文件夹/读写/创建项目）
@@ -210,7 +220,7 @@ AstroKnot/
 │   ├── ipc-browser.js        #   内置浏览器 IPC（下载/书签/历史）
 │   ├── ipc-version-graph.js  #   版本图 IPC（快照/分支/回滚）
 │   ├── ipc-emergency.js      #   应急备份 IPC（崩溃恢复）
-│   ├── ipc-data-settings.js  #   数据目录设置 IPC（路径配置/首次引导）
+│   ├── ipc-data-settings.js  #   数据目录设置 IPC（路径配置/首次引导/项目目录切换）
 │   ├── ipc-mobile-sync.js    #   移动端同步 IPC（局域网数据传输）
 │   ├── main-terminal.js      #   终端进程管理（node-pty 会话）
 │   └── hmr.js                #   开发热更新
@@ -239,7 +249,8 @@ AstroKnot/
 │   └── vscode-icons/         #   VSCode 风格图标
 │
 ├── assets/                   # 静态资源
-│   └── icon.png              #   应用图标（PNG 格式）
+│   ├── icon.png              #   应用图标（PNG 格式）
+│   └── astroknot-file.ico    #   .astroknot 文件/压缩包项目图标（右下角带文件徽标）
 │
 ├── style/                    # 全局样式
 │   └── base.css              #   基础变量、标题栏、闪屏、滚动条
@@ -273,16 +284,16 @@ AstroKnot/
     ├── # 数据层
     ├── module0_AppState.js        # 全局状态管理器（被所有模块依赖）
     ├── TreeData/                  # 项目/树数据（原 module2，按功能域拆分）
-    │   ├── index.js               #   入口 & 统一导出
+    │   ├── index.js               #   入口 & 统一导出；从资源管理器打开项目、项目目录切换、列表隐藏、项目节点关联解析（id/路径/名称回退）
     │   ├── data-factory.js        #   节点/树数据构造
-    │   ├── loadProject.js         #   项目加载（磁盘读取、数据恢复）
+    │   ├── loadProject.js         #   项目加载（磁盘读取、延迟加载、.astroknot 工作区解析）
     │   ├── persistence.js         #   持久化保存（project.json/project.md）
-    │   ├── project-crud.js        #   项目增删改查 & 项目配置
-    │   ├── project-ui.js          #   项目列表 UI（开始首页联动）
+    │   ├── project-crud.js        #   项目增删改查 & 项目配置（含压缩包项目删除说明）
+    │   ├── project-ui.js          #   项目列表 UI（开始首页联动、压缩包项目图标、导出 .astroknot 右键菜单）
     │   └── web-mode.js            #   Web 版模式适配
     ├── module3_History.js         # 撤销/重做历史栈
-    ├── module9_FileIO.js          # 文件导入/导出
-    ├── nodeDiskSync.js            # 节点级磁盘同步（创建/删除/内容自动保存）
+    ├── module9_FileIO.js          # 文件导入/导出（applyLoadedData 支持 .astroknot 来源路径、导出压缩包）
+    ├── nodeDiskSync.js            # 节点级磁盘同步（创建/删除/改名重命名文件夹/内容自动保存）
     ├── emergencyBackup.js         # 应急备份（崩溃恢复、退出保存）
     │
     ├── # 3D 渲染层
@@ -292,12 +303,15 @@ AstroKnot/
     │   ├── FlowLines.js           #   螺旋连线 & 折线
     │   ├── LineManager.js         #   连线管理（增删改）
     │   ├── SceneBuilder.js        #   场景构建（从树数据批量生成）
+    │   ├── projectTransition.js   #   项目切换相机前冲动画
     │   └── nodes/                 #   节点渲染与交互
     │       ├── index.js           #     入口 & 统一导出
     │       ├── mesh.js            #     节点网格创建/销毁
+    │       ├── galaxy.js          #     项目类型节点星系盘（悬臂/星星/泛光/颜色流转）
     │       ├── animations.js      #     节点动画（颜色轮转、状态脉冲）
-    │       ├── interaction.js     #     节点交互（选中、悬停）
+    │       ├── interaction.js     #     节点交互（选中、悬停、双击切换项目）
     │       ├── textures.js        #     节点纹理生成
+    │       ├── label-canvas.js    #     节点名称胶囊纹理绘制
     │       ├── utils.js           #     工具函数
     │       ├── card-billboard.js  #     3D 卡片广告牌（全息卡片效果）
     │       ├── card-canvas.js     #     3D 卡片 Canvas 纹理渲染
@@ -585,6 +599,7 @@ AstroKnot/
         │   ├── video-editor.css   #   视频编辑器样式
         │   │
         │   ├── toolbar/           # 工具栏子模块（按标签页拆分）
+        │   │   ├── galaxy-icon-svg.js       # 项目星系节点图标 SVG（笔记链接/插入菜单按节点颜色着色）
         │   │   ├── toolbar-home.js          # 开始
         │   │   ├── toolbar-home-font/       # 字体/颜色/上标下标/渐变（按功能拆分）
         │   │   │   ├── index.js             #     入口（汇总注册）
@@ -632,7 +647,7 @@ AstroKnot/
 
 | 层 | 模块 | 职责 |
 |----|------|------|
-| 主进程层 | `main.js`, `main/` | Electron 主进程入口、窗口生命周期、按 IPC 域拆分（窗口/文件/存储/浏览器/版本图/应急备份/终端/GitHub 云同步） |
+| 主进程层 | `main.js`, `main/` | Electron 主进程入口、窗口生命周期、单实例与二次启动转发、按 IPC 域拆分（窗口/文件/存储/浏览器/版本图/应急备份/终端/GitHub 云同步），以及 `.astroknot` 入口指针/系统关联（`project-association.js`）与单文件容器（`project-archive.js`） |
 | 数据层 | `module0`, `module2`, `module3`, `module9`, `nodeDiskSync.js`, `emergencyBackup.js` | 状态管理、数据持久化、历史记录、文件 IO、节点级磁盘同步、应急备份 |
 | 版本控制层 | `versionGraph/` | 版本图系统（提交、分支、diff、回滚、自动保存） |
 | 3D 视图层 | `module1`, `VisualComponents/`, `module7`, `module14` | 纹理、3D 组件（含卡片全息效果）、场景初始化、动画 |
@@ -742,6 +757,8 @@ AstroKnot/
 ### 其他
 
 - **AstroKnot 菜单**：底部任务栏左侧按钮，打开项目面板 & 快速笔记 & 全局应用库
+- **项目目录**：菜单「网络项目」面板顶部显示当前项目目录，点右侧 📁 选择文件夹即可切换项目库（默认 `AstroKnot/AstroKnot-Data/projects`），切换后列表只显示新目录中的项目（当前打开的项目仍保留在内存中可继续保存）
+- **导出/打开 `.astroknot`**：项目列表右键「📦 导出为 .astroknot 文件」；菜单 📂「加载网络」文件框（显示 `.astroknot` 文件）或在资源管理器直接双击 `.astroknot` 打开，保存自动回写该文件；项目目录里的 `.astroknot` 会作为项目列出（名称前带文件图标）
 - **快速笔记**：独立的富文本笔记，新建自动编号命名（快速笔记1、快速笔记2...），支持标签页，可在文本模式（TinyMCE）和代码模式（Web 项目沙盒 IDE）之间切换，右键可"📌 添加为节点"或"📂 打开文件所在位置"
 - **2D 思维导图**：工具栏切换 2D 视图
 - **Dock 快捷启动**：底部 Dock 栏，支持拖放文件/文件夹
@@ -805,23 +822,29 @@ AstroKnot 将所有用户数据集中存储在 `AstroKnot-Data/` 目录下，支
 ```
 AstroKnot-Data/
 ├── system/                      # 系统数据
-│   ├── settings.json            #   数据目录配置（路径、相对位置）
+│   ├── settings.json            #   数据目录配置（路径、相对位置、项目目录 projectsDir）
 │   ├── storage/                 #   系统级键值存储（替代 localStorage，每个 key 一个 JSON 文件）
 │   ├── emergency-backups/       #   应急备份（崩溃恢复）
 │   ├── sandbox-tmp/             #   未保存项目的临时沙盒
+│   ├── workspace/               #   .astroknot 单文件项目解包工作区（按文件路径 hash 分目录，含 .astroknot-archive.json 来源标记）
+│   ├── open-project-folder.vbs  #   双击 .astroknot 指针时用资源管理器打开所在项目文件夹的脚本
 │   └── version-graphs-tmp/      #   未保存项目的版本图临时数据
-├── projects/                    # 用户项目（每个项目一个文件夹，以项目名命名）
-│   └── <project-name>/
-│       ├── project.json         #   项目核心数据（节点树、连线、位置、图层、相机视角、层间距、树边标签等）
-│       ├── project.md           #   人类可读项目摘要（自动生成）
-│       ├── .versiongraph/       #   内置版本图（类 Git DAG，增量 + 内容寻址 blob）
-│       │   ├── graph.json       #     版本节点/分支关系
-│       │   └── blobs/           #     内容寻址数据块
-│       └── nodes/               #   节点数据（文件夹命名"节点名_短ID"，与项目/快速笔记命名规范一致）
-│           └── <节点名_短ID>/
-│               ├── content.html #     节点富文本内容
-│               ├── overlays/    #     覆盖层资源（manifest.json + 图片/视频/音频/Excel JSON）
-│               └── sandbox/     #     代码模式沙盒（虚拟文件系统落盘的真实文件树）
+├── projects/                    # 用户项目目录（可在菜单里切换；每个项目一个文件夹，也可直接放入 .astroknot 单文件）
+│   ├── <project-name>/          #   文件夹形态项目
+│   │   ├── <project-name>.astroknot # 项目入口指针（JSON，标识这是 AstroKnot 网络项目）
+│   │   ├── desktop.ini          #   文件夹自定义图标（IconResource 指向 icon.ico，隐藏+系统属性）
+│   │   ├── project.json         #   项目核心数据（节点树、连线、位置、图层、相机视角、层间距、树边标签等）
+│   │   ├── project.md           #   人类可读项目摘要（自动生成）
+│   │   ├── .versiongraph/       #   内置版本图（类 Git DAG，增量 + 内容寻址 blob）
+│   │   │   ├── graph.json       #     版本节点/分支关系
+│   │   │   └── blobs/           #     内容寻址数据块
+│   │   └── nodes/               #   节点数据（文件夹命名"节点名_短ID"，与项目/快速笔记命名规范一致）
+│   │       └── <节点名_短ID>/
+│   │           ├── .nodeid      #     节点完整 ID 标记（改名/删除时定位文件夹）
+│   │           ├── content.html #     节点富文本内容
+│   │           ├── overlays/    #     覆盖层资源（manifest.json + 图片/视频/音频/Excel JSON）
+│   │           └── sandbox/     #     代码模式沙盒（虚拟文件系统落盘的真实文件树）
+│   └── <project-name>.astroknot #   单文件容器形态项目（ZIP：project.json + nodes/ + sandbox/ + overlays/）
 ├── quicknotes/                  # 快速笔记（清单 + 每条笔记一个子目录）
 │   ├── quicknotes.json          #   笔记清单（[{ id, title, folder }]）
 │   └── <笔记名_qnote_短ID>/     #   每条笔记一个文件夹（新建自动编号：快速笔记1、快速笔记2...）
@@ -844,6 +867,20 @@ AstroKnot-Data/
         ├── project.md           #     项目描述
         └── nodes/               #     节点数据（content.html / overlays/ / sandbox/）
 ```
+
+### 项目文件双形态（`.astroknot`）
+
+AstroKnot 同时支持两种项目容器，由主进程 `project-association.js` / `project-archive.js` 统一识别：
+
+| | 文件夹形态 | 单文件形态（`.astroknot` ZIP） |
+|---|---|---|
+| 位置 | 项目目录 `projects/<项目名>/` | 任意位置（桌面、U 盘、聊天文件…）或直接放进项目目录 |
+| 识别方式 | 目录内含 `project.json`；内部 `<项目名>.astroknot` 为 JSON 入口指针（`{` 开头） | 文件头为 ZIP 魔数（`PK` 开头），内部结构固定为 `project.json` + `nodes/` + `sandbox/` + `overlays/` |
+| 打开方式 | 右键文件夹「用 AstroKnot 打开」/ 文件夹「打开方式 → AstroKnot」/ 双击内部指针进入文件夹 | 双击文件（文件关联注册为 AstroKnot）或菜单 📂「加载网络」文件框；已运行时转发到已打开窗口 |
+| 编辑与保存 | 直接读写项目文件夹（原地保存） | 解包到 `system/workspace/<名>_<hash>/` 编辑，保存时原子回写原 `.astroknot` 并刷新来源标记；原文件被替换时按新文件重新解包 |
+| 资源管理器外观 | `desktop.ini` 自定义文件夹图标为 `icon.ico` | 文件图标为 `assets/astroknot-file.ico`（右下角带文件徽标） |
+
+系统关联全部写入 HKCU（无需管理员权限）：`.astroknot` 文件关联（`AstroKnot.Project`，双击由 VBS 脚本打开所在项目文件夹或启动 AstroKnot 打开容器）、`Directory\shell\AstroKnotOpen`（文件夹右键）、`Applications\AstroKnot.exe` 与 `Directory\OpenWithList`（文件夹「打开方式」）。
 
 ### 系统级键值存储（system/storage/）
 

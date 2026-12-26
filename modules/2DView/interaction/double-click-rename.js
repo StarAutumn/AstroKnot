@@ -102,9 +102,13 @@ function _start2DRename(hitArea) {
     const newName = save ? (input.value.trim() || originalName) : originalName;
     try {
       if (newName !== originalName) {
+        const oldName = node.name;
         node.name = newName;
         saveCurrentProjectData();
         if (typeof window.forceRefreshTreePanel === 'function') window.forceRefreshTreePanel();
+        window.dispatchEvent(new CustomEvent('astroknot-node-renamed', {
+          detail: { nodeId: node.id, oldName: oldName, newName: newName }
+        }));
         // 更新 3D 标签
         const obj = appState.nodeMeshes.get(hitArea.id);
         if (obj && obj.label) obj.label.element.textContent = newName;

@@ -23,7 +23,7 @@ import {
   _layoutDirty, _lastCanvasWidth, _lastCanvasHeight,
   _cachedLayout, _cachedPositionMap,
   resetCardHitAreas, clearLineItemsMap, addLineItemsMapEntry,
-  rebuildCrossEdgeIndex, rebuildAnimationsIndex,
+  rebuildCrossEdgeIndex, rebuildAnimationsIndex, hasCrossEdges,
   getPostDrawHook
 } from './frame-state.js';
 import { isNodeInCurrentLayer, rebuildParentMap } from './visibility.js';
@@ -156,11 +156,15 @@ export function draw() {
   // 绘制自由连线过程中的预览线
   drawFreeDrawPreview();
 
+  let hasProjectFlow = false;
+  let hasNodeBreath = false;
   for (const [id, pos] of positionMap.entries()) {
     // 图层过滤：只构建当前图层节点的命中区，避免在别的图层还能点到该卡片
     if (!isNodeInCurrentLayer(id)) continue;
     const node = appState.nodeMap.get(id);
     if (node) {
+      if (node.linkedProjectId) hasProjectFlow = true;  // 项目节点边缘流光需全速重绘
+      if (hasCrossEdges(id)) hasNodeBreath = true;      // 跨图层连接节点外圈呼吸需全速重绘
       const scale = node.sizeScale || 1;
       let w = getNodeWidth(node, scale);
       let h = BASE_NODE_HEIGHT * scale;
@@ -179,6 +183,8 @@ export function draw() {
       setNodeHitAreas(areas);
     }
   }
+  appState._hasProjectFlow2D = hasProjectFlow;
+  appState._hasNodeBreath2D = hasNodeBreath;
 
   drawBoxSelection();
 

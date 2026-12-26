@@ -33,31 +33,42 @@ import { normalizeMethodsTree } from './TreeData/data-factory.js';
  * 将加载的数据应用到 appState（新格式和旧格式共用）
  * @param {Object} data - 项目数据
  * @param {string} folderName - 项目名称
- * @param {string} folderPath - 项目路径
+ * @param {string} folderPath - 项目路径（文件夹项目或 .astroknot 解包工作区）
+ * @param {string} [archivePath] - 若项目来自 .astroknot 单文件容器，记录原文件路径
  */
-export function applyLoadedData(data, folderName, folderPath) {
+export function applyLoadedData(data, folderName, folderPath, archivePath) {
   // 1. 保存当前项目
   if (appState.currentProjectId) {
     saveCurrentProjectData();
   }
 
-  // 2. 创建或更新项目
-  let project = appState.projects.find(p => p.name === folderName);
+  // 2. 创建或更新项目：优先按 folderPath 精确匹配（避免同名项目串数据），其次按名称合并未落盘项目
+  const normPath = (p) => String(p || '').replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
+  let project = null;
+  if (folderPath) {
+    project = appState.projects.find(p => p.folderPath && normPath(p.folderPath) === normPath(folderPath)) || null;
+  }
+  if (!project) {
+    project = appState.projects.find(p => !p.folderPath && p.name === folderName) || null;
+  }
   if (!project) {
     project = {
-      id: 'proj_' + Date.now(),
+      id: 'proj_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
       name: folderName,
       data: null
     };
     appState.projects.push(project);
   }
   appState.currentProjectId = project.id;
+  // 重新打开/切换到该项目时，从列表隐藏状态恢复显示
+  project.hiddenFromList = false;
   // 记录项目实际所在的文件夹路径，供版本图定位 .versiongraph 目录使用
   // folderPath 是项目文件夹本身（含 project.json），版本图应存于此处的 .versiongraph/
   // 注意：currentProjectSavePath（保存根目录）只能由用户在设置面板中修改，此处不回填
   if (folderPath) {
     project.folderPath = folderPath;
   }
+  project.archivePath = archivePath || null;
 
   // 3. 更新 appState 中的数据
   appState.methodsTree = normalizeMethodsTree(data.methodsTree);
@@ -327,6 +338,7 @@ export async function saveNetworkToFile() {
     treeEdgePegOffsets: tep,
     fishboneTrunks: JSON.parse(JSON.stringify(appState.fishboneTrunks || [])),
     savePath: appState.currentProjectSavePath,
+    targetFolderPath: currentProject?.folderPath || null,
     cameraView: {
       position: { x: appState.camera?.position?.x || 6, y: appState.camera?.position?.y || 4.5, z: appState.camera?.position?.z || 8 },
       target: { x: appState.controls?.target?.x || 0, y: appState.controls?.target?.y || 0.2, z: appState.controls?.target?.z || 0 }
@@ -352,6 +364,7 @@ export async function saveNetworkToFile() {
         const proj = appState.projects.find(p => p.id === appState.currentProjectId);
         if (proj) {
           proj.folderPath = result.path;
+          if (result.archivePath) proj.archivePath = result.archivePath;
           // 记录保存时的历史记录长度，用于关闭时判断是否有未保存的修改
           if (appState.history) {
             proj._savedUndoLength = appState.history.undoStack.length;
@@ -428,6 +441,7 @@ export async function saveProjectOne(proj, parentPathIn) {
     treeEdgeLabels: data.treeEdgeLabels || {},
     treeEdgePegOffsets: data.treeEdgePegOffsets || {},
     savePath: parentPath,
+    targetFolderPath: proj.folderPath || null,
     cameraView: data.cameraView || {
       position: { x: 6, y: 4.5, z: 8 },
       target: { x: 0, y: 0.2, z: 0 }
@@ -453,6 +467,10 @@ export async function saveProjectOne(proj, parentPathIn) {
       // 记录项目实际保存的文件夹路径，供版本图定位 .versiongraph 目录
       if (result.path) {
         proj.folderPath = result.path;
+      }
+      // 单文件容器项目保存后回写原 .astroknot，记录原文件路径
+      if (result.archivePath) {
+        proj.archivePath = result.archivePath;
       }
       // 记录保存时的历史记录长度，用于关闭时判断是否有未保存的修改
       // 只有当前项目才更新（因为历史记录只属于当前项目）
@@ -510,6 +528,44 @@ export async function saveAllProjects() {
   window.dispatchEvent(new CustomEvent('astroknot-project-saved'));
 }
 
+/**
+ * 导出项目为 .astroknot 单文件容器（ZIP，类 .docx 的分享格式）
+ * 导出前先保存项目最新数据到其文件夹
+ * @param {object} proj - appState.projects 中的项目对象
+ */
+export async function exportProjectToArchive(proj) {
+  if (!proj) return;
+  if (!window.api?.exportProjectArchive) {
+    showToast('当前环境不支持导出 .astroknot 文件');
+    return;
+  }
+  if (!proj.folderPath) {
+    showToast('项目尚未保存到磁盘，请先保存');
+    return;
+  }
+  // 有内存数据时先保存到项目文件夹，确保导出内容是最新的
+  if (proj.data) {
+    if (proj.id === appState.currentProjectId) saveCurrentProjectData();
+    const r = await saveProjectOne(proj);
+    if (r.status === 'canceled') return;
+    if (r.status === 'failed') {
+      showToast('保存项目失败，无法导出');
+      return;
+    }
+  }
+  try {
+    const result = await window.api.exportProjectArchive(proj.folderPath, proj.name || 'knowledge_graph');
+    if (result?.canceled) return;
+    if (result?.success) {
+      showToast('已导出 .astroknot 文件: ' + result.path);
+    } else {
+      showToast('导出失败: ' + (result?.error || '未知错误'));
+    }
+  } catch (err) {
+    showToast('导出失败: ' + err.message);
+  }
+}
+
 export async function loadNetworkFromFile() {
   try {
     if (!window.api) {
@@ -524,7 +580,7 @@ export async function loadNetworkFromFile() {
     }
 
     if (result.success) {
-      applyLoadedData(result.data, result.folderName || 'knowledge_graph', result.folderPath);
+      applyLoadedData(result.data, result.folderName || 'knowledge_graph', result.folderPath, result.archivePath);
       showToast('已加载：' + (result.folderName || 'knowledge_graph'));
     } else {
       showToast('加载失败: ' + (result.error || '未知错误'));

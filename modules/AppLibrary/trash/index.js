@@ -252,7 +252,7 @@ export class TrashApp {
         const dataResult = await window.api.readProjectFromFolder(r.folderPath);
         if (dataResult && dataResult.success) {
           const { addRestoredProject } = await import('../../TreeData/index.js');
-          addRestoredProject(dataResult.data, r.projectName, r.folderPath);
+          addRestoredProject(dataResult.data, r.projectName, r.folderPath, r.archivePath || dataResult.archivePath);
           showToast('项目已恢复: ' + r.projectName);
         } else {
           // 即使读取失败，文件夹已恢复；提示用户手动加载

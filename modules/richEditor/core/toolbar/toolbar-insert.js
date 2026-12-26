@@ -3,16 +3,21 @@
 // ============================================================
 
 import { toolbarDock } from '../../dom-refs.js';
-import { getCurrentTinyFontColor, clearEditingFormulaImg } from '../../utils.js';
+import { getCurrentTinyFontColor, clearEditingFormulaImg, refreshNoteLinkColors } from '../../utils.js';
 import { openTinyMceCodeEditor } from '../code-blocks.js';
 import { insertTinyFile } from '../../images-files.js';
 import { openImagePicker, SHAPE_CATEGORIES, SHAPE_LABELS, buildShapeThumbnail, addShape, addTextBox, openVideoPicker, openAudioPicker, addExcel, addChart, insertSlideBreak, startPresentation, insertOverlayBlock, openDocumentPicker } from '../overlay/index.js';
 import { showToast } from '../../../SelectAndEdit/index.js';
 import { insertMindmapBlock, installMindmapEmbedSupport } from '../mindmap-embed/index.js';
+import { appState } from '../../../module0_AppState.js';
+import { GALAXY_ICON_SVG } from './galaxy-icon-svg.js';
 
 export function registerInsertTab(editor) {
   // 内嵌脑图块：init/SetContent/undo/redo 后自动扫描激活
   installMindmapEmbedSupport(editor);
+  // 节点颜色变化时同步已插入笔记链接的星球颜色（内容加载后也刷新一次）
+  window.refreshNoteLinkColors = refreshNoteLinkColors;
+  editor.on('SetContent', function () { refreshNoteLinkColors(); });
 
   try {
     editor.ui.registry.addButton('toolbartoggle', {
@@ -421,11 +426,29 @@ export function registerInsertTab(editor) {
           var safeName = String(nodeName || '未命名').replace(/[&<>"']/g, function (c) {
             return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
           });
+          // 球体颜色：节点有自定义颜色时用节点颜色；默认情况下用极简模式默认节点色（0xaaddff）
+          var nodeColor = '#aaddff';
+          var n = appState.nodeMap && appState.nodeMap.get(nodeId);
+          if (n && n.fixedColor) nodeColor = n.fixedColor;
+          // 带圆环的星球图标：圆环黄色、倾斜约 32°，整体压在按钮左端并向外突出
+          var ringColor = '#FFD700';
+          // 绝对定位：图标尺寸变化不影响胶囊按钮的宽高；垂直居中交给父级 flex 的 align-items:center（静态位置居中）
+          var planetSvg = '<svg width="5em" height="5em" viewBox="0 0 32 32" style="position:absolute;left:-1.95em;align-self:center;display:block;overflow:visible;pointer-events:none;" aria-hidden="true">' +
+            '<g transform="rotate(-40 16 16)">' +
+            '<path d="M2 16 A14 4.2 0 0 1 30 16" fill="none" stroke="' + ringColor + '" stroke-width="2.8" stroke-linecap="round"/>' +
+            '<circle class="nl-core" cx="16" cy="16" r="9" fill="' + nodeColor + '"/>' +
+            '<ellipse cx="12.5" cy="12" rx="3.6" ry="2.4" fill="#ffffff" opacity="0.28"/>' +
+            '<path d="M9 21 Q14 23.5 20 21.5" fill="none" stroke="#000000" stroke-width="1.6" stroke-linecap="round" opacity="0.12"/>' +
+            '<path d="M2 16 A14 4.2 0 0 0 30 16" fill="none" stroke="' + ringColor + '" stroke-width="2.8" stroke-linecap="round"/>' +
+            '</g></svg>';
+          // 项目星系节点：使用按 3D 星系盘生成参数投影出的矢量星系图标（核心颜色跟随节点颜色）
+          var galaxySvg = GALAXY_ICON_SVG.split('#aaddff').join(nodeColor);
+          var iconSvg = (n && n.linkedProjectId) ? galaxySvg : planetSvg;
           var html = '<span class="note-link" contenteditable="false" data-node-id="' + nodeId + '" ' +
-            'style="display:inline-flex;align-items:center;gap:0.4em;padding:0.4em 0.8em;' +
+            'style="position:relative;display:inline-flex;align-items:center;gap:0.4em;padding:0.4em 0.8em 0.4em 2.4em;' +
             'background:linear-gradient(135deg,#5b3fb8,#2e1a6b);color:#fff!important;border-radius:1em;' +
             'font-size:0.875em;border:1px solid rgba(180,150,255,0.4);margin:0.25em;cursor:pointer;user-select:none;">' +
-            '📝 ' + safeName + '</span>\u200B';
+            iconSvg + safeName + '</span>\u200B';
           editor.insertContent(html);
           showToast('已插入笔记链接：' + (nodeName || '未命名'));
         };

@@ -8,6 +8,7 @@ import { getVersionDecay } from '../versionGraph/versionAtmosphere.js';
 import { _SIMPLE_COL_SEL, _SIMPLE_COL_STEP, _SIMPLE_COL_CONN, _SIMPLE_COL_DEFAULT, _FIXED_COL_STEP, _FIXED_COL_CONN, _camForward, _tmpToNode, _tmpColor, _tmpRingColor } from './share.js';
 import { _setLabelVisible } from './labels.js';
 import { getSelFocusEdgeAlpha, getSelFocusNodeDim3D } from '../SelectionFocus.js';
+import { updateGalaxyAnim } from '../VisualComponents/nodes/galaxy.js';
 
 export function updateLines(tm) {
   // ========== 连线更新 ==========
@@ -143,6 +144,10 @@ if (!appState.simple3D) {
       }
     }
 
+    // 🌌 项目星系盘：旋臂绕核旋转 + 色温呼吸（极简模式同样保留，是项目节点的身份标识；
+    // LOD 渐隐与选中聚焦变暗由 updateGalaxyAnim 自管）
+    if (obj.galaxy) updateGalaxyAnim(obj, tm, _frameDt, _camDist, id);
+
     if (appState.simple3D && !appState.transitionActive) {
       const simpleCol = isSel ? _SIMPLE_COL_SEL : isConnectedStep ? _SIMPLE_COL_STEP : isConnected ? _SIMPLE_COL_CONN : _SIMPLE_COL_DEFAULT;
       obj.mesh.material.color.copy(simpleCol);
@@ -160,7 +165,7 @@ if (!appState.simple3D) {
         obj.mesh.material.emissiveIntensity = 0.6;
       }
       if (node && node.fixedColor) {
-        const col = isConnectedStep ? _SIMPLE_COL_STEP : isConnected ? _SIMPLE_COL_CONN : new THREE.Color(node.fixedColor);
+        const col = isConnectedStep ? _SIMPLE_COL_STEP : isConnected ? _SIMPLE_COL_CONN : _tmpColor.set(node.fixedColor);
         obj.mesh.material.color.copy(col);
         obj.mesh.material.emissive.copy(col);
         obj.mesh.material.emissiveIntensity = 0.6;
@@ -273,7 +278,7 @@ if (!appState.simple3D) {
       const showFullEffects = camDist < 25;
       const showReducedEffects = camDist < 50;
 
-      if (obj.ring) {
+      if (obj.ring && !obj.galaxy) {
         obj.ring.visible = showReducedEffects && appState.ringVisible !== false && obj.mesh.visible;
       }
       // 选中聚焦：非直连节点 LOD 光环同步变暗
@@ -284,7 +289,7 @@ if (!appState.simple3D) {
         obj.glowSphere.material.opacity = lodOpacity;
         obj.glowSphere.visible = lodOpacity > 0 && obj.mesh.visible;
       }
-      if (obj.glowRing) {
+      if (obj.glowRing && !obj.galaxy) {
         const lodOpacity = (showFullEffects ? appState.ringGlowOpacity : 0) * _selDimF;
         obj.glowRing.material.opacity = lodOpacity;
         obj.glowRing.visible = lodOpacity > 0 && appState.ringVisible !== false && obj.mesh.visible;
@@ -296,8 +301,14 @@ if (!appState.simple3D) {
       }
     }
 
-    // 缓存节点颜色 hex 字符串，供 2D 视图绘制边框时直接读取（避免每节点 getHexString float→hex 转换）
-    if (obj.mesh?.material?.color) obj._borderColorHex = '#' + obj.mesh.material.color.getHexString();
+    // 缓存节点颜色 hex 字符串，供 2D 视图绘制边框时直接读取（颜色未变时复用旧字符串，避免每帧拼接产生 GC）
+    if (obj.mesh?.material?.color) {
+      const hexInt = obj.mesh.material.color.getHex();
+      if (obj._borderColorInt !== hexInt) {
+        obj._borderColorInt = hexInt;
+        obj._borderColorHex = '#' + ('000000' + hexInt.toString(16)).slice(-6);
+      }
+    }
 
     // 🏷️ 相机视锥 LOD：距离超 35 或在相机后方时渐隐标签
     // 复用顶部计算的 _camDist/_dotCam，避免重复 Vector3 运算

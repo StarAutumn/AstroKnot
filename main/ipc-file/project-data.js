@@ -58,10 +58,13 @@ function _writeProjectToDisk(savePath, projectData) {
     }
   }
 
-  // 写入每个节点的 content.html
+  // 写入每个节点的 content.html（统一写入 {节点名}_{id前8位} 目录，并写入 .nodeid 标记供读取时还原完整 nodeId）
   for (const [nodeId, content] of Object.entries(nodeRichContents || {})) {
-    const nodeDir = path.join(nodesDir, nodeId);
+    const node = nodeMap.get(nodeId);
+    const folderName = node ? getNodeFolderName(node) : sanitizeNodeFolderName('未知节点') + '_' + nodeId.slice(0, 8);
+    const nodeDir = path.join(nodesDir, folderName);
     fs.mkdirSync(nodeDir, { recursive: true });
+    fs.writeFileSync(path.join(nodeDir, '.nodeid'), nodeId, 'utf-8');
     fs.writeFileSync(path.join(nodeDir, 'content.html'), content, 'utf-8');
   }
 
@@ -71,6 +74,8 @@ function _writeProjectToDisk(savePath, projectData) {
     const node = nodeMap.get(nodeId);
     const folderName = node ? getNodeFolderName(node) : sanitizeNodeFolderName('未知节点') + '_' + nodeId.slice(0, 8);
     const nodeDir = path.join(nodesDir, folderName);
+    fs.mkdirSync(nodeDir, { recursive: true });
+    fs.writeFileSync(path.join(nodeDir, '.nodeid'), nodeId, 'utf-8');
     const overlaysDir = path.join(nodeDir, 'overlays');
     saveOverlays(overlaysDir, overlays);
   }
@@ -80,7 +85,10 @@ function _writeProjectToDisk(savePath, projectData) {
     if (!fileSystem) continue;
     const node = nodeMap.get(nodeId);
     const folderName = node ? getNodeFolderName(node) : sanitizeNodeFolderName('未知节点') + '_' + nodeId.slice(0, 8);
-    const sandboxDir = path.join(nodesDir, folderName, 'sandbox');
+    const nodeDir = path.join(nodesDir, folderName);
+    fs.mkdirSync(nodeDir, { recursive: true });
+    fs.writeFileSync(path.join(nodeDir, '.nodeid'), nodeId, 'utf-8');
+    const sandboxDir = path.join(nodeDir, 'sandbox');
     // 先清空旧的 sandbox 目录，避免残留已删除的文件
     if (fs.existsSync(sandboxDir)) {
       fs.rmSync(sandboxDir, { recursive: true, force: true });
@@ -122,9 +130,15 @@ function _readProjectData(folderPath) {
       const folderName = entry.name;
       const nodeDir = path.join(nodesDir, folderName);
 
-      // 从文件夹名解析 nodeId（格式：节点名称_[nodeId前8位]）
-      const nodeIdMatch = folderName.match(/_(.+)$/);
-      const nodeId = nodeIdMatch ? nodeIdMatch[1] : folderName;
+      // 解析 nodeId：优先读取 .nodeid 标记（完整 nodeId），其次从文件夹名解析（格式：节点名称_[nodeId前8位]）
+      let nodeId = '';
+      try {
+        nodeId = fs.readFileSync(path.join(nodeDir, '.nodeid'), 'utf-8').trim();
+      } catch (_) {}
+      if (!nodeId) {
+        const nodeIdMatch = folderName.match(/_(.+)$/);
+        nodeId = nodeIdMatch ? nodeIdMatch[1] : folderName;
+      }
 
       // 读取 content.html
       const contentPath = path.join(nodeDir, 'content.html');

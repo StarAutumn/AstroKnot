@@ -3,6 +3,9 @@
 // ============================================================
 
 import { state } from '../shared-state.js';
+import { appState } from '../../module0_AppState.js';
+import { switchProjectWithTransition } from '../../VisualComponents/projectTransition.js';
+import { resolveLinkedProject } from '../../TreeData/index.js';
 import { toolbarDock, ckContainer } from '../dom-refs.js';
 import { showTinyImageContextMenu, showFileLinkContextMenu, insertTinyFileFromFile, insertTinyImage } from '../images-files.js';
 import { syncLineNumbersDebounced } from './code-blocks.js';
@@ -489,6 +492,13 @@ export function bindEditorPostInit(editors) {
           e.preventDefault();
           let nodeId = noteLink.getAttribute('data-node-id');
           if (nodeId) {
+            // 项目星系节点链接 → 切换到对应项目（不打开该节点笔记）
+            const node = appState.nodeMap?.get(nodeId);
+            if (node && node.linkedProjectId) {
+              const target = resolveLinkedProject(node);
+              switchProjectWithTransition(nodeId, target ? target.id : node.linkedProjectId, target?.name || node.name || '');
+              return;
+            }
             // 动态导入避免循环依赖
             import('../index.js').then(function (m) {
               if (m.openRichEditor) m.openRichEditor(nodeId);

@@ -3,7 +3,7 @@
 //  负责创建应用程序窗口，监听生命周期事件
 // ============================================================
 
-const { app, BrowserWindow, protocol, net } = require('electron');
+const { app, BrowserWindow, protocol, net, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const dataSettings = require('../data-settings');
@@ -18,9 +18,19 @@ const { bindBrowserIPC } = require('./ipc-browser');
 const { bindMobileSyncIPC, stopMobileSyncServer } = require('./ipc-mobile-sync');
 const { startHMR } = require('./hmr');
 const { bindTerminalIPC, killSessionsForWebContents, killAllSessions } = require('./main-terminal');
+const {
+  parseOpenProjectArg, getOpenProjectRawArg, resolveOpenTarget, registerProjectAssociation,
+  bindProjectAssociationIPC, setPendingOpenProject,
+} = require('./project-association');
 
 // ── GPU 兼容性：允许在不支持的 GPU 上使用 WebGL ──
 app.commandLine.appendSwitch('ignore-gpu-blocklist');
+
+// ── 单实例锁：二次启动（资源管理器右键「用 AstroKnot 打开」等）复用已有窗口 ──
+const gotSingleInstanceLock = app.requestSingleInstanceLock();
+if (!gotSingleInstanceLock) {
+  app.quit();
+}
 
 // ════════════════════════════════════════════════════════════
 //  核心路径设置：在 app.whenReady() 之前设置 userData 路径
@@ -49,6 +59,37 @@ if (process.env.NODE_ENV === 'development' || !app.isPackaged) {
 
 /** 全局窗口引用（热更新发送 IPC 用） */
 let mainWindow = null;
+
+// 二次启动（已有实例时）：聚焦窗口并转发「用 AstroKnot 打开」的项目请求
+app.on('second-instance', async (event, commandLine) => {
+  const target = parseOpenProjectArg(commandLine);
+  const rawArg = getOpenProjectRawArg(commandLine);
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+  if (target) {
+    // 单文件 .astroknot 容器需先解包到工作区
+    const folderPath = await resolveOpenTarget(target);
+    if (folderPath) {
+      mainWindow.webContents.send('open-project-from-explorer', folderPath);
+    } else {
+      dialog.showMessageBox(mainWindow, {
+        type: 'info',
+        title: 'AstroKnot',
+        message: '无法打开该项目',
+        detail: rawArg || target
+      });
+    }
+  } else if (rawArg) {
+    dialog.showMessageBox(mainWindow, {
+      type: 'info',
+      title: 'AstroKnot',
+      message: '该路径不是有效的 AstroKnot 网络项目',
+      detail: rawArg
+    });
+  }
+});
 
 /**
  * 创建主窗口
@@ -123,7 +164,30 @@ app.whenReady().then(() => {
     return net.fetch('file://' + filePath.replace(/\\/g, '/'));
   });
 
+  // 注册 .astroknot 文件关联与文件夹右键菜单；启动参数带项目时暂存，等渲染进程就绪后拉取
+  registerProjectAssociation(appRoot, app.isPackaged);
+  bindProjectAssociationIPC();
+  // 注意：parseOpenProjectArg 返回文件夹路径或 .astroknot 单文件路径，
+  // 单文件解包由 get-pending-open-project IPC 异步完成
+  const startupProject = parseOpenProjectArg(process.argv);
+  const startupRawArg = getOpenProjectRawArg(process.argv);
+  if (startupProject) setPendingOpenProject(startupProject);
+
   createWindow();
+
+  // 启动参数指向的文件夹不是项目：窗口就绪后提示
+  if (!startupProject && startupRawArg) {
+    setTimeout(() => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        dialog.showMessageBox(mainWindow, {
+          type: 'info',
+          title: 'AstroKnot',
+          message: '该路径不是有效的 AstroKnot 网络项目',
+          detail: startupRawArg
+        });
+      }
+    }, 800);
+  }
 
   // 注册各 IPC 模块
   bindWindowIPC(mainWindow);

@@ -5,7 +5,27 @@ const { ipcMain, dialog, app, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const dataSettings = require('../../data-settings');
-const { getNodeFolderName } = require('./helpers');
+const { getNodeFolderName, sanitizeNodeFolderName } = require('./helpers');
+const { writeProjectPointer, removeProjectPointer } = require('../project-association');
+const { readArchiveMarker } = require('../project-archive');
+
+// 节点文件夹内的标记文件：记录完整 nodeId，供改名/删除/读取时精确定位文件夹
+const NODE_ID_MARKER = '.nodeid';
+
+function writeNodeIdMarker(nodeDir, nodeId) {
+  if (!nodeId) return;
+  try {
+    fs.writeFileSync(path.join(nodeDir, NODE_ID_MARKER), String(nodeId), 'utf-8');
+  } catch (_) {}
+}
+
+function readNodeIdMarker(nodeDir) {
+  try {
+    return fs.readFileSync(path.join(nodeDir, NODE_ID_MARKER), 'utf-8').trim();
+  } catch (_) {
+    return '';
+  }
+}
 
 function bindNodeFolderIPC(mainWindow) {
 
@@ -87,6 +107,8 @@ function bindNodeFolderIPC(mainWindow) {
         JSON.stringify(initialData, null, 2),
         'utf-8'
       );
+      // 在项目文件夹旁生成 .astroknot 入口指针文件
+      writeProjectPointer(projectDir);
 
       return { success: true, path: projectDir, rootPath, finalName };
     } catch (err) {
@@ -104,6 +126,7 @@ function bindNodeFolderIPC(mainWindow) {
       fs.mkdirSync(nodeDir, { recursive: true });
       fs.mkdirSync(path.join(nodeDir, 'sandbox'), { recursive: true });
       fs.mkdirSync(path.join(nodeDir, 'overlays'), { recursive: true });
+      writeNodeIdMarker(nodeDir, node.id);
       return { success: true, diskPath: nodeDir };
     } catch (err) {
       console.error('[create-node-folder] 错误:', err);
@@ -112,17 +135,72 @@ function bindNodeFolderIPC(mainWindow) {
   });
 
   // 删除节点文件夹
-  ipcMain.handle('delete-node-folder', async (event, projectFolderPath, node) => {
+  // 同时清理：当前名文件夹、旧版 nodes/{完整nodeId} 目录、.nodeid 匹配的改名残留目录，
+  // 以及无标记但以 _{id前8位} 结尾且不属于其他存活节点的历史残留目录
+  ipcMain.handle('delete-node-folder', async (event, projectFolderPath, node, aliveFolderNames) => {
     if (!projectFolderPath || !node) return { success: false, skipped: true };
     try {
-      const folderName = getNodeFolderName(node);
-      const nodeDir = path.join(projectFolderPath, 'nodes', folderName);
-      if (fs.existsSync(nodeDir)) {
-        fs.rmSync(nodeDir, { recursive: true, force: true });
+      const nodesDir = path.join(projectFolderPath, 'nodes');
+      if (!fs.existsSync(nodesDir)) return { success: true };
+      const nodeId = String(node.id || '');
+      const id8 = nodeId.slice(0, 8);
+      const alive = new Set(Array.isArray(aliveFolderNames) ? aliveFolderNames : []);
+      const targets = new Set();
+      targets.add(getNodeFolderName(node));
+      if (nodeId) targets.add(nodeId);
+      for (const entry of fs.readdirSync(nodesDir, { withFileTypes: true })) {
+        if (!entry.isDirectory()) continue;
+        const dir = path.join(nodesDir, entry.name);
+        const marker = readNodeIdMarker(dir);
+        if (marker && marker === nodeId) { targets.add(entry.name); continue; }
+        if (!marker && id8 && entry.name.endsWith('_' + id8) && !alive.has(entry.name)) {
+          targets.add(entry.name);
+        }
+      }
+      for (const name of targets) {
+        const dir = path.join(nodesDir, name);
+        if (fs.existsSync(dir)) {
+          fs.rmSync(dir, { recursive: true, force: true });
+        }
       }
       return { success: true };
     } catch (err) {
       console.error('[delete-node-folder] 错误:', err);
+      return { success: false, error: err.message };
+    }
+  });
+
+  // 重命名节点文件夹：跟随节点改名同步磁盘目录名，并刷新 .nodeid 标记
+  ipcMain.handle('rename-node-folder', async (event, projectFolderPath, nodeId, oldName, newName) => {
+    if (!projectFolderPath || !nodeId) return { success: false, skipped: true };
+    try {
+      const nodesDir = path.join(projectFolderPath, 'nodes');
+      if (!fs.existsSync(nodesDir)) return { success: true, skipped: true };
+      const idStr = String(nodeId);
+      const id8 = idStr.slice(0, 8);
+      const newDir = path.join(nodesDir, `${sanitizeNodeFolderName(newName)}_${id8}`);
+      // 定位旧文件夹：优先按旧名，其次按 .nodeid 标记（兼容此前已改名但未同步的历史目录）
+      let oldDir = path.join(nodesDir, `${sanitizeNodeFolderName(oldName)}_${id8}`);
+      if (!fs.existsSync(oldDir)) {
+        oldDir = null;
+        for (const entry of fs.readdirSync(nodesDir, { withFileTypes: true })) {
+          if (!entry.isDirectory()) continue;
+          const dir = path.join(nodesDir, entry.name);
+          if (readNodeIdMarker(dir) === idStr) { oldDir = dir; break; }
+        }
+      }
+      if (!oldDir || !fs.existsSync(oldDir)) return { success: true, skipped: true };
+      if (path.resolve(oldDir) === path.resolve(newDir)) {
+        writeNodeIdMarker(newDir, idStr);
+        return { success: true, skipped: true };
+      }
+      // 目标目录已被占用（同名同前缀的异常情况）：放弃重命名，避免覆盖其他节点数据
+      if (fs.existsSync(newDir)) return { success: true, skipped: true };
+      fs.renameSync(oldDir, newDir);
+      writeNodeIdMarker(newDir, idStr);
+      return { success: true, path: newDir };
+    } catch (err) {
+      console.error('[rename-node-folder] 错误:', err);
       return { success: false, error: err.message };
     }
   });
@@ -134,6 +212,7 @@ function bindNodeFolderIPC(mainWindow) {
       const folderName = getNodeFolderName(node);
       const nodeDir = path.join(projectFolderPath, 'nodes', folderName);
       fs.mkdirSync(nodeDir, { recursive: true });
+      writeNodeIdMarker(nodeDir, node.id);
       fs.writeFileSync(path.join(nodeDir, 'content.html'), content || '', 'utf-8');
       return { success: true };
     } catch (err) {
@@ -169,6 +248,17 @@ function bindNodeFolderIPC(mainWindow) {
   ipcMain.handle('delete-project-folder', async (event, projectFolderPath) => {
     if (!projectFolderPath) return { success: false, skipped: true };
     try {
+      // 单文件容器项目（.astroknot 解包工作区）：同时永久删除原始 .astroknot 文件
+      const archiveMarker = readArchiveMarker(projectFolderPath);
+      if (archiveMarker && archiveMarker.archivePath && fs.existsSync(archiveMarker.archivePath)) {
+        try {
+          fs.rmSync(archiveMarker.archivePath, { force: true });
+          console.log('[delete-project-folder] 已删除单文件项目:', archiveMarker.archivePath);
+        } catch (e) {
+          console.warn('[delete-project-folder] 删除 .astroknot 文件失败:', e.message);
+        }
+      }
+      removeProjectPointer(projectFolderPath);
       if (fs.existsSync(projectFolderPath)) {
         fs.rmSync(projectFolderPath, { recursive: true, force: true });
         console.log('[delete-project-folder] 已删除:', projectFolderPath);

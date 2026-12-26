@@ -438,12 +438,16 @@ export function initModalTitleRename() {
         } else if (isNode) {
           let node = appState.nodeMap.get(appState.currentEditNodeId);
           if (node && node.name !== newName) {
+            const oldName = node.name;
             node.name = newName;
             let obj = appState.nodeMeshes.get(appState.currentEditNodeId);
             if (obj && obj.label) obj.label.element.textContent = newName;
             saveCurrentProjectData();
             if (typeof window.forceRefreshTreePanel === 'function') window.forceRefreshTreePanel();
             if (window.Taskbar) window.Taskbar.syncLabel(newName, 'node');
+            window.dispatchEvent(new CustomEvent('astroknot-node-renamed', {
+              detail: { nodeId: node.id, oldName: oldName, newName: newName }
+            }));
           }
           titleEl.textContent = '';
           titleEl.appendChild(document.createTextNode('📘 编辑笔记: ' + newName));

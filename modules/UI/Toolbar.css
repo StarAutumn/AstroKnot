@@ -476,6 +476,56 @@ body.light-mode #taskbar {
     flex-shrink: 0;
 }
 
+/* 目录栏（项目目录 / 快速笔记目录，位于搜索栏上方） */
+#astroKnotMenu .project-panel .project-dir-bar,
+#astroKnotMenu #quickNotesBar .quick-dir-bar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px 0 10px;
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+#astroKnotMenu .project-panel .project-dir-label,
+#astroKnotMenu #quickNotesBar .quick-dir-label {
+    flex-shrink: 0;
+    color: var(--accent);
+    opacity: 0.85;
+}
+
+#astroKnotMenu .project-panel .project-dir-path,
+#astroKnotMenu #quickNotesBar .quick-dir-path {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-secondary);
+    cursor: default;
+}
+
+#astroKnotMenu .project-panel .project-dir-btn,
+#astroKnotMenu #quickNotesBar .quick-dir-btn {
+    flex-shrink: 0;
+    background: var(--btn-bg);
+    border: none;
+    color: var(--accent);
+    font-size: 13px;
+    cursor: pointer;
+    width: 24px;
+    height: 22px;
+    border-radius: 6px;
+    line-height: 22px;
+    padding: 0;
+}
+
+#astroKnotMenu .project-panel .project-dir-btn:hover,
+#astroKnotMenu #quickNotesBar .quick-dir-btn:hover {
+    background: var(--btn-hover);
+}
+
 /* 菜单内两栏的分割线(垂直) */
 .menu-panel-divider {
     width: 4px;
@@ -786,6 +836,20 @@ body.light-mode #taskbar {
     color: var(--text-primary);
     word-break: break-word;
     max-width: 150px;
+}
+
+/* 压缩包项目（.astroknot 单文件）名称前的图标 */
+.project-name-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+}
+
+.project-archive-icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
 }
 
 .project-actions {

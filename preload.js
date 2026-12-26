@@ -8,6 +8,14 @@ const { contextBridge, ipcRenderer } = require('electron');
 // 标记 Electron 环境（供 index.html 检测）
 contextBridge.exposeInMainWorld('__ELECTRON__', true);
 
+// 二次启动打开请求：渲染层尚未注册回调时先缓存，避免应用启动期间丢失请求
+const _pendingExplorerOpens = [];
+let _explorerOpenCallback = null;
+ipcRenderer.on('open-project-from-explorer', (_event, folderPath) => {
+  if (_explorerOpenCallback) _explorerOpenCallback(folderPath);
+  else _pendingExplorerOpens.push(folderPath);
+});
+
 // 暴露平台信息（供渲染进程跨平台适配）
 contextBridge.exposeInMainWorld('_platform', process.platform);
 
@@ -39,8 +47,8 @@ contextBridge.exposeInMainWorld('api', {
   // 从指定文件夹路径加载项目（无需弹窗，供最近项目使用）
   loadProjectFromFolder: (folderPath) => ipcRenderer.invoke('load-project-from-folder', folderPath),
   
-  // 选择文件夹
-  selectFolder: () => ipcRenderer.invoke('select-folder'),
+  // 选择文件夹（可选传入默认起始目录）
+  selectFolder: (defaultPath) => ipcRenderer.invoke('select-folder', defaultPath),
   
   // 选择加载文件夹
   selectFolderForLoad: () => ipcRenderer.invoke('select-folder-for-load'),
@@ -100,7 +108,9 @@ contextBridge.exposeInMainWorld('api', {
   // 创建节点文件夹（nodes/{节点名称_[nodeId前8位]})
   createNodeFolder: (projectFolderPath, node) => ipcRenderer.invoke('create-node-folder', projectFolderPath, node),
   // 删除节点文件夹（递归）
-  deleteNodeFolder: (projectFolderPath, node) => ipcRenderer.invoke('delete-node-folder', projectFolderPath, node),
+  deleteNodeFolder: (projectFolderPath, node, aliveFolderNames) => ipcRenderer.invoke('delete-node-folder', projectFolderPath, node, aliveFolderNames),
+  // 重命名节点文件夹（节点改名时同步磁盘目录名）
+  renameNodeFolder: (projectFolderPath, nodeId, oldName, newName) => ipcRenderer.invoke('rename-node-folder', projectFolderPath, nodeId, oldName, newName),
   // 写入节点 content.html（自动创建文件夹）
   writeNodeContent: (projectFolderPath, node, content) => ipcRenderer.invoke('write-node-content', projectFolderPath, node, content),
   // 在文件管理器中定位节点文件夹
@@ -109,6 +119,18 @@ contextBridge.exposeInMainWorld('api', {
   deleteProjectFolder: (projectFolderPath) => ipcRenderer.invoke('delete-project-folder', projectFolderPath),
   // 删除未保存项目的临时文件夹（sandbox-tmp/{projectId}）
   deleteSandboxTmpFolder: (projectId) => ipcRenderer.invoke('delete-sandbox-tmp-folder', projectId),
+
+  // ── .astroknot 项目入口 / 资源管理器「用 AstroKnot 打开」──
+  // 取走启动参数中待打开的项目文件夹（启动时通过 .astroknot 或 --open-project 传入）
+  getPendingOpenProject: () => ipcRenderer.invoke('get-pending-open-project'),
+  // 监听二次启动时主进程转发的打开项目请求（回放注册前已到达的请求）
+  onOpenProjectFromExplorer: (callback) => {
+    _explorerOpenCallback = callback;
+    while (_pendingExplorerOpens.length) {
+      const folderPath = _pendingExplorerOpens.shift();
+      try { callback(folderPath); } catch (_) {}
+    }
+  },
 
   // ── 回收站 ──
   // 移动项目到回收站（payload: { folderPath, projectId, projectName, projectData }）
@@ -126,6 +148,11 @@ contextBridge.exposeInMainWorld('api', {
 
   // 另存为项目（复制项目文件夹到新位置）
   saveProjectAs: (sourcePath, projectName) => ipcRenderer.invoke('save-project-as', sourcePath, projectName),
+
+  // 导出项目为 .astroknot 单文件容器（ZIP，类 .docx 分享格式）
+  exportProjectArchive: (folderPath, projectName) => ipcRenderer.invoke('export-project-archive', folderPath, projectName),
+
+  // 选择并打开 .astroknot 单文件容器（返回解包后的项目文件夹路径）
 
   // 导出文件（保存内容到指定位置）
   exportFile: (data) => ipcRenderer.invoke('export-file', data),
@@ -257,7 +284,9 @@ contextBridge.exposeInMainWorld('api', {
   getDefaultDataRoot: () => ipcRenderer.invoke('get-default-data-root'),
   selectDataFolder: () => ipcRenderer.invoke('select-data-folder'),
   getProjectsDir: () => ipcRenderer.invoke('get-projects-dir'),
+  setProjectsDir: (dir) => ipcRenderer.invoke('set-projects-dir', dir),
   getQuicknotesDir: () => ipcRenderer.invoke('get-quicknotes-dir'),
+  setQuicknotesDir: (dir) => ipcRenderer.invoke('set-quicknotes-dir', dir),
 
   // ── 系统偏好设置文件化 ──
   // 同步读取 preferences.json（启动引导用）

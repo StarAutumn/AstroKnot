@@ -55,6 +55,7 @@ export const renamePrimaryNode = withHistory(function (newNameInput) {
   if (!newName) { showToast("请输入新名称"); return; }
   let node = appState.nodeMap.get(id);
   if (!node) return;
+  const oldName = node.name;
   node.name = newName;
   let obj = appState.nodeMeshes.get(id);
   if (obj && obj.label) obj.label.element.textContent = newName;
@@ -62,4 +63,7 @@ export const renamePrimaryNode = withHistory(function (newNameInput) {
   if (cnSpan) cnSpan.textContent = newName;
   saveCurrentProjectData();
   if (typeof window.forceRefreshTreePanel === 'function') window.forceRefreshTreePanel();
+  window.dispatchEvent(new CustomEvent('astroknot-node-renamed', {
+    detail: { nodeId: node.id, oldName: oldName, newName: newName }
+  }));
 });

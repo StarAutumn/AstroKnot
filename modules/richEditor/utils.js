@@ -1,4 +1,17 @@
 import { state } from './shared-state.js';
+import { appState } from '../module0_AppState.js';
+
+// 同步所有已插入笔记链接按钮上的星球球体颜色（跟随节点 fixedColor，默认用极简模式默认色 #aaddff）
+export function refreshNoteLinkColors() {
+  if (typeof document === 'undefined') return;
+  document.querySelectorAll('.note-link[data-node-id]').forEach(el => {
+    const id = el.getAttribute('data-node-id');
+    const n = appState.nodeMap && appState.nodeMap.get(id);
+    const color = (n && n.fixedColor) ? n.fixedColor : '#aaddff';
+    const cores = el.querySelectorAll('svg .nl-core');
+    cores.forEach(c => { if (c.getAttribute('fill') !== color) c.setAttribute('fill', color); });
+  });
+}
 
 export function showSavedToast() {
   const wrapper = document.getElementById('ckEditorContainer');

@@ -358,6 +358,7 @@ function applyContextChanges() {
   saveCurrentProjectData();
   if (appState.refresh2DView) appState.refresh2DView();
   if (appState.refreshTreePanel) appState.refreshTreePanel();
+  if (window.refreshNoteLinkColors) window.refreshNoteLinkColors();
 }
 
 // ---------- 判断节点是否为根节点（虚拟根的直接子节点） ----------
@@ -583,6 +584,7 @@ export function bindContextMenuEvents() {
       saveCurrentProjectData();
       if (appState.refresh2DView) appState.refresh2DView();
       if (appState.refreshTreePanel) appState.refreshTreePanel();
+      if (window.refreshNoteLinkColors) window.refreshNoteLinkColors();
     }));
   }
 

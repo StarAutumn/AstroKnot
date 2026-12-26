@@ -7,6 +7,7 @@ import { appState } from '../../module0_AppState.js';
 import { BASE_NODE_WIDTH, BASE_NODE_HEIGHT, getNodeLayoutSize, isNextStepNode } from '../../2DView/index.js';
 import { _injectCardOverlayStyle } from '../../2DView/interaction/card-overlays.js';
 import { getNameStyle, buildNameFont, drawNameUnderline } from '../../NodeNameStyle.js';
+import { drawProjectEdgeFlow } from '../../2DView/render/node-renderers.js';
 
 // ── HTML 转纯文本（用于卡片正文摘要） ──
 function _sidebarHtmlToPlain(html) {
@@ -29,7 +30,8 @@ function drawSidebarNodeCard(x, y, node, s, selected, alpha, highlighted, connec
   let borderColor = '#5a8a9a';
   if (node.id) {
     const obj = appState.nodeMeshes.get(node.id);
-    if (obj?.mesh?.material?.color) borderColor = '#' + obj.mesh.material.color.getHexString();
+    if (obj?._borderColorHex) borderColor = obj._borderColorHex;
+    else if (obj?.mesh?.material?.color) borderColor = '#' + obj.mesh.material.color.getHexString();
     else if (node.fixedColor) borderColor = node.fixedColor;
   }
 
@@ -108,6 +110,16 @@ function drawSidebarNodeCard(x, y, node, s, selected, alpha, highlighted, connec
   ctx.stroke();
   ctx.shadowBlur = 0;
   ctx.shadowColor = 'transparent';
+
+  // 🌌 项目星系节点：边缘单道流光（跨图层连接时跟随呼吸外框）
+  if (node.linkedProjectId) {
+    const flowNow = performance.now();
+    const flowGap = hasCrossEdges && !highlighted ? 3 + (Math.sin(flowNow * 0.003) * 0.5 + 0.8) * 4 : 0;
+    ctx.save();
+    if (flowGap) ctx.translate(-flowGap, -flowGap);
+    drawProjectEdgeFlow(ctx, w + flowGap * 2, h + flowGap * 2, 'roundedRect', scale, alpha, flowNow, 6 * scale + flowGap);
+    ctx.restore();
+  }
 
   // 标题
   ctx.fillStyle = isCurrentlyEditing ? '#00ff88' : selected ? '#FFD700' : highlighted ? '#00ffff' : connectedStep ? '#CCAAFF' : connected ? '#00ffff' : '#0ff';
@@ -248,9 +260,11 @@ export function drawSidebarNode(x, y, node, s, selected = false, alpha = 1, high
 
   let borderColor = '#5a8a9a';
   if (node.id) {
-    // 从 3D mesh 材质读取颜色，与主 2D 视图完全一致
+    // 优先读缓存的边框色 hex（与主 2D 视图一致），缺失时回退 3D mesh 材质色
     const obj = appState.nodeMeshes.get(node.id);
-    if (obj?.mesh?.material?.color) {
+    if (obj?._borderColorHex) {
+      borderColor = obj._borderColorHex;
+    } else if (obj?.mesh?.material?.color) {
       borderColor = '#' + obj.mesh.material.color.getHexString();
     } else if (node.fixedColor) {
       borderColor = node.fixedColor;
@@ -327,6 +341,17 @@ export function drawSidebarNode(x, y, node, s, selected = false, alpha = 1, high
 
   ctx.shadowColor = 'transparent';
   ctx.shadowBlur = 0;
+
+  // 🌌 项目星系节点：边缘单道流光（跨图层连接时跟随呼吸外框）
+  if (node.linkedProjectId) {
+    const flowNow = performance.now();
+    const flowGap = hasCrossEdges && !highlighted ? 3 + (Math.sin(flowNow * 0.003) * 0.5 + 0.8) * 4 : 0;
+    ctx.save();
+    if (flowGap) ctx.translate(-flowGap, -flowGap);
+    drawProjectEdgeFlow(ctx, w + flowGap * 2, h + flowGap * 2, shape, scale, alpha, flowNow, flowGap ? 8 * scale + flowGap : undefined);
+    ctx.restore();
+  }
+
   // 名称自定义色优先（名称属性设置），否则按状态配色
   const nameStyle = getNameStyle(node);
   ctx.fillStyle = nameStyle.color || (isCurrentlyEditing ? '#00ff88' : selected ? '#000' : highlighted ? '#00ffff' : connectedStep ? '#CCAAFF' : connected ? '#00ffff' : '#c0f0ff');

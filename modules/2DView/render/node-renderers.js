@@ -125,6 +125,17 @@ export function drawNode(x, y, node, selected = false, alpha = 1, connected = fa
 
   ctx.shadowColor = 'transparent';
   ctx.shadowBlur = 0;
+
+  // 🌌 项目星系节点：边缘单道流光（沿边缘运动，头部粗亮、尾部细暗，颜色流转）
+  if (node.linkedProjectId) {
+    // 跨图层连接时节点外圈会呼吸外扩，流光轨迹跟随呼吸后的外框
+    const flowGap = hasCrossEdgesFlag ? 3 + (Math.sin(now * 0.003) * 0.5 + 0.5) * 4 : 0;
+    ctx.save();
+    if (flowGap) ctx.translate(-flowGap, -flowGap);
+    _drawProjectEdgeFlow(w + flowGap * 2, h + flowGap * 2, shape, scale, alpha, now, flowGap ? 8 * scale + flowGap : undefined);
+    ctx.restore();
+  }
+
   // 名称自定义色优先（名称属性设置），否则按选中/连接状态配色
   const nameStyle = getNameStyle(node);
   ctx.fillStyle = nameStyle.color || (selected ? '#000' : connectedStep ? '#CCAAFF' : connected ? '#00ffff' : '#c0f0ff');
@@ -148,6 +159,131 @@ export function drawNode(x, y, node, selected = false, alpha = 1, connected = fa
   _drawCollapsedBadge(w, h, collapsedBadge, scale);
 
   ctx.restore();
+}
+
+// ============================================================
+//  项目星系节点：边缘单道流光
+//  光带沿节点轮廓运动：头部粗且亮，越往尾部越细越暗，色相随时间流转
+// ============================================================
+
+// 构建节点轮廓的弧长采样器（at(s) 返回周长位置 s 处的 [x, y]）
+function _buildShapeSampler(shape, w, h, scale, radiusOverride) {
+  const segs = [];
+  const addLine = (x1, y1, x2, y2) => {
+    const dx = x2 - x1, dy = y2 - y1;
+    segs.push({ len: Math.hypot(dx, dy), at: u => [x1 + dx * u, y1 + dy * u] });
+  };
+  const addArc = (cx, cy, r, a0, a1) => {
+    segs.push({ len: Math.abs(a1 - a0) * r, at: u => { const a = a0 + (a1 - a0) * u; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; } });
+  };
+  switch (shape) {
+    case 'ellipse': {
+      const cx = w / 2, cy = h / 2, rx = w / 2, ry = h / 2;
+      const N = 96;
+      let prev = [cx + rx, cy];
+      for (let i = 1; i <= N; i++) {
+        const a = (i / N) * Math.PI * 2;
+        const cur = [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry];
+        addLine(prev[0], prev[1], cur[0], cur[1]);
+        prev = cur;
+      }
+      break;
+    }
+    case 'diamond':
+      addLine(w / 2, 0, w, h / 2);
+      addLine(w, h / 2, w / 2, h);
+      addLine(w / 2, h, 0, h / 2);
+      addLine(0, h / 2, w / 2, 0);
+      break;
+    case 'stadium': {
+      const r = Math.min(w, h) / 2;
+      if (w >= h) {
+        addLine(r, 0, w - r, 0);
+        addArc(w - r, h / 2, r, -Math.PI / 2, Math.PI / 2);
+        addLine(w - r, h, r, h);
+        addArc(r, h / 2, r, Math.PI / 2, Math.PI * 1.5);
+      } else {
+        addLine(0, r, 0, h - r);
+        addArc(w / 2, h - r, r, Math.PI, 0);
+        addLine(w, h - r, w, r);
+        addArc(w / 2, r, r, 0, -Math.PI);
+      }
+      break;
+    }
+    case 'roundedRect':
+    default: {
+      const r = Math.min(radiusOverride ?? 8 * scale, Math.min(w, h) / 2);
+      addLine(r, 0, w - r, 0);
+      addArc(w - r, r, r, -Math.PI / 2, 0);
+      addLine(w, r, w, h - r);
+      addArc(w - r, h - r, r, 0, Math.PI / 2);
+      addLine(w - r, h, r, h);
+      addArc(r, h - r, r, Math.PI / 2, Math.PI);
+      addLine(0, h - r, 0, r);
+      addArc(r, r, r, Math.PI, Math.PI * 1.5);
+      break;
+    }
+  }
+  let total = 0;
+  for (const s of segs) { s.start = total; total += s.len; }
+  return {
+    total,
+    at(s) {
+      s = ((s % total) + total) % total;
+      for (let i = segs.length - 1; i >= 0; i--) {
+        if (s >= segs[i].start) {
+          const seg = segs[i];
+          const u = seg.len > 1e-6 ? Math.min(1, (s - seg.start) / seg.len) : 0;
+          return seg.at(u);
+        }
+      }
+      return segs[0].at(0);
+    }
+  };
+}
+
+// 导出给侧栏树 2D 面板复用（传入各自的 ctx）
+export function drawProjectEdgeFlow(ctx, w, h, shape, scale, alpha, now, radiusOverride) {
+  const sampler = _buildShapeSampler(shape, w, h, scale, radiusOverride);
+  const total = sampler.total;
+  if (total < 1) return;
+  const tailLen = Math.min(total * 0.45, Math.max(46 * scale, total * 0.22)); // 流光总长（头→尾）
+  const headS = (now * 0.00032 * total) % total;   // 头部沿边缘运动
+  const segCount = 30;
+  const maxW = Math.max(3.6, 4.4 * scale);         // 头部宽度
+  const minW = Math.max(0.9, 1.0 * scale);         // 尾部宽度
+  const t = now * 0.00042;                         // 色相流转
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.lineCap = 'round';
+  ctx.globalCompositeOperation = 'lighter';
+  let prev = sampler.at(headS);
+  for (let k = 1; k <= segCount; k++) {
+    const p = k / segCount;                        // 0 头部 → 1 尾部
+    const cur = sampler.at(headS - tailLen * p);
+    const fade = Math.pow(1 - p, 1.6);             // 亮度：头部最亮，尾部渐暗
+    const lw = minW + (maxW - minW) * Math.pow(1 - p, 1.5); // 宽度：头部最粗，尾部渐细
+    const hue = ((((t + p * 0.22) % 1) + 1) % 1) * 360;
+    ctx.strokeStyle = `hsla(${hue}, 95%, ${64 + 8 * (1 - p)}%, ${fade})`;
+    ctx.lineWidth = lw;
+    if (k <= 3) {
+      ctx.shadowColor = `hsl(${hue}, 95%, 65%)`;
+      ctx.shadowBlur = 12 * (1 - p * 0.4);
+    } else {
+      ctx.shadowBlur = 0;
+    }
+    ctx.beginPath();
+    ctx.moveTo(prev[0], prev[1]);
+    ctx.lineTo(cur[0], cur[1]);
+    ctx.stroke();
+    prev = cur;
+  }
+  ctx.restore();
+}
+
+function _drawProjectEdgeFlow(w, h, shape, scale, alpha, now, radiusOverride) {
+  drawProjectEdgeFlow(ctx, w, h, shape, scale, alpha, now, radiusOverride);
 }
 
 // 绘制带圆圈的“+”快速创建按钮（cx/cy 为世界坐标，相对节点左上角）
@@ -284,6 +420,15 @@ function drawNodeCard(x, y, node, selected, alpha, hasCrossEdgesFlag = false, co
   ctx.stroke();
   ctx.shadowBlur = 0;
   ctx.shadowColor = 'transparent';
+
+  // 🌌 项目星系节点：边缘单道流光（跨图层连接时跟随呼吸外框）
+  if (node.linkedProjectId) {
+    const flowGap = hasCrossEdgesFlag ? 3 + (Math.sin(now * 0.003) * 0.5 + 0.5) * 4 : 0;
+    ctx.save();
+    if (flowGap) ctx.translate(-flowGap, -flowGap);
+    _drawProjectEdgeFlow(cardW + flowGap * 2, cardH + flowGap * 2, 'roundedRect', scale, alpha, now, (10 + flowGap) * scale);
+    ctx.restore();
+  }
 
   // ── 标题 + 铅笔按钮 ──
   ctx.fillStyle = titleColor;
@@ -431,6 +576,15 @@ function drawNodeWebpage(x, y, node, selected, alpha, hasCrossEdgesFlag = false,
   ctx.stroke();
   ctx.shadowBlur = 0;
   ctx.shadowColor = 'transparent';
+
+  // 🌌 项目星系节点：边缘单道流光（跨图层连接时跟随呼吸外框）
+  if (node.linkedProjectId) {
+    const flowGap = hasCrossEdgesFlag ? 3 + (Math.sin(now * 0.003) * 0.5 + 0.5) * 4 : 0;
+    ctx.save();
+    if (flowGap) ctx.translate(-flowGap, -flowGap);
+    _drawProjectEdgeFlow(cardW + flowGap * 2, cardH + flowGap * 2, 'roundedRect', scale, alpha, now, (10 + flowGap) * scale);
+    ctx.restore();
+  }
 
   // ── 搜索栏区域（标题区） ──
   const searchBarX = padding;

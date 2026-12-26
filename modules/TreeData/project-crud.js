@@ -124,14 +124,17 @@ export function deleteProject(projId, permanent = false) {
   const proj = appState.projects.find(p => p.id === projId);
   const projName = proj?.name;
   const folderPath = proj?.folderPath;
+  const archivePath = proj?.archivePath;
   const isLastProject = appState.projects.length === 1;
 
   // 根据删除方式构造确认文案
   let confirmText;
   if (permanent) {
     confirmText = `⚠️ 永久删除项目 "${projName}"？此操作不可恢复！`;
+    if (archivePath) confirmText += `\n将同时永久删除文件：${archivePath}`;
   } else {
     confirmText = `将项目 "${projName}" 移入回收站？\n可随时从应用栏的「♻️ 回收站」中恢复。`;
+    if (archivePath) confirmText += `\n（对应的 .astroknot 文件也会移入回收站）`;
   }
   if (isLastProject) {
     confirmText += '\n（这是最后一个项目，删除后将返回开始首页）';
@@ -271,7 +274,7 @@ function _serializeProjectForIPC(proj) {
  * @param {string} folderName - 项目名称
  * @param {string} folderPath - 恢复后的项目文件夹路径
  */
-export function addRestoredProject(data, folderName, folderPath) {
+export function addRestoredProject(data, folderName, folderPath, archivePath) {
   if (!data) return;
 
   // 将磁盘格式的 positions（普通对象 {id:{x,y,z}}）转为内存格式 Map<Vector3>
@@ -301,6 +304,7 @@ export function addRestoredProject(data, folderName, folderPath) {
     id: projId,
     name: folderName || data.name || '已恢复项目',
     folderPath: folderPath || null,
+    archivePath: archivePath || null,
     data: {
       methodsTree: data.methodsTree,
       crossEdges: data.crossEdges || [],

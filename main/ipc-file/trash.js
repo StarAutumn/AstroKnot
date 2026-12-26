@@ -6,6 +6,8 @@ const path = require('path');
 const fs = require('fs');
 const dataSettings = require('../../data-settings');
 const { _writeProjectToDisk } = require('./project-data');
+const { writeProjectPointer, removeProjectPointer } = require('../project-association');
+const { readArchiveMarker, extractArchiveToWorkspace } = require('../project-archive');
 
 function bindTrashIPC(mainWindow) {
 
@@ -25,7 +27,35 @@ function bindTrashIPC(mainWindow) {
       }
 
       const wasUnsaved = !folderPath || !fs.existsSync(folderPath);
+      // 单文件容器项目（.astroknot 解包工作区）：把 .astroknot 文件本身移入回收站，清理缓存工作区
+      const archiveMarker = (!wasUnsaved && readArchiveMarker(folderPath)) || null;
+      if (archiveMarker && archiveMarker.archivePath && fs.existsSync(archiveMarker.archivePath)) {
+        const archivePath = archiveMarker.archivePath;
+        fs.mkdirSync(targetPath, { recursive: true });
+        const archiveFileName = path.basename(archivePath);
+        const destArchive = path.join(targetPath, archiveFileName);
+        try {
+          fs.renameSync(archivePath, destArchive);
+        } catch (renameErr) {
+          fs.cpSync(archivePath, destArchive);
+          fs.rmSync(archivePath, { force: true });
+        }
+        try { fs.rmSync(folderPath, { recursive: true, force: true }); } catch (_) {}
+        const meta = {
+          projectId: projectId || null,
+          projectName: projectName || archiveFileName.replace(/\.astroknot$/i, ''),
+          originalPath: archivePath,
+          deletedAt: new Date().toISOString(),
+          wasUnsaved: false,
+          archiveBacked: true,
+          archiveFileName
+        };
+        fs.writeFileSync(path.join(targetPath, '.trash-meta.json'), JSON.stringify(meta, null, 2), 'utf-8');
+        console.log('[move-project-to-trash] 已移入回收站（单文件项目）:', targetPath);
+        return { success: true, trashPath: targetPath };
+      }
       if (!wasUnsaved) {
+        removeProjectPointer(folderPath);
         try {
           fs.renameSync(folderPath, targetPath);
         } catch (renameErr) {
@@ -105,6 +135,45 @@ function bindTrashIPC(mainWindow) {
       let meta = {};
       try { meta = JSON.parse(fs.readFileSync(metaPath, 'utf-8')); } catch (e) { /* 无 meta */ }
 
+      // 单文件容器项目：把 .astroknot 文件移回原位置（被占用则放回项目目录），并解包到工作区
+      if (meta.archiveBacked) {
+        const archiveFileName = meta.archiveFileName || path.basename(meta.originalPath || '');
+        const srcArchive = path.join(trashPath, archiveFileName);
+        if (!archiveFileName || !fs.existsSync(srcArchive)) {
+          return { success: false, error: '回收站中的项目文件不存在' };
+        }
+        let restoreArchive = meta.originalPath;
+        if (!restoreArchive || fs.existsSync(restoreArchive)) {
+          const projectsDir = dataSettings.getProjectsDir();
+          fs.mkdirSync(projectsDir, { recursive: true });
+          const baseName = meta.projectName || archiveFileName.replace(/\.astroknot$/i, '');
+          let candidate = path.join(projectsDir, baseName + '.astroknot');
+          let i = 1;
+          while (fs.existsSync(candidate)) {
+            candidate = path.join(projectsDir, `${baseName}_${i}.astroknot`);
+            i++;
+          }
+          restoreArchive = candidate;
+        } else {
+          fs.mkdirSync(path.dirname(restoreArchive), { recursive: true });
+        }
+        try {
+          fs.renameSync(srcArchive, restoreArchive);
+        } catch (renameErr) {
+          fs.cpSync(srcArchive, restoreArchive);
+          fs.rmSync(srcArchive, { force: true });
+        }
+        fs.rmSync(trashPath, { recursive: true, force: true });
+        const folderPath = await extractArchiveToWorkspace(restoreArchive);
+        console.log('[restore-from-trash] 已恢复单文件项目:', restoreArchive);
+        return {
+          success: true,
+          folderPath,
+          projectName: meta.projectName || path.basename(restoreArchive, '.astroknot'),
+          archivePath: restoreArchive
+        };
+      }
+
       let restorePath;
       const originalParentExists = meta.originalPath && fs.existsSync(path.dirname(meta.originalPath));
       const originalSlotFree = originalParentExists && !fs.existsSync(meta.originalPath);
@@ -131,6 +200,8 @@ function bindTrashIPC(mainWindow) {
 
       const metaInRestored = path.join(restorePath, '.trash-meta.json');
       if (fs.existsSync(metaInRestored)) fs.unlinkSync(metaInRestored);
+      // 恢复后重新生成 .astroknot 入口指针文件
+      writeProjectPointer(restorePath);
 
       console.log('[restore-from-trash] 已恢复到:', restorePath);
       return { success: true, folderPath: restorePath, projectName: meta.projectName || path.basename(restorePath) };

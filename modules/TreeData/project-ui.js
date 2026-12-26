@@ -19,9 +19,11 @@ export function renderProjectList() {
   const searchInput = document.getElementById('projectSearchInput');
   const keyword = searchInput ? searchInput.value.trim().toLowerCase() : '';
 
+  // 隐藏不在当前项目目录中的已打开项目（切换目录后从列表隐藏，仍保留在内存中供保存）
+  const visible = appState.projects.filter(p => !p.hiddenFromList);
   const filtered = keyword
-    ? appState.projects.filter(p => p.name.toLowerCase().includes(keyword))
-    : appState.projects;
+    ? visible.filter(p => p.name.toLowerCase().includes(keyword))
+    : visible;
 
   if (filtered.length === 0) {
     c.innerHTML = '<div style="padding:12px;color:#88aacc;text-align:center;">没有匹配的项目</div>';
@@ -32,7 +34,11 @@ export function renderProjectList() {
     const d = document.createElement('div');
     d.className = 'project-item' + (proj.id === appState.currentProjectId ? ' active' : '');
     d.dataset.projectId = proj.id;
-    d.innerHTML = `<span class="project-name">${escapeHtml(proj.name)}</span>`;
+    // 压缩包项目（.astroknot 单文件）名称前显示专属文件图标
+    const iconHtml = proj.archivePath
+      ? '<img class="project-archive-icon" src="assets/astroknot-file.ico" alt="" style="width:14px;height:14px;flex-shrink:0;">'
+      : '';
+    d.innerHTML = `<span class="project-name-wrap">${iconHtml}<span class="project-name">${escapeHtml(proj.name)}</span></span>`;
     d.addEventListener('contextmenu', onProjectItemContextMenu);
     c.appendChild(d);
   });
@@ -276,15 +282,55 @@ function onProjectItemContextMenu(e) {
     }},
     { label: '📋 复制项目', action: function () { copyCurrentProject(); } },
     { label: '✏️ 重命名', action: function () { startRename(projectItem); } },
+    { label: '📌 把该项目添加为当前项目的节点', action: function () {
+        if (!proj) return;
+        if (!appState.currentProjectId || !appState.methodsTree) {
+          showToast('请先打开一个项目');
+          return;
+        }
+        if (proj.id === appState.currentProjectId) {
+          showToast('不能将当前项目添加为自身的节点');
+          return;
+        }
+        if (typeof window.createNodeInProject !== 'function') {
+          showToast('无法创建节点：项目未加载');
+          return;
+        }
+        // 新节点放在当前视口中心（2D/3D 通用的 2D 位置登记），
+        // 避免 placeNodeIn2D 回退到画布右键旧坐标导致节点落在视口外
+        const tf = appState.view2DTransform;
+        appState._isSidebarContextMenu = true;
+        appState._sidebarWorldPos = tf && tf.scale
+          ? { x: -tf.offsetX / tf.scale, y: -tf.offsetY / tf.scale }
+          : { x: 0, y: 0 };
+        const newNode = window.createNodeInProject({
+          name: proj.name || '未命名项目',
+          desc: '📁 知识网络项目',
+          sizeScale: 1.0,
+          parentId: null,
+          offsetX: 100, offsetY: 0,
+          // 关联项目标记随创建写入（createNodeMesh 之前），首次创建即渲染星系盘并支持双击切换
+          linkedProjectId: proj.id,
+          // 记录目标项目磁盘路径：重启后项目 id 会重新生成，双击切换时按路径回退匹配
+          linkedProjectPath: proj.archivePath || proj.folderPath || '',
+        });
+        if (newNode) showToast('已添加为节点: ' + newNode.name);
+    }},
     { sep: true },
     { label: '📂 打开文件所在位置', action: function () {
         if (!proj) return;
-        const folderPath = proj.folderPath;
-        if (folderPath && window.api && window.api.showFileInFolder) {
-          window.api.showFileInFolder(folderPath);
+        // 单文件容器项目：定位到原 .astroknot 文件；普通项目：定位到项目文件夹
+        const targetPath = proj.archivePath || proj.folderPath;
+        if (targetPath && window.api && window.api.showFileInFolder) {
+          window.api.showFileInFolder(targetPath);
         } else {
           showToast('项目尚未保存到磁盘');
         }
+    }},
+    { label: '📦 导出为 .astroknot 文件', action: async function () {
+        if (!proj) return;
+        const { exportProjectToArchive } = await import('../module9_FileIO.js');
+        await exportProjectToArchive(proj);
     }},
     { label: '📄 另存为...', action: async function () {
         if (!proj) return;

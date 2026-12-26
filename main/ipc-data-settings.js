@@ -55,6 +55,38 @@ function bindDataSettingsIPC(mainWindow, appRoot) {
   });
   ipcMain.handle('get-projects-dir', () => dataSettings.getProjectsDir());
   ipcMain.handle('get-quicknotes-dir', () => dataSettings.getQuicknotesDir());
+  // 设置项目目录（项目库位置）：菜单里「项目目录」切换按钮调用
+  ipcMain.handle('set-projects-dir', (event, dir) => {
+    try {
+      if (!dir || typeof dir !== 'string') return { success: false, error: '无效的目录' };
+      const abs = path.resolve(dir);
+      // 选中的是某个项目文件夹本身时给出提示（避免把项目当成项目库根目录）
+      if (fs.existsSync(path.join(abs, 'project.json'))) {
+        return { success: false, error: '这是项目文件夹本身，请选择它的上级目录' };
+      }
+      fs.mkdirSync(abs, { recursive: true });
+      const ok = dataSettings.setCustomPaths({ projectsDir: abs });
+      if (!ok) return { success: false, error: '保存项目目录设置失败' };
+      return { success: true, path: dataSettings.getProjectsDir() };
+    } catch (e) {
+      console.error('[set-projects-dir] 错误:', e);
+      return { success: false, error: e.message || '未知错误' };
+    }
+  });
+  // 设置快速笔记目录：菜单快速笔记面板「笔记目录」切换按钮调用
+  ipcMain.handle('set-quicknotes-dir', (event, dir) => {
+    try {
+      if (!dir || typeof dir !== 'string') return { success: false, error: '无效的目录' };
+      const abs = path.resolve(dir);
+      fs.mkdirSync(abs, { recursive: true });
+      const ok = dataSettings.setCustomPaths({ quicknotesDir: abs });
+      if (!ok) return { success: false, error: '保存快速笔记目录设置失败' };
+      return { success: true, path: dataSettings.getQuicknotesDir() };
+    } catch (e) {
+      console.error('[set-quicknotes-dir] 错误:', e);
+      return { success: false, error: e.message || '未知错误' };
+    }
+  });
 }
 
 module.exports = { bindDataSettingsIPC };

@@ -18,7 +18,7 @@ import { appState } from './modules/module0_AppState.js';
 import { createIrregularGlowTexture } from './modules/module1_Textures.js';
 
 // ---------- 模块2：数据结构&项目管理 ----------
-import { initProjects, loadProjectListFromDisk } from './modules/TreeData/index.js';
+import { initProjects, loadProjectListFromDisk, initProjectOpenFromExplorer } from './modules/TreeData/index.js';
 // ---------- 模块3：历史记录 ----------
 import './modules/module3_History.js';
 import { applyHistoryState } from './modules/module3_History.js';
@@ -122,7 +122,9 @@ loadProjectListFromDisk().then(() => {
   if (!hasProjects && appState.projects.length > 0) {
     window.dispatchEvent(new CustomEvent('astroknot-projects-loaded'));
   }
-}).catch(() => {});
+  // 项目列表就绪后再处理资源管理器传入的打开请求（启动参数 / 二次启动转发）
+  initProjectOpenFromExplorer();
+}).catch(() => { initProjectOpenFromExplorer(); });
 
 // ---------- 应急备份初始化 ----------
 initEmergencyBackup();

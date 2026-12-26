@@ -139,7 +139,7 @@ function renderRecentProjects() {
     
     listContainer.innerHTML = '';
     
-    const projects = appState.projects || [];
+    const projects = (appState.projects || []).filter(p => !p.hiddenFromList);
     
     if (projects.length === 0) {
         listContainer.innerHTML = '<div class="start-page-empty">暂无项目，点击上方按钮创建新项目</div>';
@@ -200,7 +200,7 @@ function bindStartPageEvents() {
                     }
 
                     if (result.success) {
-                        applyLoadedData(result.data, result.folderName || 'knowledge_graph', result.folderPath);
+                        applyLoadedData(result.data, result.folderName || 'knowledge_graph', result.folderPath, result.archivePath);
                         hideStartPage();
                         renderProjectList();
                         showToast('已加载：' + (result.folderName || 'knowledge_graph'));
@@ -237,7 +237,7 @@ function openProject(projectId) {
         window.api?.loadProjectFromFolder?.(proj.folderPath).then(result => {
             if (result && result.success) {
                 import('../module9_FileIO.js').then(({ applyLoadedData }) => {
-                    applyLoadedData(result.data, proj.name, proj.folderPath);
+                    applyLoadedData(result.data, proj.name, proj.folderPath, result.archivePath);
                     hideStartPage();
                     renderProjectList();
                 });

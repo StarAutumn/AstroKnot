@@ -31,9 +31,13 @@ export function _startLabelRename(div, node) {
     _labelRenameActive = false;
     const newName = save ? (input.value.trim() || originalName) : originalName;
     if (newName !== originalName) {
+      const oldName = node.name;
       node.name = newName;
       saveCurrentProjectData();
       if (typeof window.forceRefreshTreePanel === 'function') window.forceRefreshTreePanel();
+      window.dispatchEvent(new CustomEvent('astroknot-node-renamed', {
+        detail: { nodeId: node.id, oldName: oldName, newName: newName }
+      }));
     }
     div.textContent = node.name;
   };
@@ -103,9 +107,13 @@ function _startLabelRenameSprite(node) {
     _labelRenameActive = false;
     const newName = save ? (input.value.trim() || originalName) : originalName;
     if (newName !== originalName) {
+      const oldName = node.name;
       node.name = newName;
       saveCurrentProjectData();
       if (typeof window.forceRefreshTreePanel === 'function') window.forceRefreshTreePanel();
+      window.dispatchEvent(new CustomEvent('astroknot-node-renamed', {
+        detail: { nodeId: node.id, oldName: oldName, newName: newName }
+      }));
       // 更新 Sprite 纹理
       _updateLabelSpriteTexture(obj.label, newName);
     }
