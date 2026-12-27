@@ -39,7 +39,7 @@ export function initTOC(editor) {
   // 模板管理按钮
   const tplBtn = document.createElement('button');
   tplBtn.className = 'toc-refresh';
-  tplBtn.textContent = '\u2699';
+  tplBtn.textContent = '\u6A21\u677F';
   tplBtn.title = '\u6807\u9898\u6837\u5F0F\u6A21\u677F\u7BA1\u7406';
   tplBtn.addEventListener('click', () => _showTemplateDialog(editor));
   btnGroup.appendChild(tplBtn);
@@ -47,14 +47,14 @@ export function initTOC(editor) {
   // 样式编辑按钮
   const styleBtn = document.createElement('button');
   styleBtn.className = 'toc-refresh toc-style-btn';
-  styleBtn.textContent = '\u270E';
+  styleBtn.textContent = '\u6837\u5F0F';
   styleBtn.title = '\u4FEE\u6539\u5F53\u524D\u6807\u9898\u5185\u8054\u6837\u5F0F';
   styleBtn.addEventListener('click', () => _showHeadingStyleDialog(editor));
   btnGroup.appendChild(styleBtn);
 
   const refreshBtn = document.createElement('button');
   refreshBtn.className = 'toc-refresh';
-  refreshBtn.textContent = '\u21BB';
+  refreshBtn.textContent = '\u5237\u65B0';
   refreshBtn.title = '\u5237\u65B0\u76EE\u5F55';
   refreshBtn.addEventListener('click', () => buildTOC(editor, treeBody));
   btnGroup.appendChild(refreshBtn);
@@ -688,7 +688,7 @@ function injectStyles() {
     '.toc-body{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}' +
     '.toc-sidebar[data-collapsed="true"] .toc-body{display:none}' +
     '.toc-header{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid #1e3a44;flex-shrink:0;color:#88aacc;font-size:13px;font-weight:600;letter-spacing:.5px}' +
-    '.toc-refresh{background:none;border:1px solid #2c4a5a;color:#4a7a8a;border-radius:4px;width:24px;height:24px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}' +
+    '.toc-refresh{background:none;border:1px solid #2c4a5a;color:#4a7a8a;border-radius:4px;width:auto;min-width:24px;height:24px;padding:0 6px;cursor:pointer;font-size:11px;white-space:nowrap;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}' +
     '.toc-refresh:hover{color:#aef0ff;border-color:#0ff}' +
     '.toc-tree{flex:1;overflow-y:auto;padding:4px 0}' +
     '.toc-tree::-webkit-scrollbar{width:4px}' +

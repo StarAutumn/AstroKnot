@@ -39,10 +39,10 @@ function ensureNote() {
       'padding:8px;box-shadow:0 6px 24px rgba(0,0,0,0.65);box-sizing:border-box;';
     noteEl.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
-      '<span style="color:#c9a45c;font-size:12px;font-weight:bold;">\uD83D\uDCDD \u6279\u6CE8</span>' +
+      '<span style="color:#c9a45c;font-size:12px;font-weight:bold;">批注</span>' +
       '<span style="display:flex;align-items:center;gap:7px;">' +
       '<span style="color:#5a8a9a;font-size:11px;">\u53CC\u51FB\u7F16\u8F91</span>' +
-      '<span id="tmceAnnoDelete" title="\u5220\u9664\u6279\u6CE8" style="cursor:pointer;font-size:13px;color:#5a8a9a;padding:0 3px;border-radius:4px;transition:color .12s;">\uD83D\uDDD1\uFE0F</span>' +
+      '<span id="tmceAnnoDelete" title="删除批注" style="cursor:pointer;font-size:11px;color:#5a8a9a;padding:0 3px;border-radius:4px;transition:color .12s;white-space:nowrap;">删除</span>' +
       '</span></div>' +
       '<div class="tmce-anno-note-content" contenteditable="false" style="min-height:96px;max-height:260px;overflow:auto;' +
       'background:#0a1820;color:#dde;border:1px solid #1e3a44;border-radius:6px;padding:6px 8px;' +

@@ -231,7 +231,6 @@ export function initOpenClose(ctx) {
     // 任务栏进程
     if (window.Taskbar) {
       window.Taskbar.addOrUpdateEditor('settings', {
-        icon: '\u2699\uFE0F',
         label: '\u8BBE\u7F6E',
         active: true,
         activate: function () {

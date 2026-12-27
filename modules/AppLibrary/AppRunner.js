@@ -85,7 +85,7 @@ export class AppRunner {
       container: modal,
       content: content,
       header: headerEl,
-      icon: app.icon || '🌐',
+      icon: app.icon || '',
       initialState: WindowState.MAXIMIZED,
       resizable: true,
       onClose: () => {
@@ -146,7 +146,7 @@ export class AppRunner {
 
     // 注册到任务栏
     window.Taskbar.addOrUpdateEditor(taskbarKey, {
-      icon: app.icon || '🌐',
+      icon: app.icon || '',
       label: app.name || '浏览器',
       active: true,
       activate: () => {
@@ -210,7 +210,7 @@ export class AppRunner {
       container: modal,
       content: content,
       header: headerEl,
-      icon: app.icon || '💾',
+      icon: app.icon || '',
       initialState: WindowState.WINDOWED,
       resizable: true,
       onClose: () => {
@@ -271,7 +271,7 @@ export class AppRunner {
 
     // 注册到任务栏
     window.Taskbar.addOrUpdateEditor(taskbarKey, {
-      icon: app.icon || '💾',
+      icon: app.icon || '',
       label: app.name || '此 AstroKnot',
       active: true,
       activate: () => {
@@ -332,7 +332,7 @@ export class AppRunner {
       container: modal,
       content: content,
       header: headerEl,
-      icon: app.icon || '♻️',
+      icon: app.icon || '',
       initialState: WindowState.MAXIMIZED,
       resizable: true,
       onClose: () => {
@@ -393,7 +393,7 @@ export class AppRunner {
 
     // 注册到任务栏
     window.Taskbar.addOrUpdateEditor(taskbarKey, {
-      icon: app.icon || '♻️',
+      icon: app.icon || '',
       label: app.name || '回收站',
       active: true,
       activate: () => {
@@ -465,7 +465,7 @@ export class AppRunner {
       container: modal,
       content: content,
       header: headerEl,
-      icon: app.icon || '💻',
+      icon: app.icon || '',
       initialState: WindowState.MAXIMIZED,
       resizable: true,
       onClose: () => {
@@ -532,7 +532,7 @@ export class AppRunner {
 
     // 注册到任务栏
     window.Taskbar.addOrUpdateEditor(taskbarKey, {
-      icon: app.icon || '💻',
+      icon: app.icon || '',
       label: app.name || 'IDE',
       active: true,
       activate: () => {
@@ -579,11 +579,13 @@ export class AppRunner {
     const modal = document.createElement('div');
     modal.className = 'rich-modal app-runner-modal';
     modal.style.display = 'none';
-    // 图标：图片路径用 <img>，否则按 emoji/文本渲染
-    const iconStr = app.icon || '📦';
-    const iconHtml = _isImagePath(iconStr)
-      ? `<img class="caption-icon-img" src="${iconStr}" alt="${app.name || '应用'}" draggable="false">`
-      : `<span class="caption-icon">${iconStr}</span>`;
+    // 图标：图片路径用 <img>，否则按文本渲染；无图标时不渲染，避免空白占位
+    const iconStr = app.icon || '';
+    const iconHtml = !iconStr
+      ? ''
+      : (_isImagePath(iconStr)
+        ? `<img class="caption-icon-img" src="${iconStr}" alt="${app.name || '应用'}" draggable="false">`
+        : `<span class="caption-icon">${iconStr}</span>`);
     modal.innerHTML = `
       <div class="rich-modal-content app-runner-content">
         <div class="rich-modal-header">
@@ -616,7 +618,7 @@ export class AppRunner {
       container: modal,
       content: content,
       header: header,
-      icon: app.icon || '📦',
+      icon: app.icon || '',
       initialState: WindowState.MAXIMIZED,
       resizable: true,
       onClose: () => {
@@ -732,7 +734,7 @@ export class AppRunner {
 
       // 注册到任务栏
       window.Taskbar.addOrUpdateEditor(taskbarKey, {
-        icon: app.icon || '📦',
+        icon: app.icon || '',
         label: app.name || '应用',
         active: true,
         activate: () => {
@@ -856,7 +858,7 @@ export class AppRunner {
    */
   _registerAppTaskbar(app, windowInstance, taskbarKey) {
     window.Taskbar.addOrUpdateEditor(taskbarKey, {
-      icon: app.icon || '📦',
+      icon: app.icon || '',
       label: app.name || '应用',
       active: true,
       activate: () => {
@@ -896,7 +898,6 @@ export class AppRunner {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     height: 100vh; gap: 16px;
   }
-  .icon { font-size: 64px; }
   h1 { font-size: 20px; color: #eef; }
   .msg { color: #8aa; font-size: 14px; text-align: center; max-width: 500px; line-height: 1.6; }
   .hint { background: #1a2a3a; border: 1px solid #2c6e7e; border-radius: 8px; padding: 16px 24px; margin-top: 8px; }
@@ -909,7 +910,6 @@ export class AppRunner {
 </style>
 </head>
 <body>
-  <div class="icon">📦</div>
   <h1>${app.name}</h1>
   <div class="msg">
     此项目没有找到可运行的入口 HTML 文件。<br>

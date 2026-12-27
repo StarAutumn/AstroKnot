@@ -58,6 +58,31 @@ function _writeProjectToDisk(savePath, projectData) {
     }
   }
 
+  // 清理已删除项目节点对应的物理嵌套项目目录（embedded/ 下仅保留仍被节点引用的）
+  const embeddedDir = path.join(savePath, 'embedded');
+  if (fs.existsSync(embeddedDir)) {
+    const referencedIds = new Set();
+    const walkLinked = (n) => {
+      if (!n) return;
+      if (n.linkedProjectId) referencedIds.add(String(n.linkedProjectId));
+      if (Array.isArray(n.children)) n.children.forEach(walkLinked);
+    };
+    walkLinked(projectCore.methodsTree);
+    for (const entry of fs.readdirSync(embeddedDir, { withFileTypes: true })) {
+      const full = path.join(embeddedDir, entry.name);
+      if (entry.isDirectory()) {
+        if (!referencedIds.has(entry.name)) {
+          fs.rmSync(full, { recursive: true, force: true });
+        }
+      } else if (entry.isFile() && entry.name.toLowerCase().endsWith('.astroknot')) {
+        const stem = path.basename(entry.name, path.extname(entry.name));
+        if (!referencedIds.has(stem)) {
+          fs.rmSync(full, { force: true });
+        }
+      }
+    }
+  }
+
   // 写入每个节点的 content.html（统一写入 {节点名}_{id前8位} 目录，并写入 .nodeid 标记供读取时还原完整 nodeId）
   for (const [nodeId, content] of Object.entries(nodeRichContents || {})) {
     const node = nodeMap.get(nodeId);

@@ -292,7 +292,6 @@ export class SandboxMenuBar {
           <button class="dialog-close" data-close>&times;</button>
         </div>
         <div class="dialog-body about-content">
-          <div class="about-logo">🚀</div>
           <h2>AstroKnot IDE</h2>
           <p class="about-version">v1.0.0</p>
           <p class="about-desc">轻量级在线代码编辑器，支持实时预览与终端操作。</p>

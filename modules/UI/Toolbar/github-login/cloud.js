@@ -52,16 +52,16 @@ export function renderCategoryTree(treeItems, container) {
   }
 
   const projItems = [...projects.entries()].map(([n, t]) => ({ name: n, target: t })).sort((a, b) => a.name.localeCompare(b.name));
-  appendCategory(container, '📁 项目', projItems, '个项目');
-  appendCategory(container, '📓 快速笔记', quicknotes.sort((a, b) => a.name.localeCompare(b.name)), '条笔记');
-  appendCategory(container, '📔 日记', diaries.sort((a, b) => a.name.localeCompare(b.name)), '篇日记');
+  appendCategory(container, '项目', projItems, '个项目');
+  appendCategory(container, '快速笔记', quicknotes.sort((a, b) => a.name.localeCompare(b.name)), '条笔记');
+  appendCategory(container, '日记', diaries.sort((a, b) => a.name.localeCompare(b.name)), '篇日记');
 }
 
 /** 添加一个可折叠分类分组（每个条目右键可下载到本地） */
 function appendCategory(container, title, items, unit) {
   const header = document.createElement('div');
   header.style.cssText = 'padding:5px 6px;cursor:pointer;color:var(--text-secondary);font-size:12px;font-weight:600;border-radius:4px;user-select:none;';
-  header.innerHTML = '📂 ' + title + ' <span style="color:var(--text-secondary);font-weight:400;">(' + items.length + ' ' + unit + ')</span>';
+  header.innerHTML = title + ' <span style="color:var(--text-secondary);font-weight:400;">(' + items.length + ' ' + unit + ')</span>';
 
   const list = document.createElement('div');
   list.style.display = 'block';
@@ -107,7 +107,7 @@ function showItemContextMenu(x, y, target, name) {
   menu.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;background:var(--panel-bg);border:1px solid var(--panel-border);border-radius:var(--panel-radius);padding:4px 0;z-index:20;box-shadow:var(--panel-shadow);backdrop-filter:blur(16px);';
 
   const dlItem = document.createElement('div');
-  dlItem.textContent = '⬇️ 下载到本地';
+  dlItem.textContent = '下载到本地';
   dlItem.style.cssText = 'padding:6px 16px;color:var(--text-primary);font-size:12px;cursor:pointer;white-space:nowrap;';
   dlItem.onmouseenter = () => { dlItem.style.background = 'var(--btn-hover)'; };
   dlItem.onmouseleave = () => { dlItem.style.background = ''; };
@@ -118,7 +118,7 @@ function showItemContextMenu(x, y, target, name) {
   menu.appendChild(dlItem);
 
   const delItem = document.createElement('div');
-  delItem.textContent = '🗑️ 从云端删除';
+  delItem.textContent = '从云端删除';
   delItem.style.cssText = 'padding:6px 16px;color:#ff9090;font-size:12px;cursor:pointer;white-space:nowrap;';
   delItem.onmouseenter = () => { delItem.style.background = 'rgba(255,80,80,0.15)'; };
   delItem.onmouseleave = () => { delItem.style.background = ''; };
@@ -142,7 +142,7 @@ async function handleDeleteFromCloud(targets, label) {
     ? '将删除整个「' + (label || '该项') + '」目录及其所有文件'
     : '将删除「' + (label || '该项') + '」';
   const ok = await showInternalConfirm({
-    title: '⚠️ 确认从云端删除',
+    title: '确认从云端删除',
     message: tip + '\n\n此操作仅删除云端仓库中的文件，不影响本地数据，且不可撤销。',
     confirmText: '确认删除',
     danger: true,
@@ -169,18 +169,18 @@ async function handleDeleteFromCloud(targets, label) {
 
     if (res.success) {
       if (res.deletedCount === 0) {
-        status.textContent = '⚠️ 云端没有找到「' + (label || '该项') + '」的数据';
+        status.textContent = '云端没有找到「' + (label || '该项') + '」的数据';
       } else {
-        status.textContent = '✅ 已从云端删除 ' + res.deletedCount + ' 个文件';
+        status.textContent = '已从云端删除 ' + res.deletedCount + ' 个文件';
         bar.style.width = '100%';
         // 刷新右侧文件树与容量信息
         refreshRepoInfo();
       }
     } else {
-      status.textContent = '❌ 删除失败：' + res.error;
+      status.textContent = '删除失败：' + res.error;
     }
   } catch (e) {
-    status.textContent = '❌ 错误：' + e.message;
+    status.textContent = '错误：' + e.message;
   }
 }
 
@@ -242,9 +242,9 @@ async function handleDownloadItems(targets, label) {
 
     if (res.success) {
       if (res.successCount === 0) {
-        status.textContent = '⚠️ 云端没有找到「' + (label || '该项') + '」的数据';
+        status.textContent = '云端没有找到「' + (label || '该项') + '」的数据';
       } else {
-        status.textContent = '✅ 下载完成：成功 ' + res.successCount + ' 个，失败 ' + res.failCount + ' 个';
+        status.textContent = '下载完成：成功 ' + res.successCount + ' 个，失败 ' + res.failCount + ' 个';
         bar.style.width = '100%';
         // 刷新本地对应数据视图（按下载项所属类别）
         const cats = [...new Set(targets.map((t) => t.prefix.split('/')[0]))];
@@ -252,9 +252,9 @@ async function handleDownloadItems(targets, label) {
         if (ok) status.textContent += ' · 本地列表已刷新';
       }
     } else {
-      status.textContent = '❌ 下载失败：' + res.error;
+      status.textContent = '下载失败：' + res.error;
     }
   } catch (e) {
-    status.textContent = '❌ 错误：' + e.message;
+    status.textContent = '错误：' + e.message;
   }
 }

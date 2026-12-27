@@ -6,7 +6,7 @@ const path = require('path');
 const fs = require('fs');
 const dataSettings = require('../../data-settings');
 const { getNodeFolderName, sanitizeNodeFolderName } = require('./helpers');
-const { writeProjectPointer, removeProjectPointer } = require('../project-association');
+const { applyProjectFolderIcon, cleanupProjectPointers, removeProjectPointer } = require('../project-association');
 const { readArchiveMarker } = require('../project-archive');
 
 // 节点文件夹内的标记文件：记录完整 nodeId，供改名/删除/读取时精确定位文件夹
@@ -107,12 +107,63 @@ function bindNodeFolderIPC(mainWindow) {
         JSON.stringify(initialData, null, 2),
         'utf-8'
       );
-      // 在项目文件夹旁生成 .astroknot 入口指针文件
-      writeProjectPointer(projectDir);
+      // 不再生成 .astroknot 入口指针文件，仅设置文件夹图标
+      cleanupProjectPointers(projectDir);
+      applyProjectFolderIcon(projectDir);
 
       return { success: true, path: projectDir, rootPath, finalName };
     } catch (err) {
       console.error('[create-project-folder] 错误:', err);
+      return { success: false, error: err.message };
+    }
+  });
+
+  // 移动项目文件夹 / .astroknot 文件到指定目录（剪切 + 粘贴）
+  ipcMain.handle('move-project-folder', async (event, sourcePath, destDir, markerFolderPath) => {
+    try {
+      if (!sourcePath || !destDir) return { success: false, error: '参数无效' };
+      const src = path.resolve(sourcePath);
+      const destRoot = path.resolve(destDir);
+      if (!fs.existsSync(src)) return { success: false, error: '源路径不存在' };
+      fs.mkdirSync(destRoot, { recursive: true });
+      const baseName = path.basename(src);
+      let destPath = path.join(destRoot, baseName);
+      if (destPath.toLowerCase() === src.toLowerCase()) {
+        return { success: true, path: src, unchanged: true };
+      }
+      const isDir = fs.statSync(src).isDirectory();
+      const ext = isDir ? '' : path.extname(baseName);
+      const stem = ext ? baseName.slice(0, -ext.length) : baseName;
+      let counter = 2;
+      while (fs.existsSync(destPath)) {
+        destPath = path.join(destRoot, `${stem} (${counter})${ext}`);
+        counter++;
+      }
+      try {
+        fs.renameSync(src, destPath);
+      } catch (e) {
+        // 跨盘移动回退：复制后删除
+        fs.cpSync(src, destPath, { recursive: true });
+        fs.rmSync(src, { recursive: true, force: true });
+      }
+      // 项目文件夹：清理遗留入口指针，仅刷新文件夹图标
+      if (isDir && fs.existsSync(path.join(destPath, 'project.json'))) {
+        try { cleanupProjectPointers(destPath); applyProjectFolderIcon(destPath); } catch (_) {}
+      }
+      // 移动的是 .astroknot 单文件容器且项目已解包：同步更新工作区标记里的 archivePath
+      if (!isDir && markerFolderPath) {
+        try {
+          const markerFile = path.join(markerFolderPath, '.astroknot-archive.json');
+          if (fs.existsSync(markerFile)) {
+            const marker = JSON.parse(fs.readFileSync(markerFile, 'utf-8'));
+            marker.archivePath = destPath;
+            fs.writeFileSync(markerFile, JSON.stringify(marker, null, 2), 'utf-8');
+          }
+        } catch (_) {}
+      }
+      return { success: true, path: destPath };
+    } catch (err) {
+      console.error('[move-project-folder] 错误:', err);
       return { success: false, error: err.message };
     }
   });

@@ -561,7 +561,6 @@ export function injectMenuBar() {
     var ph = document.createElement('div');
     ph.className = 'tb-other-placeholder';
     ph.innerHTML =
-      '<div class="tb-other-placeholder-icon">🚧</div>' +
       '<div class="tb-other-placeholder-text">功能正在开发中</div>' +
       '<div class="tb-other-placeholder-sub">敬请期待</div>';
     dock.appendChild(ph);

@@ -72,11 +72,11 @@ export const guideDetectionMethods = {
           }
           const count = unique.size;
           if (progressEl) {
-            progressEl.innerHTML = `⏳ 已尝试: <strong style="color:#0ff;">${count}</strong> / 6 个键`;
+            progressEl.innerHTML = `已尝试: <strong style="color:#0ff;">${count}</strong> / 6 个键`;
           }
           if (count >= 6) {
             if (progressEl) {
-              progressEl.innerHTML = '✅ <strong style="color:#5fefcf;">全部完成！</strong>';
+              progressEl.innerHTML = '<strong style="color:#5fefcf;">全部完成！</strong>';
             }
             document.removeEventListener('keydown', onKey, true);
             setTimeout(onComplete, 400);

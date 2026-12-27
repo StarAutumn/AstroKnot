@@ -12,7 +12,7 @@ import { saveSettingsToStorage } from '../../../Theme.js';
 export const notificationPanelHtml = `  <div class="settings-tab-panel" data-panel="notification" style="display:none; padding:8px 16px 14px;">
     <div class="setting-section">
       <div style="display:flex; align-items:center; justify-content:space-between;">
-        <span style="font-size:12px;">\uD83D\uDD14 \u5F00\u542F\u901A\u77E5</span>
+        <span style="font-size:12px;">\u5F00\u542F\u901A\u77E5</span>
         <label class="toggle-switch"><input type="checkbox" id="notificationEnableCheck"><span class="toggle-slider"></span></label>
       </div>
       <div style="font-size:10px; color:var(--text-secondary); margin-top:6px; line-height:1.4;">
@@ -21,7 +21,7 @@ export const notificationPanelHtml = `  <div class="settings-tab-panel" data-pan
     </div>
     <div id="notificationMuteWrap" class="setting-section" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--divider);">
       <div style="display:flex; align-items:center; justify-content:space-between;">
-        <span style="font-size:12px;">\uD83D\uDD07 \u9759\u97F3\u6A21\u5F0F</span>
+        <span style="font-size:12px;">\u9759\u97F3\u6A21\u5F0F</span>
         <label class="toggle-switch"><input type="checkbox" id="notificationMuteCheck"><span class="toggle-slider"></span></label>
       </div>
       <div style="font-size:10px; color:var(--text-secondary); margin-top:6px; line-height:1.4;">

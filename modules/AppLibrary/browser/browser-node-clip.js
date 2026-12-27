@@ -314,7 +314,7 @@ export async function clipFullPageToNode(webview, ctx) {
 
   // desc：简短描述（3D 场景用）
   const localizedCount = files.length;
-  const desc = '🔗 ' + (url || '') + (localizedCount > 0 ? '\n📦 已本地化 ' + localizedCount + ' 个源码文件' : '');
+  const desc = (url || '') + (localizedCount > 0 ? '\n已本地化 ' + localizedCount + ' 个源码文件' : '');
   const node = _createNode({
     name: title,
     desc: desc,
@@ -458,8 +458,8 @@ export async function clipSelectionToNode(webview, ctx) {
   if (!text) { _notify(null, '未选中文本'); return; }
   const url = await _getPageUrl(webview);
   const name = text.length > 24 ? text.substring(0, 24) + '…' : text;
-  const desc = (url ? '🔗 ' + url + '\n' : '') + text.substring(0, 100);
-  const html = (url ? '<p><strong>🔗 来源：</strong><a href="' + url + '">' + _escapeHtml(url) + '</a></p>' : '') + _textToHtml(text);
+  const desc = (url ? url + '\n' : '') + text.substring(0, 100);
+  const html = (url ? '<p><strong>来源：</strong><a href="' + url + '">' + _escapeHtml(url) + '</a></p>' : '') + _textToHtml(text);
   const node = _createNode({
     name: name,
     desc: desc,
@@ -483,9 +483,9 @@ export async function clipImageToNode(webview, ctx) {
   const altScript = "(function(){ var imgs = document.querySelectorAll('img'); for (var i = 0; i < imgs.length; i++) { if (imgs[i].src === '" + safeSrc + "') return imgs[i].alt || imgs[i].title || ''; } return ''; })()";
   const alt = (await _exec(webview, altScript)) || '';
   const name = alt ? ('图片: ' + alt).substring(0, 30) : '图片节点';
-  const desc = '🖼 ' + srcURL + (pageUrl ? '\n🔗 ' + pageUrl : '');
+  const desc = srcURL + (pageUrl ? '\n' + pageUrl : '');
   const html = '<p><img src="' + _escapeHtml(srcURL) + '" alt="' + _escapeHtml(alt) + '" style="max-width:100%;"></p>' +
-    (pageUrl ? '<p><strong>🔗 来源：</strong><a href="' + _escapeHtml(pageUrl) + '">' + _escapeHtml(pageUrl) + '</a></p>' : '') +
+    (pageUrl ? '<p><strong>来源：</strong><a href="' + _escapeHtml(pageUrl) + '">' + _escapeHtml(pageUrl) + '</a></p>' : '') +
     (alt ? '<p><em>' + _escapeHtml(alt) + '</em></p>' : '');
   const node = _createNode({
     name: name,
@@ -511,7 +511,7 @@ export async function clipLinkToNode(webview, ctx) {
   let linkText = (await _exec(webview, linkTextScript)) || '';
   linkText = linkText.trim();
   const name = linkText ? (linkText.length > 30 ? linkText.substring(0, 30) + '…' : linkText) : '链接节点';
-  const desc = '🔗 ' + linkURL + (pageUrl && pageUrl !== linkURL ? '\n来源: ' + pageUrl : '');
+  const desc = linkURL + (pageUrl && pageUrl !== linkURL ? '\n来源: ' + pageUrl : '');
   const html = '<p><a href="' + _escapeHtml(linkURL) + '" style="font-size:14px;">' + _escapeHtml(linkText || linkURL) + '</a></p>' +
     (pageUrl && pageUrl !== linkURL ? '<p><strong>来源页面：</strong><a href="' + _escapeHtml(pageUrl) + '">' + _escapeHtml(pageUrl) + '</a></p>' : '');
   const node = _createNode({
@@ -559,7 +559,7 @@ export async function clipPageToMarkdownNode(webview) {
   let title = 'Markdown 剪藏';
   const firstHeading = md.split('\n').find(function (l) { return l.startsWith('#'); });
   if (firstHeading) title = firstHeading.replace(/^#+\s*/, '');
-  const desc = '📋 Markdown 剪藏\n\n' + md.substring(0, 200);
+  const desc = 'Markdown 剪藏\n\n' + md.substring(0, 200);
   // 将 Markdown 转为简单 HTML 供编辑器显示
   const html = _markdownToHtml(md);
   const node = _createNode({

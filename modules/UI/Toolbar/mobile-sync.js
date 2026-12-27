@@ -146,7 +146,7 @@ function createDialog() {
     <div class="rich-modal-content" style="width:420px;max-width:92vw;background:var(--panel-bg);border:1px solid var(--panel-border);border-radius:var(--panel-radius);box-shadow:var(--panel-shadow);overflow:hidden;">
       <div style="display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--divider);">
         <span style="color:var(--text-primary);font-size:15px;font-weight:600;flex:1;display:flex;align-items:center;gap:7px;">
-          <span style="font-size:16px;">📱</span> 移动端同步
+          移动端同步
         </span>
         <button id="msClose" title="关闭" style="background:none;border:none;color:var(--text-secondary);font-size:16px;cursor:pointer;padding:4px 8px;">✕</button>
       </div>

@@ -839,7 +839,7 @@ export function registerColorPicker(editor, shared) {
     restoreRow.style.cssText = 'display:none;margin-top:6px;';
     panel._restoreRow = restoreRow;
     let restoreBtn = document.createElement('button');
-    restoreBtn.textContent = '🔄 恢复默认';
+    restoreBtn.textContent = '恢复默认';
     restoreBtn.style.cssText = 'background:#2c4a5a;color:#eef;border:1px solid #2c6e7e;border-radius:8px;padding:4px 12px;cursor:pointer;font-size:12px;width:100%;';
     restoreBtn.addEventListener('mousedown', function (e) {
       e.preventDefault();

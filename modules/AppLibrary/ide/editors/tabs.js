@@ -258,10 +258,10 @@ export class FileTabsComponent {
         closeBtn.textContent = '✕';
         el.appendChild(closeBtn);
       } else {
-        // pinned 标签显示 📌
+        // pinned 标签显示固定标记
         const pinIcon = document.createElement('span');
         pinIcon.className = 'pinned-icon';
-        pinIcon.textContent = '📌';
+        pinIcon.textContent = '●';
         el.appendChild(pinIcon);
       }
 
@@ -339,9 +339,9 @@ export class FileTabsComponent {
 
     // 固定/取消固定
     if (tab && tab.pinned) {
-      html += `<button data-action="unpin">📌 取消固定</button>`;
+      html += `<button data-action="unpin">取消固定</button>`;
     } else {
-      html += `<button data-action="pin">📌 固定标签</button>`;
+      html += `<button data-action="pin">固定标签</button>`;
     }
 
     html += `<div class="ctx-sep"></div>`;
@@ -355,31 +355,31 @@ export class FileTabsComponent {
 
     // 关闭其他
     if (hasOtherTabs) {
-      html += `<button data-action="close-others">📁 关闭其他</button>`;
+      html += `<button data-action="close-others">关闭其他</button>`;
     }
 
     // 关闭已保存
     if (hasSavedTabs) {
-      html += `<button data-action="close-saved">💾 关闭已保存</button>`;
+      html += `<button data-action="close-saved">关闭已保存</button>`;
     }
 
     // 关闭所有
-    html += `<button data-action="close-all">📋 关闭所有</button>`;
+    html += `<button data-action="close-all">关闭所有</button>`;
 
     // 关闭预览标签
     const previewTab = this._container.querySelector('.sandbox-tab[data-preview-tab]');
     if (previewTab) {
       html += `<div class="ctx-sep"></div>`;
-      html += `<button data-action="close-preview">👁 关闭预览</button>`;
+      html += `<button data-action="close-preview">关闭预览</button>`;
     }
 
     html += `<div class="ctx-sep"></div>`;
 
     // 复制路径
-    html += `<button data-action="copy-path">📎 复制路径</button>`;
+    html += `<button data-action="copy-path">复制路径</button>`;
 
     // 在文件树中显示
-    html += `<button data-action="reveal-in-tree">📂 在文件树中显示</button>`;
+    html += `<button data-action="reveal-in-tree">在文件树中显示</button>`;
 
     // 在右侧分屏打开
     html += `<button data-action="split-right">◫ 在右侧分屏打开</button>`;

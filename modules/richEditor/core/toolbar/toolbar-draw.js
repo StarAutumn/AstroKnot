@@ -479,7 +479,7 @@ export function registerDrawTab(editor) {
   // ── 颜色选择 ──
   try {
     editor.ui.registry.addButton('drawColor', {
-      text: '🎨',
+      text: '颜色',
       tooltip: '画笔颜色',
       onAction: function () {
         let input = document.createElement('input');

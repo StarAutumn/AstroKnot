@@ -62,7 +62,7 @@ export function buildAudioEditorModal() {
       // 分隔
       '<div style="width:1px;height:22px;background:' + C.border + ';flex-shrink:0;"></div>' +
       // 音量
-      '<span id="audioEdVolIcon" style="color:' + C.txt2 + ';font-size:13px;cursor:pointer;" title="静音切换 (M)">&#128264;</span>' +
+      '<span id="audioEdVolIcon" style="color:' + C.txt2 + ';font-size:11px;cursor:pointer;white-space:nowrap;" title="静音切换 (M)">音量</span>' +
       '<input id="audioEdVolume" type="range" min="0" max="100" value="100" style="width:70px;">' +
       // 分隔
       '<div style="width:1px;height:22px;background:' + C.border + ';flex-shrink:0;"></div>' +
@@ -94,7 +94,7 @@ export function buildAudioEditorModal() {
       // 工具按钮
       '<button id="audioEdFadeIn" title="淡入" style="' + toolBtnStyle(C.bg3, C.accent, C.txt) + '">&#9656;&#9656; 淡入</button>' +
       '<button id="audioEdFadeOut" title="淡出" style="' + toolBtnStyle(C.bg3, C.accent, C.txt) + '">淡出 &#9656;&#9656;</button>' +
-      '<button id="audioEdAddMarker" title="添加标记" style="' + toolBtnStyle(C.bg3, C.accent, C.txt) + '">&#128204; 标记</button>' +
+      '<button id="audioEdAddMarker" title="添加标记" style="' + toolBtnStyle(C.bg3, C.accent, C.txt) + '">标记</button>' +
       // 分隔
       '<div style="width:1px;height:22px;background:' + C.border + ';flex-shrink:0;"></div>' +
       '<button id="audioEdReverse" title="反转播放" style="' + toolBtnStyle(C.bg3, C.accent, C.txt) + '">&#8634; 反转</button>' +
@@ -103,7 +103,7 @@ export function buildAudioEditorModal() {
       '<button id="audioEdAB" title="A/B对比 (旁通效果)" style="' + toolBtnStyle(C.bg3, C.accent, C.txt) + '">A/B</button>' +
       // 分隔
       '<div style="width:1px;height:22px;background:' + C.border + ';flex-shrink:0;"></div>' +
-      '<button id="audioEdExport" title="导出WAV" style="' + toolBtnStyle('#2a4a3a', '#4a8a6a', C.green) + '">&#128190; 导出</button>' +
+      '<button id="audioEdExport" title="导出WAV" style="' + toolBtnStyle('#2a4a3a', '#4a8a6a', C.green) + '">导出</button>' +
     '</div>' +
 
     // ── 主体区域 ──
@@ -260,7 +260,7 @@ export function buildEqTabContent() {
 
 export function buildMarkersTabContent() {
   var html = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">' +
-    '<span style="color:' + C.txt2 + ';font-size:11px;">点击波形上的 &#128204;标记 按钮在当前播放位置添加标记</span>' +
+    '<span style="color:' + C.txt2 + ';font-size:11px;">点击工具栏的「标记」按钮在当前播放位置添加标记</span>' +
   '</div>';
   if (markers.length === 0) {
     html += '<div style="color:' + C.txt2 + ';font-size:11px;text-align:center;padding:8px;">暂无标记</div>';

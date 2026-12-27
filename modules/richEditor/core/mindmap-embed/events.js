@@ -412,7 +412,7 @@ export function bindEvents(inst) {
             parentId: inst.branchHit.trunkId
           });
           inst.segStart = null; inst.branchHit = null;
-          setHint(inst, '🌿 分支绘制中：继续在线段上按下拖出（右键或 Esc 退出）');
+          setHint(inst, '分支绘制中：继续在线段上按下拖出（右键或 Esc 退出）');
           _markChanged(inst);
         } else {
           // 主干：接续/跳线点并入同一折线（与 2D commitSegment 一致）
@@ -431,7 +431,7 @@ export function bindEvents(inst) {
           _markChanged(inst);
         }
       } else if (st && inst.mode === 'nodeCreate') {
-        setHint(inst, '🌿 拖拽距离太短，未创建节点（在线段上重新按下并拖拽）');
+        setHint(inst, '拖拽距离太短，未创建节点（在线段上重新按下并拖拽）');
       }
       inst._segCursor = null;
       drag = null;

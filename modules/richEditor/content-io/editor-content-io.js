@@ -70,7 +70,7 @@ async function _applySandboxUI(nodeId) {
   // ── 模式切换按钮：代码模式下显示"笔记模式" ──
   const toggleModeBtn = document.getElementById('toggleModeBtn');
   if (toggleModeBtn) {
-    toggleModeBtn.textContent = '🔄 笔记模式';
+    toggleModeBtn.textContent = '笔记模式';
     toggleModeBtn.style.borderColor = '#5a8aaa';
     toggleModeBtn.style.color = '#5a8aaa';
   }
@@ -162,7 +162,7 @@ function _applyNormalUI(node) {
   // ── 模式切换按钮：文本模式下显示"Web项目" ──
   const toggleModeBtn = document.getElementById('toggleModeBtn');
   if (toggleModeBtn) {
-    toggleModeBtn.textContent = '🔄 Web项目';
+    toggleModeBtn.textContent = 'Web项目';
     toggleModeBtn.style.borderColor = '#5a8aaa';
     toggleModeBtn.style.color = '#5a8aaa';
   }
@@ -173,7 +173,7 @@ function _applyNormalUI(node) {
   const editSourceBtn = document.getElementById('editSourceCodeBtn');
   if (editSourceBtn) {
     editSourceBtn.style.display = 'inline-block';
-    editSourceBtn.textContent = '📝 HTML源码模式';
+    editSourceBtn.textContent = 'HTML源码模式';
   }
 
   state.tinyEditor.setContent(node ? (node.richContent || '') : '');
@@ -483,7 +483,6 @@ export function openRichEditorCK(nodeIdOrNull, quickNoteId, initCKEditorFn) {
       if (window.Taskbar) {
         window.Taskbar.addOrUpdateEditor('rich', {
           label: note.title || '',
-          icon: '📝',
           active: true,
           activate: function () {
             if (getModalWindowState() === 'minimized') {
@@ -527,7 +526,6 @@ export function openRichEditorCK(nodeIdOrNull, quickNoteId, initCKEditorFn) {
         if (window.Taskbar) {
           window.Taskbar.addOrUpdateEditor('rich', {
             label: node.name || '',
-            icon: '📘',
             active: true,
             activate: function () {
               if (getModalWindowState() === 'minimized') {
@@ -574,7 +572,6 @@ export function openRichEditorCK(nodeIdOrNull, quickNoteId, initCKEditorFn) {
     if (window.Taskbar) {
       window.Taskbar.addOrUpdateEditor('rich', {
         label: node.name || '',
-        icon: '📘',
         active: true,
         activate: function () {
           if (getModalWindowState() === 'minimized') {
@@ -784,7 +781,7 @@ function _enterSourceMode() {
   _sourceMonacoContainer.style.display = 'block';
 
   const editSourceBtn = document.getElementById('editSourceCodeBtn');
-  if (editSourceBtn) editSourceBtn.textContent = '📝 可视化';
+  if (editSourceBtn) editSourceBtn.textContent = '可视化';
 
   _sourceModeActive = true;
 
@@ -836,7 +833,7 @@ function _exitSourceMode() {
   }
 
   const editSourceBtn = document.getElementById('editSourceCodeBtn');
-  if (editSourceBtn) editSourceBtn.textContent = '📝 HTML源码模式';
+  if (editSourceBtn) editSourceBtn.textContent = 'HTML源码模式';
 
   _sourceModeActive = false;
 }

@@ -108,14 +108,17 @@ function _renderItems() {
 
         let icon = document.createElement('span');
         icon.className = 'tab-icon';
+        let hasIcon = false;
         if (_isImagePath(item.icon)) {
             let imgEl = document.createElement('img');
             imgEl.src = item.icon;
             imgEl.alt = item.label || '';
             imgEl.draggable = false;
             icon.appendChild(imgEl);
-        } else {
-            icon.textContent = item.icon || '📘';
+            hasIcon = true;
+        } else if (item.icon) {
+            icon.textContent = item.icon;
+            hasIcon = true;
         }
 
         let label = document.createElement('span');
@@ -126,7 +129,7 @@ function _renderItems() {
         closeBtn.className = 'tab-close';
         closeBtn.textContent = '✕';
 
-        tabEl.appendChild(icon);
+        if (hasIcon) tabEl.appendChild(icon);
         tabEl.appendChild(label);
         tabEl.appendChild(closeBtn);
 
@@ -314,7 +317,7 @@ window.Taskbar = {
         } else {
             let entry = {
                 id: key,
-                icon: config.icon || '📘',
+                icon: config.icon || '',
                 label: config.label || '',
                 active: config.active || false,
                 activate: config.activate || function () {},
@@ -360,7 +363,7 @@ window.Taskbar = {
     syncLabel: function (name, type) {
         this.addOrUpdateEditor('rich', {
             label: name,
-            icon: type === 'quicknote' ? '📝' : '📘',
+            icon: '',
             active: !!name
         });
     },

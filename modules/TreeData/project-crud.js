@@ -10,6 +10,7 @@ import { saveCurrentProjectData } from './persistence.js';
 import { loadProject } from './loadProject.js';
 import { renderProjectList } from './project-ui.js';
 import { _moveToWebTrash, _persistToLocalStorage } from './web-mode.js';
+import { registerEmbeddedProjects, removeEmbeddedProjectsOf } from './embedded.js';
 
 /**
  * 确保项目在磁盘上有文件夹（新建项目时立即调用）
@@ -82,6 +83,70 @@ async function _ensureProjectFolder(proj, allowDialog = true) {
  * 创建新项目
  * @param {string} name 项目名称
  */
+/**
+ * 确保当前项目已落盘（供新增项目节点等需要父项目文件夹的场景）
+ * 未保存时自动在当前项目保存目录/默认项目目录下创建文件夹并写入当前内容，不弹保存对话框
+ * @returns {Promise<Object|null>} 当前项目对象；失败返回 null
+ */
+export async function ensureCurrentProjectOnDisk() {
+  const curProj = appState.projects.find(p => p.id === appState.currentProjectId);
+  if (!curProj || !appState.methodsTree) {
+    showToast('请先打开一个项目');
+    return null;
+  }
+  if (curProj.folderPath) return curProj;
+
+  if (!window.api?.createProjectFolder) {
+    showToast('当前环境不支持保存项目');
+    return null;
+  }
+  let rootPath = appState.currentProjectSavePath || '';
+  if (!rootPath && window.api?.getProjectsDir) {
+    try { rootPath = (await window.api.getProjectsDir()) || ''; } catch (_) {}
+  }
+  if (!rootPath) {
+    showToast('无法确定项目保存目录');
+    return null;
+  }
+  let result;
+  try {
+    result = await window.api.createProjectFolder(rootPath, curProj.name || '未命名项目', false);
+  } catch (err) {
+    showToast('自动保存当前项目失败: ' + (err?.message || err));
+    return null;
+  }
+  if (!result?.success) {
+    if (!result?.canceled) showToast('自动保存当前项目失败: ' + (result?.error || '未知错误'));
+    return null;
+  }
+  curProj.folderPath = result.path;
+  if (result.finalName && result.finalName !== curProj.name) {
+    curProj.name = result.finalName;
+    if (curProj.data) curProj.data.projectName = result.finalName;
+  }
+  if (!appState.currentProjectSavePath && result.rootPath) {
+    appState.currentProjectSavePath = result.rootPath;
+    try {
+      const { saveSettingsToStorage } = await import('../UI/Theme.js');
+      saveSettingsToStorage();
+    } catch (_) {}
+  }
+  if (!curProj.data) curProj.data = getEmptyProjectData();
+  saveCurrentProjectData();
+  try {
+    const { saveProjectOne } = await import('../module9_FileIO.js');
+    const saved = await saveProjectOne(curProj);
+    if (saved && saved.status === 'failed') {
+      showToast('自动保存当前项目失败');
+      return null;
+    }
+  } catch (err) {
+    console.warn('[项目磁盘同步] 自动保存当前项目异常:', err);
+  }
+  renderProjectList();
+  return curProj;
+}
+
 export function createNewProject(name) {
   // 不在内存中处理重名，完全依赖 IPC handler 的磁盘重名处理
   // IPC handler 会检查文件夹是否存在，自动加编号，并返回 finalName
@@ -113,6 +178,96 @@ export function copyCurrentProject() {
   _ensureProjectFolder(proj, true);
 }
 
+// ── 项目剪贴板（复制 / 剪切 / 粘贴）──
+let _projectClipboard = null; // { mode: 'copy' | 'cut', projId, name }
+
+export function copyProjectToClipboard(projId) {
+  const proj = appState.projects.find(p => p.id === projId);
+  if (!proj) return;
+  _projectClipboard = { mode: 'copy', projId, name: proj.name };
+  showToast('已复制项目: ' + proj.name);
+}
+
+export function cutProjectToClipboard(projId) {
+  const proj = appState.projects.find(p => p.id === projId);
+  if (!proj) return;
+  _projectClipboard = { mode: 'cut', projId, name: proj.name };
+  showToast('已剪切项目: ' + proj.name);
+}
+
+export function canPasteProject() {
+  if (!_projectClipboard) return false;
+  return appState.projects.some(p => p.id === _projectClipboard.projId);
+}
+
+/**
+ * 粘贴剪贴板中的项目
+ * - 复制：克隆项目数据并新建项目文件夹（可重复粘贴）
+ * - 剪切：将项目文件夹 / .astroknot 文件移动到当前项目目录，粘贴后清空剪贴板
+ */
+export async function pasteProjectFromClipboard() {
+  const clip = _projectClipboard;
+  if (!clip) {
+    showToast('剪贴板为空');
+    return;
+  }
+  const src = appState.projects.find(p => p.id === clip.projId);
+  if (!src) {
+    _projectClipboard = null;
+    showToast('剪贴板中的项目已不存在');
+    renderProjectList();
+    return;
+  }
+
+  if (clip.mode === 'copy') {
+    if (src.id === appState.currentProjectId) saveCurrentProjectData();
+    const newId = 'proj_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+    const proj = {
+      id: newId,
+      name: src.name,
+      data: cloneProjectData(src.data || getEmptyProjectData()),
+      folderPath: null
+    };
+    appState.projects.push(proj);
+    renderProjectList();
+    // 异步创建磁盘项目文件夹（重名由主进程自动加编号并回填 proj.name）
+    await _ensureProjectFolder(proj, true);
+    renderProjectList();
+    showToast('已粘贴项目: ' + proj.name);
+    if (!appState.currentProjectId) loadProject(newId);
+    return;
+  }
+
+  // 剪切：移动到当前项目目录
+  _projectClipboard = null;
+  const sourcePath = src.archivePath || src.folderPath;
+  const destDir = appState.currentProjectSavePath;
+  if (!sourcePath) {
+    showToast('项目尚未保存到磁盘，无需移动');
+    return;
+  }
+  if (!destDir) {
+    showToast('尚未设置项目目录');
+    return;
+  }
+  if (!window.api?.moveProjectFolder) {
+    showToast('当前环境不支持移动项目');
+    return;
+  }
+  if (src.id === appState.currentProjectId) saveCurrentProjectData();
+  const isArchive = !!src.archivePath;
+  const r = await window.api.moveProjectFolder(sourcePath, destDir, isArchive ? src.folderPath : undefined);
+  if (!r?.success) {
+    showToast('粘贴失败: ' + (r?.error || '未知错误'));
+    return;
+  }
+  if (isArchive) src.archivePath = r.path;
+  else src.folderPath = r.path;
+  src.hiddenFromList = false;
+  renderProjectList();
+  showToast(r.unchanged ? '项目已在当前项目目录中' : '已移动项目: ' + src.name);
+}
+
 /**
  * 删除项目
  * - permanent=false（默认）：移入回收站，可恢复
@@ -130,10 +285,10 @@ export function deleteProject(projId, permanent = false) {
   // 根据删除方式构造确认文案
   let confirmText;
   if (permanent) {
-    confirmText = `⚠️ 永久删除项目 "${projName}"？此操作不可恢复！`;
+    confirmText = `永久删除项目 "${projName}"？此操作不可恢复！`;
     if (archivePath) confirmText += `\n将同时永久删除文件：${archivePath}`;
   } else {
-    confirmText = `将项目 "${projName}" 移入回收站？\n可随时从应用栏的「♻️ 回收站」中恢复。`;
+    confirmText = `将项目 "${projName}" 移入回收站？\n可随时从应用栏的「回收站」中恢复。`;
     if (archivePath) confirmText += `\n（对应的 .astroknot 文件也会移入回收站）`;
   }
   if (isLastProject) {
@@ -198,6 +353,8 @@ export function deleteProject(projId, permanent = false) {
 
       let idx = appState.projects.findIndex(p => p.id === projId);
       if (idx !== -1) appState.projects.splice(idx, 1);
+      // 删除项目时同步移除其物理嵌套子项目的内存登记
+      if (folderPath) removeEmbeddedProjectsOf(folderPath);
 
       // 如果删除的是当前项目
       if (appState.currentProjectId === projId) {
@@ -274,8 +431,9 @@ function _serializeProjectForIPC(proj) {
  * @param {string} folderName - 项目名称
  * @param {string} folderPath - 恢复后的项目文件夹路径
  */
-export function addRestoredProject(data, folderName, folderPath, archivePath) {
+export function addRestoredProject(data, folderName, folderPath, archivePath, embeddedProjects) {
   if (!data) return;
+  registerEmbeddedProjects(folderPath, embeddedProjects);
 
   // 将磁盘格式的 positions（普通对象 {id:{x,y,z}}）转为内存格式 Map<Vector3>
   let positionsMap = new Map();

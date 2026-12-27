@@ -21,9 +21,8 @@ export function showConfirm(message, onConfirm, onCancel, title) {
 
   const dialogTitle = title || '提示';
   const isClose = dialogTitle.includes('关闭');
-  const isDelete = dialogTitle.includes('删除');
   const powerIcon = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v8"/><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/></svg>'; // 内联 SVG：⏻ 字形在安卓 WebView 字体缺失
-  const icon = isClose ? powerIcon : isDelete ? '✕' : '⚡';
+  const icon = isClose ? powerIcon : '✕';
 
   // 创建遮罩层容器
   const overlay = document.createElement('div');
@@ -131,7 +130,7 @@ export function showPrompt(message, defaultValue, onConfirm, onCancel) {
                 box-shadow: var(--panel-shadow); overflow: hidden;">
       <div style="display:flex;align-items:center;gap:8px;padding:12px 18px;
                   background:var(--header-bg);">
-        <span style="color:var(--text-primary);font-size:14px;font-weight:600;flex:1;">📝 输入</span>
+        <span style="color:var(--text-primary);font-size:14px;font-weight:600;flex:1;">输入</span>
         <span id="promptCloseXBtn" style="width:26px;height:26px;border-radius:8px;
                   background:rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;
                   cursor:pointer;font-size:14px;color:var(--text-secondary);transition:background 0.15s,color 0.15s;"

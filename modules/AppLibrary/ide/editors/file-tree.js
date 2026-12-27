@@ -48,7 +48,7 @@ export class FileTreeComponent {
     // 头部
     const header = document.createElement('div');
     header.className = 'file-tree-header';
-    header.innerHTML = '<span>📁 文件浏览器</span><button class="new-file-btn" title="新建文件">+</button>';
+    header.innerHTML = '<span>文件浏览器</span><button class="new-file-btn" title="新建文件">+</button>';
     this._container.appendChild(header);
 
     // 新建按钮
@@ -253,36 +253,36 @@ export class FileTreeComponent {
     const isChildOfClipboard = clipPath && (path === clipPath || path.startsWith(clipPath + '/'));
     const canPaste = this._clipboard && !isChildOfClipboard;
     const pasteLabel = this._clipboard
-      ? (this._clipboard.action === 'cut' ? '📌 粘贴（剪切）' : '📌 粘贴（复制）')
-      : '📌 粘贴';
+      ? (this._clipboard.action === 'cut' ? '粘贴（剪切）' : '粘贴（复制）')
+      : '粘贴';
 
     let items = '';
     if (isDirectory) {
       items = `
-        <button data-action="new-file">📄 新建文件</button>
-        <button data-action="new-dir">📁 新建文件夹</button>
+        <button data-action="new-file">新建文件</button>
+        <button data-action="new-dir">新建文件夹</button>
         <div class="ctx-sep"></div>
-        <button data-action="cut">✂️ 剪切</button>
-        <button data-action="copy">📋 复制</button>
+        <button data-action="cut">剪切</button>
+        <button data-action="copy">复制</button>
         <button data-action="paste" ${canPaste ? '' : 'disabled style="opacity:0.4;cursor:default;"'}>${pasteLabel}</button>
         <div class="ctx-sep"></div>
-        <button data-action="rename">✏️ 重命名</button>
-        <button data-action="copy-path">📎 复制路径</button>
-        <button data-action="open-location">📂 打开文件所在位置</button>
+        <button data-action="rename">重命名</button>
+        <button data-action="copy-path">复制路径</button>
+        <button data-action="open-location">打开文件所在位置</button>
         <div class="ctx-sep"></div>
-        <button data-action="delete" class="ctx-danger">🗑️ 删除</button>
+        <button data-action="delete" class="ctx-danger">删除</button>
       `;
     } else {
       items = `
-        <button data-action="cut">✂️ 剪切</button>
-        <button data-action="copy">📋 复制</button>
+        <button data-action="cut">剪切</button>
+        <button data-action="copy">复制</button>
         <div class="ctx-sep"></div>
-        <button data-action="rename">✏️ 重命名</button>
-        <button data-action="copy-path">📎 复制路径</button>
-        <button data-action="export-file">📄 导出文件...</button>
-        <button data-action="open-location">📂 打开文件所在位置</button>
+        <button data-action="rename">重命名</button>
+        <button data-action="copy-path">复制路径</button>
+        <button data-action="export-file">导出文件...</button>
+        <button data-action="open-location">打开文件所在位置</button>
         <div class="ctx-sep"></div>
-        <button data-action="delete" class="ctx-danger">🗑️ 删除</button>
+        <button data-action="delete" class="ctx-danger">删除</button>
       `;
     }
     this._ctxMenu.innerHTML = items;
@@ -318,12 +318,12 @@ export class FileTreeComponent {
   _showBlankContextMenu(x, y) {
     const canPaste = !!this._clipboard;
     const pasteLabel = this._clipboard
-      ? (this._clipboard.action === 'cut' ? '📌 粘贴（剪切）' : '📌 粘贴（复制）')
-      : '📌 粘贴';
+      ? (this._clipboard.action === 'cut' ? '粘贴（剪切）' : '粘贴（复制）')
+      : '粘贴';
 
     let items = `
-      <button data-action="new-file">📄 新建文件</button>
-      <button data-action="new-dir">📁 新建文件夹</button>
+      <button data-action="new-file">新建文件</button>
+      <button data-action="new-dir">新建文件夹</button>
       <div class="ctx-sep"></div>
       <button data-action="paste-blank" ${canPaste ? '' : 'disabled style="opacity:0.4;cursor:default;"'}>${pasteLabel}</button>
     `;

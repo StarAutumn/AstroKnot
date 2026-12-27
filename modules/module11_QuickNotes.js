@@ -177,6 +177,125 @@ function getNextQuickNoteDefaultTitle() {
   return '快速笔记' + (maxNum + 1);
 }
 
+// ── 快速笔记剪贴板（复制 / 剪切 / 粘贴）──
+let _quickNoteClipboard = null; // { mode: 'copy' | 'cut', noteId }
+
+function getQuickNoteTitle(note) {
+    return note ? (note.title || getFirstSentence(note.content) || '未命名笔记') : '笔记';
+}
+
+function createNewQuickNote() {
+    const noteId = 'qnote_' + Date.now();
+    const newNote = { id: noteId, title: getNextQuickNoteDefaultTitle(), content: '', activeMode: 'text' };
+    appState.quickNotes.unshift(newNote);
+    saveQuickNotes();
+    renderQuickNotesList();
+    openRichEditorCK(null, noteId, initCKEditor);
+}
+
+function copyNoteToClipboard(noteId) {
+    const note = appState.quickNotes.find(n => n.id === noteId);
+    if (!note) return;
+    _quickNoteClipboard = { mode: 'copy', noteId };
+    showToast('已复制笔记: ' + getQuickNoteTitle(note));
+}
+
+function cutNoteToClipboard(noteId) {
+    const note = appState.quickNotes.find(n => n.id === noteId);
+    if (!note) return;
+    _quickNoteClipboard = { mode: 'cut', noteId };
+    showToast('已剪切笔记: ' + getQuickNoteTitle(note));
+}
+
+function canPasteNote() {
+    if (!_quickNoteClipboard) return false;
+    return appState.quickNotes.some(n => n.id === _quickNoteClipboard.noteId);
+}
+
+function pasteNoteFromClipboard() {
+    const clip = _quickNoteClipboard;
+    if (!clip) {
+        showToast('剪贴板为空');
+        return;
+    }
+    const src = appState.quickNotes.find(n => n.id === clip.noteId);
+    if (!src) {
+        _quickNoteClipboard = null;
+        showToast('剪贴板中的笔记已不存在');
+        renderQuickNotesList();
+        return;
+    }
+    if (clip.mode === 'copy') {
+        const newId = 'qnote_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+        appState.quickNotes.push({
+            id: newId,
+            title: (src.title || '未命名笔记') + ' (副本)',
+            content: src.content || '',
+            overlayImages: src.overlayImages || [],
+            drawData: src.drawData || null,
+            activeMode: src.activeMode || 'text',
+            fileSystem: src.fileSystem ? JSON.parse(JSON.stringify(src.fileSystem)) : null
+        });
+        saveQuickNotes();
+        renderQuickNotesList();
+        showToast('已粘贴笔记');
+        return;
+    }
+    // 剪切：移动到列表顶部
+    _quickNoteClipboard = null;
+    const idx = appState.quickNotes.findIndex(n => n.id === src.id);
+    if (idx > 0) {
+        appState.quickNotes.splice(idx, 1);
+        appState.quickNotes.unshift(src);
+    }
+    saveQuickNotes();
+    renderQuickNotesList();
+    showToast('已移动笔记: ' + getQuickNoteTitle(src));
+}
+
+async function actionOpenQuicknotesDir() {
+    if (!window.api) {
+        showToast('当前环境不支持打开本地文件夹');
+        return;
+    }
+    let dir = '';
+    try {
+        if (window.api.getQuicknotesDir) dir = await window.api.getQuicknotesDir();
+    } catch (_) {}
+    if (!dir) dir = appState.quickNoteSavePath || '';
+    if (!dir) {
+        showToast('尚未设置笔记目录');
+        return;
+    }
+    if (window.api.openLocalFile) await window.api.openLocalFile(dir);
+    else if (window.api.showFileInFolder) window.api.showFileInFolder(dir);
+}
+
+// 快速笔记面板空白处右键：仅新建笔记 / 打开笔记目录 / 粘贴笔记（剪贴板有内容时）可用，其余变暗
+function quickNotesBarContextMenuHandler(e) {
+    if (e.target.closest('.quick-item')) return;
+    if (e.target.closest('input, button, textarea, select')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    hideItemContextMenu();
+    showItemContextMenu(e.clientX, e.clientY, [
+        { label: '新建笔记', action: createNewQuickNote },
+        { label: '打开笔记目录', action: actionOpenQuicknotesDir },
+        { label: '粘贴笔记', disabled: !canPasteNote(), action: pasteNoteFromClipboard },
+        { sep: true },
+        { label: '复制笔记', disabled: true },
+        { label: '剪切笔记', disabled: true },
+        { label: '添加为节点', disabled: true },
+        { label: '重命名', disabled: true },
+        { sep: true },
+        { label: '打开文件所在位置', disabled: true },
+        { label: '另存为 HTML...', disabled: true },
+        { label: '另存为 Markdown...', disabled: true },
+        { sep: true },
+        { label: '删除', disabled: true }
+    ]);
+}
+
 export function renderQuickNotesList() {
     const list = document.getElementById('quickNotesList');
     if (!list) return;
@@ -217,23 +336,12 @@ export function renderQuickNotesList() {
             const noteTitle = note ? (note.title || getFirstSentence(note.content) || '未命名笔记') : '笔记';
 
             showItemContextMenu(e.clientX, e.clientY, [
-                { label: '📋 复制笔记', action: function () {
-                    let orig = appState.quickNotes.find(function (n) { return n.id === noteId; });
-                    if (!orig) return;
-                    let newId = 'qnote_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
-                    appState.quickNotes.push({
-                        id: newId,
-                        title: (orig.title || '未命名笔记') + ' (副本)',
-                        content: orig.content || '',
-                        overlayImages: orig.overlayImages || [],
-                        drawData: orig.drawData || null,
-                        activeMode: orig.activeMode || 'text',
-                        fileSystem: orig.fileSystem ? JSON.parse(JSON.stringify(orig.fileSystem)) : null
-                    });
-                    saveQuickNotes();
-                    renderQuickNotesList();
-                }},
-                { label: '📌 添加为节点', action: function () {
+                { label: '新建笔记', action: createNewQuickNote },
+                { sep: true },
+                { label: '复制笔记', action: function () { copyNoteToClipboard(noteId); } },
+                { label: '剪切笔记', action: function () { cutNoteToClipboard(noteId); } },
+                { label: '粘贴笔记', disabled: !canPasteNote(), action: pasteNoteFromClipboard },
+                { label: '添加为节点', action: function () {
                     if (!note) return;
                     if (typeof window.createNodeInProject !== 'function') {
                         showToast('无法创建节点：项目未加载');
@@ -267,9 +375,9 @@ export function renderQuickNotesList() {
                         }
                     })();
                 }},
-                { label: '✏️ 重命名', action: function () { startQuickNoteRename(item); } },
+                { label: '重命名', action: function () { startQuickNoteRename(item); } },
                 { sep: true },
-                { label: '📂 打开文件所在位置', action: async function () {
+                { label: '打开文件所在位置', action: async function () {
                     if (!window.api || !window.api.showQuickNoteInFolder) {
                         showToast('无法打开文件位置（API 不可用）');
                         return;
@@ -284,7 +392,7 @@ export function renderQuickNotesList() {
                     }
                 }},
                 { sep: true },
-                { label: '📄 另存为 HTML...', action: async function () {
+                { label: '另存为 HTML...', action: async function () {
                     if (!note) return;
                     const htmlContent = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>' + escapeHtml(noteTitle) + '</title><style>body{font-family:system-ui,sans-serif;padding:20px;line-height:1.6;}</style></head><body>' + (note.content || '') + '</body></html>';
                     if (window.api && window.api.exportFile) {
@@ -298,7 +406,7 @@ export function renderQuickNotesList() {
                         }
                     }
                 }},
-                { label: '📝 另存为 Markdown...', action: async function () {
+                { label: '另存为 Markdown...', action: async function () {
                     if (!note) return;
                     // 简单 HTML 转 Markdown：提取纯文本
                     const tempDiv = document.createElement('div');
@@ -316,7 +424,7 @@ export function renderQuickNotesList() {
                     }
                 }},
                 { sep: true },
-                { label: '🗑️ 删除', action: function () {
+                { label: '删除', action: function () {
                     showConfirm('确定删除这条笔记？', function () {
                         appState.quickNotes = appState.quickNotes.filter(function (n) { return n.id !== noteId; });
                         saveQuickNotes();
@@ -397,7 +505,7 @@ function finishQuickNoteRename(input, save) {
                 renderQuickNotesList();
                 if (appState.currentQuickNoteId === id) {
                     let mt = document.getElementById('modalNodeTitle');
-                    if (mt) mt.innerText = '📘 快速笔记: ' + newTitle;
+                    if (mt) mt.innerText = '快速笔记: ' + newTitle;
                 }
                 return;
             }
@@ -409,7 +517,7 @@ function finishQuickNoteRename(input, save) {
                 renderQuickNotesList();
                 if (appState.currentQuickNoteId === id) {
                     let mt2 = document.getElementById('modalNodeTitle');
-                    if (mt2) mt2.innerText = '📘 快速笔记: 未命名';
+                    if (mt2) mt2.innerText = '快速笔记: 未命名';
                 }
                 return;
             }
@@ -475,14 +583,14 @@ export async function initQuickNotes() {
     // 新建快速笔记按钮
     const newBtn = document.getElementById('newQuickNoteBtn');
     if (newBtn) {
-        newBtn.onclick = function () {
-            const noteId = 'qnote_' + Date.now();
-            const newNote = { id: noteId, title: getNextQuickNoteDefaultTitle(), content: '', activeMode: 'text' };
-            appState.quickNotes.unshift(newNote);
-            saveQuickNotes();
-            renderQuickNotesList();
-            openRichEditorCK(null, noteId, initCKEditor);
-        };
+        newBtn.onclick = createNewQuickNote;
+    }
+
+    // 快速笔记面板空白处右键菜单
+    const qbar = document.getElementById('quickNotesBar');
+    if (qbar) {
+        qbar.removeEventListener('contextmenu', quickNotesBarContextMenuHandler);
+        qbar.addEventListener('contextmenu', quickNotesBarContextMenuHandler);
     }
 }
 

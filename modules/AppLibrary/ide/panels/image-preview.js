@@ -95,7 +95,7 @@ class SandboxImagePreview {
 
     // Update info
     const infoEl = document.getElementById('imagePreviewInfo');
-    if (infoEl) infoEl.textContent = '\uD83D\uDDBC\uFE0F ' + file.name;
+    if (infoEl) infoEl.textContent = file.name;
     const zoomEl = document.getElementById('imagePreviewZoom');
     if (zoomEl) zoomEl.textContent = '100%';
 

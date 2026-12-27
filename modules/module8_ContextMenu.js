@@ -247,13 +247,13 @@ export function showContextMenu(x, y, nodeId) {
   // ── 切换"文本显示框"按钮文字 ──
   const toggleCardBtn = document.getElementById('toggleCardModeBtn');
   if (toggleCardBtn) {
-    toggleCardBtn.textContent = node.displayMode === 'card' ? '🔁 恢复节点样式' : '📄 显示文本内容';
+    toggleCardBtn.textContent = node.displayMode === 'card' ? '恢复节点样式' : '显示文本内容';
   }
 
   // ── 切换"网页节点"按钮文字 ──
   const toggleWebpageBtn = document.getElementById('toggleWebpageModeBtn');
   if (toggleWebpageBtn) {
-    toggleWebpageBtn.textContent = node.displayMode === 'webpage' ? '🔁 恢复节点样式' : '🌐 变为网页节点';
+    toggleWebpageBtn.textContent = node.displayMode === 'webpage' ? '恢复节点样式' : '变为网页节点';
     toggleWebpageBtn.style.display = (node.displayMode === 'card') ? 'none' : '';
   }
 
@@ -605,8 +605,12 @@ export function bindContextMenuEvents() {
     const lt = document.getElementById('lineTooltip');
     if (lt && lt.style.display === 'block') return;
     
+    // 点击在一级空白菜单或二级菜单内部：保持菜单显示（hideContextMenu 会连带隐藏空白菜单）
+    const inBlankMenu = blankContextMenu.contains(e.target);
+    const inItemMenu = !!e.target.closest('#itemContextMenu');
+    if (inBlankMenu || inItemMenu) return;
     if (!contextMenu.contains(e.target) && e.button !== 2) hideContextMenu();
-    if (!blankContextMenu.contains(e.target) && e.button !== 2) hideBlankContextMenu();
+    if (e.button !== 2) hideBlankContextMenu();
   });
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
@@ -729,7 +733,7 @@ export function bindContextMenuEvents() {
       if (!node) return;
       const wasCard = node.displayMode === 'card';
       node.displayMode = wasCard ? 'default' : 'card';
-      toggleCardBtn.textContent = node.displayMode === 'card' ? '🔁 恢复节点样式' : '📄 显示文本内容';
+      toggleCardBtn.textContent = node.displayMode === 'card' ? '恢复节点样式' : '显示文本内容';
       // 切换回默认模式时移除卡片正文 DOM overlay
       if (node.displayMode === 'default') {
         removeCardOverlay(id);
@@ -757,7 +761,7 @@ export function bindContextMenuEvents() {
       const wasCard = node.displayMode === 'card';
       node.displayMode = wasWebpage ? 'default' : 'webpage';
       if (!wasWebpage && !node.webUrl) node.webUrl = '';
-      toggleWebpageBtn.textContent = node.displayMode === 'webpage' ? '🔁 恢复节点样式' : '🌐 变为网页节点';
+      toggleWebpageBtn.textContent = node.displayMode === 'webpage' ? '恢复节点样式' : '变为网页节点';
       if (wasCard) removeCardOverlay(id);
       if (wasWebpage) removeWebpageOverlay(id);
       updateNodeVisuals(id);

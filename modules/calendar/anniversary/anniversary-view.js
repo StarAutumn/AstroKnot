@@ -8,10 +8,10 @@ import { openAnniversaryForm, editAnniversaryForm } from './anniversary-form.js'
 import { state } from '../shared-state.js';
 
 const TYPE_META = {
-  countdown:   { icon: '⏳', label: '倒计时', color: '#ffb86c' },
-  anniversary: { icon: '💝', label: '纪念日', color: '#ff8fa3' },
-  birthday:    { icon: '🎂', label: '生日',   color: '#c8a8ff' },
-  festival:    { icon: '🎉', label: '节日',   color: '#7af0a8' }
+  countdown:   { label: '倒计时', color: '#ffb86c' },
+  anniversary: { label: '纪念日', color: '#ff8fa3' },
+  birthday:    { label: '生日',   color: '#c8a8ff' },
+  festival:    { label: '节日',   color: '#7af0a8' }
 };
 
 function escapeHtml(s) {
@@ -35,7 +35,7 @@ function renderCard(item, display) {
   if (daysLeft === null) {
     dayText = '<span style="color:#6a9;">日期无效</span>';
   } else if (daysLeft === 0) {
-    dayText = '<span style="color:#7af0a8;font-weight:600;">就是今天 🎉</span>';
+    dayText = '<span style="color:#7af0a8;font-weight:600;">就是今天</span>';
   } else if (daysLeft > 0) {
     dayText = '还有 <span style="color:' + meta.color + ';font-weight:600;font-size:18px;">' + daysLeft + '</span> 天';
   } else {
@@ -60,7 +60,6 @@ function renderCard(item, display) {
     : '';
 
   let html = '<div class="ann-card" data-id="' + item.id + '" style="display:flex;gap:10px;padding:10px 12px;margin-bottom:6px;border-radius:8px;background:rgba(0,255,255,0.05);border-left:3px solid ' + meta.color + ';cursor:pointer;">';
-  html += '<div style="font-size:20px;line-height:1.2;">' + meta.icon + '</div>';
   html += '<div style="flex:1;min-width:0;">';
   html += '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">';
   html += '<div style="color:#eef;font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(item.title) + ageTag + '</div>';
@@ -99,7 +98,7 @@ export function renderAnniversaryView() {
   html += '<div style="display:flex;gap:8px;margin-top:10px;">';
   html += '<div class="ann-add" style="flex:1;text-align:center;padding:8px;border:1px dashed rgba(0,255,255,0.25);border-radius:8px;cursor:pointer;color:#5ee8ff;font-size:13px;">+ 添加</div>';
   if (stats.total > 0) {
-    html += '<div class="ann-clear" style="flex:0 0 auto;text-align:center;padding:8px 14px;border:1px dashed rgba(255,143,163,0.35);border-radius:8px;cursor:pointer;color:#ff8fa3;font-size:13px;">🗑 清空</div>';
+    html += '<div class="ann-clear" style="flex:0 0 auto;text-align:center;padding:8px 14px;border:1px dashed rgba(255,143,163,0.35);border-radius:8px;cursor:pointer;color:#ff8fa3;font-size:13px;">清空</div>';
   }
   html += '</div>';
   html += '</div>';

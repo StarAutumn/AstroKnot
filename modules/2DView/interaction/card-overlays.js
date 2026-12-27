@@ -151,11 +151,6 @@ export function syncCardOverlays() {
         searchWrap.dataset.webpageSearch = r.id;
         searchWrap.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:32px;pointer-events:auto;display:flex;align-items:center;gap:4px;padding:0 6px;' +
           'background:rgba(0,30,40,0.9);border-bottom:1px solid rgba(0,255,255,0.3);';
-        // 搜索图标
-        const searchIcon = document.createElement('span');
-        searchIcon.textContent = '🔍';
-        searchIcon.style.cssText = 'font-size:13px;flex-shrink:0;';
-        searchWrap.appendChild(searchIcon);
         // 搜索输入框
         const searchInput = document.createElement('input');
         searchInput.type = 'text';

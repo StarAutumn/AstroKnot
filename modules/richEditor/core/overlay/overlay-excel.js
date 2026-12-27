@@ -71,24 +71,19 @@ export function renderExcelContent(item, imgData) {
     'height:28px;background:#16213e;display:flex;align-items:center;padding:0 8px;' +
     'border-bottom:1px solid #2c6e7e;font-size:12px;color:#aef0ff;gap:6px;flex-shrink:0;';
 
-  let icon = document.createElement('span');
-  icon.innerHTML = '&#128202;';
-  icon.style.fontSize = '13px';
-
   let title = document.createElement('span');
   title.textContent = '表格';
   title.style.cssText = 'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
 
   let editBtn = document.createElement('span');
-  editBtn.innerHTML = '&#9998;';
-  editBtn.style.cssText = 'cursor:pointer;font-size:13px;opacity:0.7;';
+  editBtn.textContent = '编辑';
+  editBtn.style.cssText = 'cursor:pointer;font-size:12px;opacity:0.7;';
   editBtn.addEventListener('mousedown', function (e) { e.stopPropagation(); });
   editBtn.addEventListener('click', function (e) {
     e.stopPropagation();
     openExcelEditor(imgData);
   });
 
-  titleBar.appendChild(icon);
   titleBar.appendChild(title);
   titleBar.appendChild(editBtn);
 

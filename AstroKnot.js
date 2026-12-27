@@ -61,6 +61,7 @@ import './modules/AppLibrary/ide/index.js';
 
 // ---------- 模块11：快速笔记 ----------
 import { initQuickNotes } from './modules/module11_QuickNotes.js';
+import { initGlobalTooltip } from './modules/UI/tooltip.js';
 
 // ---------- 模块12：UI事件绑定 ----------
 import {
@@ -140,6 +141,7 @@ bindHelpModal();
 bindFullscreenAndTab();
 initUITheme();
 bindToolbarButtons();
+initGlobalTooltip();
 bindResize();
 bindSearch();
 bindGlobalSearch();

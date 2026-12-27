@@ -31,20 +31,20 @@ document.body.appendChild(menu);
 
 menu.innerHTML = `
   <div class="panel-accent-line" style="margin-bottom:4px;"></div>
-  <div id="fbCtxTitle" style="font-size:12px;color:var(--text-secondary);margin-bottom:2px;">🐟 鱼骨线段</div>
+  <div id="fbCtxTitle" style="font-size:12px;color:var(--text-secondary);margin-bottom:2px;">鱼骨线段</div>
   <div class="menu-row">
-    <label style="min-width:56px;">🏷️ 标签</label>
+    <label style="min-width:56px;">标签</label>
     <input type="text" id="fbCtxLabelInput" placeholder="点击添加标签" spellcheck="false"
       style="flex:1;min-width:0;background:rgba(255,255,255,0.08);border:1px solid var(--panel-border);border-radius:8px;color:var(--text-primary);padding:3px 8px;font-size:12px;outline:none;">
   </div>
   <div class="menu-row">
-    <label style="min-width:56px;">🎨 颜色</label>
+    <label style="min-width:56px;">颜色</label>
     <input type="color" id="fbCtxColorInput" style="width:36px;height:26px;border:1px solid var(--panel-border);border-radius:8px;background:transparent;cursor:pointer;padding:0;">
     <button id="fbCtxColorResetBtn" style="background:rgba(44,122,110,0.6);">默认</button>
   </div>
   <div class="menu-row">
-    <button id="fbCtxBranchBtn" style="background:#2c7a6e;">🌿 添加分支</button>
-    <button id="fbCtxNodeBtn" style="background:#2c5a3a;">🟢 新建节点</button>
+    <button id="fbCtxBranchBtn" style="background:#2c7a6e;">添加分支</button>
+    <button id="fbCtxNodeBtn" style="background:#2c5a3a;">新建节点</button>
   </div>
   <div class="menu-row" style="border-top:1px solid rgba(255,255,255,0.06);padding-top:6px;">
     <button id="fbCtxToggleCollapseBtn" style="background:#2c6e7e;">折叠/展开支路</button>
@@ -56,13 +56,13 @@ menu.innerHTML = `
   </div>
   <div class="menu-row">
     <button id="fbCtxCopyBtn" style="background:#2c5a7e;">复制鱼骨图</button>
-    <button id="fbCtxMoveBtn" style="background:#7e5a2c;">✥ 移动线路</button>
+    <button id="fbCtxMoveBtn" style="background:#7e5a2c;">移动线路</button>
   </div>
   <div class="menu-row" style="border-top:1px solid rgba(255,100,100,0.2);padding-top:6px;">
-    <button id="fbCtxDeleteSegBtn" style="background:#6a3c3c;">🗑️ 删除此连线</button>
+    <button id="fbCtxDeleteSegBtn" style="background:#6a3c3c;">删除此连线</button>
   </div>
   <div class="menu-row">
-    <button id="fbCtxDeleteTreeBtn" style="background:#6a2c2c;">🗑️ 删除整张鱼骨图</button>
+    <button id="fbCtxDeleteTreeBtn" style="background:#6a2c2c;">删除整张鱼骨图</button>
   </div>
 `;
 
@@ -175,13 +175,13 @@ export function showFishboneContextMenu(x, y, userData) {
   highlightFishboneSeg(trunk.id, userData.segId);
 
   menu.querySelector('#fbCtxTitle').textContent =
-    `🐟 鱼骨线段（第 ${(userData.segIndex || 0) + 1} 段）`;
+    `鱼骨线段（第 ${(userData.segIndex || 0) + 1} 段）`;
   labelInput.value = userData.label || '';
 
   const hasChildren = (appState.fishboneTrunks || []).some(t => t.parentId === trunk.id);
   const toggleBtn = menu.querySelector('#fbCtxToggleCollapseBtn');
   toggleBtn.style.display = hasChildren ? '' : 'none';
-  toggleBtn.textContent = trunk.collapsed ? '📂 展开支路' : '📁 折叠支路';
+  toggleBtn.textContent = trunk.collapsed ? '展开支路' : '折叠支路';
 
   const promoteBtn = menu.querySelector('#fbCtxPromoteBtn');
   promoteBtn.style.display = trunk.parentId ? '' : 'none';

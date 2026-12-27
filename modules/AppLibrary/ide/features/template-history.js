@@ -229,7 +229,7 @@ class SandboxTemplateHistory {
     const fileTree = this._ctx.fileTree;
     if (fileTree) fileTree.refresh();
 
-    showToast('✅ 已恢复 ' + this._historySelectedFile);
+    showToast('已恢复 ' + this._historySelectedFile);
     this._ctx.emit('statusChange', '已恢复历史版本');
     this.hideHistoryPanel();
 

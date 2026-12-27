@@ -35,7 +35,7 @@ export async function startGuide() {
     // 新建专门的教程项目，避免在用户当前项目中运行引导
     overlay.highlight(null);
     overlay.updateContent({
-      title: '📦 准备教程项目',
+      title: '准备教程项目',
       html: '<p style="color:#cde;text-align:center;">正在为你创建演示知识图谱…</p>',
     }, '');
     overlay.updateButtons(true, false, '');
@@ -321,7 +321,7 @@ function _showF2Hint() {
   const tip = document.createElement('div');
   tip.id = 'guideF2Hint';
   tip.className = 'guide-f2-hint';
-  tip.innerHTML = `💡 试试按 <kbd>F2</kbd> 切换到完整 3D 效果`;
+  tip.innerHTML = `试试按 <kbd>F2</kbd> 切换到完整 3D 效果`;
   document.body.appendChild(tip);
 
   // 入场动画

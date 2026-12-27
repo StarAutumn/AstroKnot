@@ -40,12 +40,12 @@ export class SandboxGithubImport {
     const toolBtn = document.getElementById('githubToolBtn');
     if (!window.api?.checkTools) {
       if (warnEl) {
-        warnEl.innerHTML = '⚠️ 当前环境不支持检测';
+        warnEl.innerHTML = '当前环境不支持检测';
         warnEl.style.display = 'block';
       }
       return;
     }
-    if (toolBtn) { toolBtn.disabled = true; toolBtn.textContent = '🔍 检测中...'; }
+    if (toolBtn) { toolBtn.disabled = true; toolBtn.textContent = '检测中...'; }
     try {
       const tools = await window.api.checkTools();
       this._tools = tools;
@@ -53,23 +53,23 @@ export class SandboxGithubImport {
       // git 行
       let gitLine;
       if (tools.git) {
-        gitLine = '<div class="tool-ok">✅ Git ' + (tools.gitVersion || '') + '</div>';
+        gitLine = '<div class="tool-ok">Git ' + (tools.gitVersion || '') + '</div>';
       } else {
-        gitLine = '<div class="tool-miss">❌ 未检测到 Git — 导入必需 · <a href="https://git-scm.com/downloads" target="_blank">下载 Git</a></div>';
+        gitLine = '<div class="tool-miss">未检测到 Git — 导入必需 · <a href="https://git-scm.com/downloads" target="_blank">下载 Git</a></div>';
       }
       // node.js 行
       let npmLine;
       if (tools.npm) {
-        npmLine = '<div class="tool-ok">✅ Node.js ' + (tools.npmVersion || '') + '</div>';
+        npmLine = '<div class="tool-ok">Node.js ' + (tools.npmVersion || '') + '</div>';
       } else {
-        npmLine = '<div class="tool-miss">❌ 未检测到 Node.js — npm install 需要 · <a href="https://nodejs.org/" target="_blank">下载 Node.js</a></div>';
+        npmLine = '<div class="tool-miss">未检测到 Node.js — npm install 需要 · <a href="https://nodejs.org/" target="_blank">下载 Node.js</a></div>';
       }
       warnEl.innerHTML = gitLine + npmLine;
       warnEl.style.display = 'block';
     } catch (e) {
-      if (warnEl) { warnEl.innerHTML = '⚠️ 检测失败：' + e.message; warnEl.style.display = 'block'; }
+      if (warnEl) { warnEl.innerHTML = '检测失败：' + e.message; warnEl.style.display = 'block'; }
     } finally {
-      if (toolBtn) { toolBtn.disabled = false; toolBtn.textContent = '🔍 检测环境'; }
+      if (toolBtn) { toolBtn.disabled = false; toolBtn.textContent = '检测环境'; }
     }
   }
 
@@ -221,7 +221,7 @@ export class SandboxGithubImport {
       const errEl = document.getElementById('githubErrorCard');
       if (errEl) {
         errEl.style.display = 'block';
-        errEl.innerHTML = '<div class="github-error-title">❌ 未检测到 Git</div>' +
+        errEl.innerHTML = '<div class="github-error-title">未检测到 Git</div>' +
           '<div class="github-error-desc">GitHub 导入需要安装 Git。请前往 ' +
           '<a href="https://git-scm.com/downloads" target="_blank">git-scm.com/downloads</a> 下载安装后重试。</div>';
       }
@@ -460,7 +460,7 @@ export class SandboxGithubImport {
     dialog.innerHTML = `
       <div class="npm-install-dialog">
         <div class="npm-install-dialog-header">
-          <span>📦 检测到 package.json</span>
+          <span>检测到 package.json</span>
         </div>
         <div class="npm-install-dialog-body">
           <p>此项目包含 Node.js 依赖配置。</p>
@@ -593,7 +593,7 @@ export class SandboxGithubImport {
 
     this._repoInfoEl.innerHTML = `
       <div class="github-repo-card">
-        <div class="github-repo-name">📦 ${owner}/${repo}</div>
+        <div class="github-repo-name">${owner}/${repo}</div>
         <div class="github-repo-meta">
           <span>分支: <strong>${branch}</strong></span>
           <span>大小: <strong>${sizeMb} MB</strong></span>
@@ -691,7 +691,6 @@ export class SandboxGithubImport {
           const { succeeded, failed, total } = data || {};
           sections.doneCard.innerHTML = `
             <div class="github-done-card">
-              <div class="github-done-icon">✅</div>
               <div class="github-done-text">
                 <div>导入完成！</div>
                 <div class="github-done-stats">
@@ -713,7 +712,7 @@ export class SandboxGithubImport {
         if (this._parseBtn) this._parseBtn.disabled = true;
         if (this._importBtn) this._importBtn.disabled = true;
         if (this._cancelBtn) this._cancelBtn.disabled = true;
-        if (showToast) showToast(`✅ 导入完成: ${data?.succeeded || 0} 个文件`, 'success');
+        if (showToast) showToast(`导入完成: ${data?.succeeded || 0} 个文件`, 'success');
         break;
 
       case 'error':
@@ -721,7 +720,6 @@ export class SandboxGithubImport {
         if (sections.errorCard) {
           sections.errorCard.innerHTML = `
             <div class="github-error-card">
-              <div class="github-error-icon">❌</div>
               <div class="github-error-msg">${data || '未知错误'}</div>
               <button id="githubRetryBtn" class="github-mini-btn">重试</button>
             </div>
@@ -742,7 +740,6 @@ export class SandboxGithubImport {
           const { succeeded, total } = data || {};
           sections.doneCard.innerHTML = `
             <div class="github-done-card">
-              <div class="github-done-icon">⏹️</div>
               <div class="github-done-text">
                 <div>已取消导入</div>
                 <div class="github-done-stats">已导入 ${succeeded || 0} / ${total || 0} 个文件</div>

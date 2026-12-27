@@ -61,9 +61,9 @@ export function startTrunkDrawMode() {
   setCurrentTrunk(null);   // 一次会话绘制一条主干
   resetDrawState();
   hideBlankContextMenu();
-  _showHint('🐟 主干绘制中：按住左键从一点拖到另一点画线段，松手后可分段继续；右键或 Esc 退出');
+  _showHint('主干绘制中：按住左键从一点拖到另一点画线段，松手后可分段继续；右键或 Esc 退出');
   _setCursors('crosshair');
-  showToast('🐟 主干绘制：按住拖动画线，右键退出', 2000);
+  showToast('主干绘制：按住拖动画线，右键退出', 2000);
   _redrawIf2D();
 }
 
@@ -91,9 +91,9 @@ export function startBranchDrawMode() {
   if (trunkDrawMode) cancelTrunkDrawMode();   // 与主干绘制互斥
   setBranchDrawMode(true);
   resetBranchDragState();
-  _showHint('🌿 分支绘制中：在线段上按下选起点，拖到空白处松手生成，可连续绘制；右键或 Esc 退出');
+  _showHint('分支绘制中：在线段上按下选起点，拖到空白处松手生成，可连续绘制；右键或 Esc 退出');
   _setCursors('crosshair');
-  showToast('🌿 分支绘制：线上选起点，拖到空白松手', 2000);
+  showToast('分支绘制：线上选起点，拖到空白松手', 2000);
   _redrawIf2D();
 }
 
@@ -121,9 +121,9 @@ export function startFishboneNodeCreateMode() {
   if (branchDrawMode) cancelBranchDrawMode();   // 与分支绘制互斥
   setNodeCreateMode(true);
   resetBranchDragState();
-  _showHint('🟢 节点创建：在线段上按下选起点，拖到空白处松手（松手点 = 新节点左边缘中点）；右键或 Esc 取消');
+  _showHint('节点创建：在线段上按下选起点，拖到空白处松手（松手点 = 新节点左边缘中点）；右键或 Esc 取消');
   _setCursors('crosshair');
-  showToast('🟢 新建节点：线上选起点，空白松手落节点', 2000);
+  showToast('新建节点：线上选起点，空白松手落节点', 2000);
   _redrawIf2D();
 }
 

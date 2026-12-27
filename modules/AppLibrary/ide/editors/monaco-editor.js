@@ -661,7 +661,7 @@ export class SandboxMonacoEditor {
         options: {
           isWholeLine: true,
           glyphMarginClassName: 'bookmark-glyph',
-          glyphMarginHoverMessage: { value: '🔖 书签 (行 ' + line + ')' },
+          glyphMarginHoverMessage: { value: '书签 (行 ' + line + ')' },
           overviewRuler: { color: '#ff0', position: window.monaco.editor.OverviewRulerLane.Center },
         }
       });

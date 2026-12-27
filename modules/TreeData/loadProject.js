@@ -9,6 +9,15 @@ import { buildSceneFromTree } from '../VisualComponents/index.js';
 import { saveCurrentProjectData } from './persistence.js';
 import { renderProjectList } from './project-ui.js';
 import { normalizeMethodsTree } from './data-factory.js';
+import { registerEmbeddedProjects } from './embedded.js';
+
+/** 离开物理嵌套项目时异步落盘，避免其改动停留在内存中 */
+function _autoSaveEmbeddedIfNeeded(proj) {
+  if (!proj || !proj.embedded || !proj.data || !proj.folderPath) return;
+  import('../module9_FileIO.js')
+    .then(({ saveProjectOne }) => saveProjectOne(proj))
+    .catch(() => {});
+}
 
 /**
  * 加载指定项目，先保存当前项目，再恢复目标项目数据
@@ -19,12 +28,14 @@ export function loadProject(projectId) {
   // 相同项目不重复加载
   if (appState.currentProjectId === projectId) return;
   // 保存当前项目
+  const prevProj = appState.projects.find(p => p.id === appState.currentProjectId);
   if (appState.currentProjectId) saveCurrentProjectData();
+  _autoSaveEmbeddedIfNeeded(prevProj);
 
   let proj = appState.projects.find(p => p.id === projectId);
   if (!proj) return;
-  // 重新打开该项目时恢复在列表中的显示
-  proj.hiddenFromList = false;
+  // 重新打开该项目时恢复在列表中的显示（物理嵌套项目、文件夹树内打开的项目始终隐藏，不进入顶层项目列表）
+  proj.hiddenFromList = (proj.embedded || proj.treeNested) ? true : false;
 
   // 延迟加载：如果项目数据未加载（从磁盘扫描的轻量条目），先从磁盘加载
   if (!proj.data) {
@@ -35,7 +46,8 @@ export function loadProject(projectId) {
             // .astroknot 单文件容器：加载后 folderPath 指向解包工作区，archivePath 指向原压缩包
             if (result.folderPath) proj.folderPath = result.folderPath;
             if (result.archivePath) proj.archivePath = result.archivePath;
-            applyLoadedData(result.data, proj.name, proj.folderPath, result.archivePath);
+            registerEmbeddedProjects(proj.folderPath, result.embeddedProjects);
+            applyLoadedData(result.data, proj.name, proj.folderPath, result.archivePath, result.embeddedProjects);
             renderProjectList();
           });
         } else {

@@ -32,13 +32,13 @@ export function showTocContextMenu(editor, x, y) {
 
   // 复制 / 粘贴 — 常用操作置顶
   if (hasSelection) {
-    items.push('<div data-action="copy">\uD83D\uDCCB \u590D\u5236</div>');
+    items.push('<div data-action="copy">复制</div>');
   }
-  items.push('<div data-action="paste">\uD83D\uDCE5 \u7C98\u8D34</div>');
+  items.push('<div data-action="paste">粘贴</div>');
   items.push('<div class="tmce-ctx-sep"></div>');
 
   if (hasSelection) {
-    items.push('<div data-action="annotate">\uD83D\uDCDD \u6DFB\u52A0\u6279\u6CE8</div>');
+    items.push('<div data-action="annotate">添加批注</div>');
     // 有选中文字 → 弹出标题级别子菜单
     var levels = [
       { text: '\u6807\u9898 1', level: 1 },
@@ -60,7 +60,7 @@ export function showTocContextMenu(editor, x, y) {
 
   // 重新编号 — 始终可用
   items.push('<div class="tmce-ctx-sep"></div>');
-  items.push('<div data-action="renumber">\uD83D\uDD04 \u91CD\u65B0\u7F16\u53F7\u6240\u6709\u6807\u9898</div>');
+  items.push('<div data-action="renumber">重新编号所有标题</div>');
 
   _ctxMenuEl.innerHTML = items.join('');
 

@@ -114,21 +114,26 @@ export function _createDesktopIconElement(name, iconText, id, source) {
   el.dataset.appId = id;
   el.dataset.source = source;
 
-  const img = document.createElement('div');
-  img.className = 'desktop-icon-img';
+  if (iconText) {
+    const img = document.createElement('div');
+    img.className = 'desktop-icon-img';
 
-  if (_isImagePath(iconText)) {
-    // 图片路径：创建 <img> 元素
-    const imgEl = document.createElement('img');
-    imgEl.src = iconText;
-    imgEl.alt = name;
-    imgEl.draggable = false;
-    img.appendChild(imgEl);
+    if (_isImagePath(iconText)) {
+      // 图片路径：创建 <img> 元素
+      const imgEl = document.createElement('img');
+      imgEl.src = iconText;
+      imgEl.alt = name;
+      imgEl.draggable = false;
+      img.appendChild(imgEl);
+    } else {
+      // 文本
+      img.textContent = iconText;
+    }
+    el.appendChild(img);
   } else {
-    // emoji 或文本
-    img.textContent = iconText;
+    // 无图标时不渲染图标节点，标签垂直居中，避免空白占位
+    el.style.justifyContent = 'center';
   }
-  el.appendChild(img);
 
   const label = document.createElement('div');
   label.className = 'desktop-icon-label';

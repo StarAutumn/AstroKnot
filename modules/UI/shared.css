@@ -277,8 +277,59 @@ input:not([type="range"]):not([type="color"]):not([type="checkbox"]):not([type="
     color: var(--accent);
 }
 
+#itemContextMenu .ctx-item.disabled {
+    opacity: 0.35;
+    cursor: default;
+    pointer-events: none;
+}
+
 #itemContextMenu .ctx-sep {
     height: 1px;
     background: var(--panel-border);
     margin: 4px 0;
+}
+
+/* 全局主题化提示框（替代浏览器原生 title 提示） */
+#appTooltip {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 20000;
+    max-width: 280px;
+    padding: 6px 10px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 12px rgba(0, 255, 255, 0.12), 0 0 0 1px rgba(0, 255, 255, 0.06) inset;
+    color: #66f6ff;
+    text-shadow: 0 0 6px rgba(0, 255, 255, 0.35);
+    font-size: 12px;
+    line-height: 1.45;
+    letter-spacing: 0.2px;
+    white-space: pre-line;
+    word-break: break-word;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(2px);
+    transition: opacity 0.12s ease, transform 0.12s ease, visibility 0.12s;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+#appTooltip.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+#appTooltip::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.6;
 }

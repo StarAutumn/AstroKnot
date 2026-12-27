@@ -14,7 +14,7 @@ import { rebuildAllLines } from './LineManager.js';
 function upgradeLegacyProjectNodes() {
   for (const node of appState.nodeMap.values()) {
     if (node.linkedProjectId) continue;
-    if (node.desc !== '📁 知识网络项目') continue;
+    if (node.desc !== '知识网络项目' && node.desc !== '📁 知识网络项目') continue;
     const target = appState.projects.find(p => p.name === node.name);
     if (target) node.linkedProjectId = target.id;
   }

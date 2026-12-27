@@ -512,13 +512,15 @@ body.light-mode #taskbar {
     background: var(--btn-bg);
     border: none;
     color: var(--accent);
-    font-size: 13px;
+    font-size: 11px;
     cursor: pointer;
-    width: 24px;
+    width: auto;
+    min-width: 24px;
     height: 22px;
     border-radius: 6px;
     line-height: 22px;
-    padding: 0;
+    padding: 0 8px;
+    white-space: nowrap;
 }
 
 #astroKnotMenu .project-panel .project-dir-btn:hover,
@@ -554,14 +556,17 @@ body.light-mode #taskbar {
     background: var(--btn-bg);
     border: 1px solid var(--panel-border);
     color: var(--text-secondary);
-    width: 30px;
+    width: auto;
+    min-width: 30px;
     height: 30px;
+    padding: 0 10px;
     border-radius: 8px;
     cursor: pointer;
-    font-size: 14px;
+    font-size: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
+    white-space: nowrap;
     transition: background 0.15s, border-color 0.15s;
 }
 
@@ -574,6 +579,9 @@ body.light-mode #taskbar {
 .menu-bottom-btn.menu-close-btn {
     color: #faa;
     border-color: rgba(255, 100, 100, 0.25);
+    width: 30px;
+    padding: 0;
+    font-size: 14px;
 }
 
 .menu-bottom-btn.menu-close-btn:hover {
@@ -732,6 +740,33 @@ body.light-mode #taskbar {
     box-shadow: var(--accent-glow);
 }
 
+/* 任务栏文字按钮（模式切换 / 版本 / 标签） */
+#modeToggleBtn,
+#versionMapBtn,
+#toggleLabelsBtn {
+    width: auto;
+    min-width: 36px;
+    padding: 0 10px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+#versionMapBtn {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    padding: 0;
+}
+
+#modeToggleBtn {
+    font-size: 16px;
+}
+
+#toggleZoomPanelBtn {
+    font-size: 14px;
+}
+
 /* ============================================================
    项目管理面板(右上角折叠面板)
    ============================================================ */
@@ -793,14 +828,17 @@ body.light-mode #taskbar {
     background: var(--btn-bg);
     border: none;
     color: var(--accent);
-    font-size: 16px;
+    font-size: 11px;
     cursor: pointer;
-    width: 24px;
+    width: auto;
+    min-width: 24px;
     height: 24px;
+    padding: 0 7px;
     border-radius: 6px;
     display: flex;
     align-items: center;
     justify-content: center;
+    white-space: nowrap;
 }
 
 .header-btns button:hover {
@@ -838,18 +876,135 @@ body.light-mode #taskbar {
     max-width: 150px;
 }
 
-/* 压缩包项目（.astroknot 单文件）名称前的图标 */
-.project-name-wrap {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    min-width: 0;
+/* 压缩包项目（.astroknot 单文件）：与首页一致，方框右侧叠加半透明应用图标背景 */
+.project-item.archive-project {
+    position: relative;
+    overflow: hidden;
 }
 
-.project-archive-icon {
-    width: 14px;
-    height: 14px;
+.project-item.archive-project::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -6px;
+    transform: translateY(-50%);
+    width: 76px;
+    height: 230%;
+    background: url('../../assets/icon.png') no-repeat right center / contain;
+    opacity: 0.16;
+    pointer-events: none;
+}
+
+.project-item.archive-project .project-name {
+    position: relative;
+    z-index: 1;
+}
+
+/* 普通文件夹条目（可展开/折叠，名称前带文件夹图标） */
+.project-item.folder-entry {
+    justify-content: flex-start;
+    gap: 6px;
+}
+
+.project-item.folder-entry .project-name {
+    max-width: none;
+    flex: 1;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.project-folder-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 10px;
     flex-shrink: 0;
+    font-size: 10px;
+    color: var(--text-secondary);
+}
+
+.project-folder-icon {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    color: var(--text-secondary);
+}
+
+/* 展开后的文件夹子项（子文件夹 / 项目文件夹 / 普通文件 / .astroknot 文件） */
+.folder-tree-node {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    margin: 2px 0;
+    border-radius: 10px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    user-select: none;
+    transition: background 0.15s;
+}
+
+.folder-tree-node:hover {
+    background: var(--btn-hover);
+}
+
+.folder-tree-node.kind-folder,
+.folder-tree-node.kind-project,
+.folder-tree-node.kind-archive {
+    cursor: pointer;
+}
+
+.folder-tree-node .folder-node-name {
+    flex: 1;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 展开后的项目文件夹 / .astroknot 文件：与项目条目一致的项目方框 */
+.folder-tree-node.project-box {
+    background: var(--btn-bg);
+    border-radius: 20px;
+    padding: 8px 10px;
+    margin: 4px 0;
+    color: var(--text-primary);
+    font-size: 12px;
+}
+
+.folder-tree-node.project-box:hover {
+    background: var(--btn-hover);
+}
+
+.folder-tree-node.active,
+.folder-tree-node.project-box.active {
+    background: var(--btn-hover);
+    border-left: 3px solid var(--accent);
+}
+
+.folder-tree-node.project-box.archive-project {
+    position: relative;
+    overflow: hidden;
+}
+
+.folder-tree-node.project-box.archive-project::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -6px;
+    transform: translateY(-50%);
+    width: 76px;
+    height: 230%;
+    background: url('../../assets/icon.png') no-repeat right center / contain;
+    opacity: 0.16;
+    pointer-events: none;
+}
+
+.folder-tree-node.project-box.archive-project > * {
+    position: relative;
+    z-index: 1;
 }
 
 .project-actions {
@@ -927,15 +1082,17 @@ body.light-mode #taskbar {
     background: var(--btn-bg);
     border: none;
     color: var(--accent);
-    font-size: 16px;
+    font-size: 11px;
     cursor: pointer;
-    width: 24px;
+    width: auto;
+    min-width: 24px;
     height: 24px;
     border-radius: 6px;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0;
+    padding: 0 7px;
+    white-space: nowrap;
 }
 
 #quickNotesBar .quick-header .header-btns button:hover {
@@ -1046,6 +1203,12 @@ body.light-mode #taskbar {
 #itemContextMenu .ctx-item:hover {
     background: var(--btn-hover);
     color: var(--accent);
+}
+
+#itemContextMenu .ctx-item.disabled {
+    opacity: 0.35;
+    cursor: default;
+    pointer-events: none;
 }
 
 #itemContextMenu .ctx-sep {

@@ -64,7 +64,7 @@ function showLineTooltip(x, y, userData, zIndexOverride) {
   const endName = endNode ? endNode.name : endId;
   let infoText = '';
   if (edgeType === 'fishbone') {
-    infoText = `🐟 鱼骨主干线段（第 ${(userData.segIndex || 0) + 1} 段）`;
+    infoText = `鱼骨主干线段（第 ${(userData.segIndex || 0) + 1} 段）`;
   } else if (edgeType === 'tree') {
     infoText = `父节点：${startName}<br>子节点：${endName}`;
   } else {
@@ -90,7 +90,7 @@ function showLineTooltip(x, y, userData, zIndexOverride) {
 
   lineTooltip.innerHTML = `
     <div style="font-size:16px; font-weight:bold; margin-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.2); padding-bottom:4px; display:flex; align-items:center; gap:6px;">
-      🏷️ <span class="tooltip-label-text" contenteditable="true" spellcheck="false"
+      <span class="tooltip-label-text" contenteditable="true" spellcheck="false"
         style="outline:none; min-width:60px; display:inline-block; background:rgba(255,255,255,0.1); border-radius:4px; padding:2px 6px;">${currentLabel}</span>
       <button id="lineLabelPropsBtn"
         style="margin-left:auto; background:none; border:none; color:#0ff; font-size:12px; cursor:pointer; padding:0 2px; white-space:nowrap;"
@@ -123,12 +123,12 @@ function showLineTooltip(x, y, userData, zIndexOverride) {
     </div>
     <div style="font-size:12px;">${infoText}</div>
     <div style="margin-top:8px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-      <label style="font-size:12px;">🎨 连线颜色</label>
+      <label style="font-size:12px;">连线颜色</label>
       <input type="color" id="lineColorPicker" value="${userData.customColor || '#ffffff'}" style="width:36px; height:28px; padding:0; border:none; border-radius:6px; cursor:pointer;">
       <button id="lineColorReset" style="font-size:11px; padding:2px 8px; background:#2c4a5a; border:none; color:white; border-radius:12px; cursor:pointer;">默认</button>
     </div>
     <div style="margin-top:8px; display:flex; align-items:center; gap:8px; ${userData.edgeType === 'fishbone' ? 'display:none;' : ''}">
-      <label style="font-size:12px; white-space:nowrap;">🔗 连线样式</label>
+      <label style="font-size:12px; white-space:nowrap;">连线样式</label>
       <select id="lineStyleSelect"
         style="flex:1; background:#07161f; border:1px solid #2c6e7e; color:#eef; padding:2px 4px; border-radius:6px; font-size:12px; cursor:pointer;">
         <option value="">默认样式</option>
@@ -145,17 +145,17 @@ function showLineTooltip(x, y, userData, zIndexOverride) {
     <div style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
       <button id="addFishboneBranchBtn" title="从该线段拉出一条分支"
         style="width:100%; display:${userData.edgeType === 'fishbone' ? 'flex' : 'none'}; align-items:center; justify-content:center; gap:4px; background:#3a5a2c; border:none; color:white; padding:4px 10px; border-radius:12px; cursor:pointer; font-size:12px;">
-        <span>🌿</span> <span>添加分支</span>
+        <span>添加分支</span>
       </button>
       <button id="addFishboneNodeBtn" title="从该线段拉出分支并在末端创建新节点"
         style="width:100%; display:${userData.edgeType === 'fishbone' ? 'flex' : 'none'}; align-items:center; justify-content:center; gap:4px; background:#2c5a3a; border:none; color:white; padding:4px 10px; border-radius:12px; cursor:pointer; font-size:12px;">
-        <span>🟢</span> <span>新建节点</span>
+        <span>新建节点</span>
       </button>
     </div>
     <div id="lineTooltipDeleteSection" style="${(userData.edgeType === 'cross' || userData.edgeType === 'fishbone') ? '' : 'display:none;'}margin-top:10px; border-top:1px solid rgba(255,100,100,0.15); padding-top:8px;">
       <button id="deleteLineBtn"
         style="width:100%; display:flex; align-items:center; justify-content:center; gap:4px; background:#3a1515; border:1px solid #6a2a2a; color:#ff6666; padding:4px 10px; border-radius:12px; cursor:pointer; font-size:12px;">
-        🗑️ 删除此连线
+        删除此连线
       </button>
     </div>
   `;

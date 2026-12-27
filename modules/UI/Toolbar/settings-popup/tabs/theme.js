@@ -11,7 +11,7 @@ import { applyUIMode, saveSettingsToStorage } from '../../../Theme.js';
 
 export const themePanelHtml = `  <div class="settings-tab-panel" data-panel="theme" style="display:none; padding:8px 16px 14px;">
   <div style="margin-top: 10px; padding-top: 8px;">
-    <div style="font-size:12px; color:var(--text-secondary); margin-bottom:10px;">🎨 界面模式</div>
+    <div style="font-size:12px; color:var(--text-secondary); margin-bottom:10px;">界面模式</div>
     <select id="uiModeSelect" style="width:100%; background:transparent; color:var(--accent-light); height:26px; font-size:12px; border:1px solid var(--divider); border-radius:4px; padding:0 6px; cursor:pointer; outline:none;">
       <option value="dark">深色模式</option>
       <option value="light">浅色模式</option>
@@ -19,18 +19,18 @@ export const themePanelHtml = `  <div class="settings-tab-panel" data-panel="the
   </div>
   <div id="darkOnlySettings" class="dark-only" style="margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--divider);">
     <div style="display:flex; align-items:center; justify-content:space-between;">
-      <span style="font-size:12px; color:var(--text-secondary);">🌈 任务栏 & 标题栏七彩流光特效</span>
+      <span style="font-size:12px; color:var(--text-secondary);">任务栏 & 标题栏七彩流光特效</span>
       <label class="toggle-switch"><input type="checkbox" id="taskbarRainbowCheck"><span class="toggle-slider"></span></label>
     </div>
   </div>
   <div class="dark-only" style="margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--divider);">
     <div style="display:flex; align-items:center; justify-content:space-between;">
-      <span style="font-size:12px; color:var(--text-secondary);">🔌 标题栏电路板底纹</span>
+      <span style="font-size:12px; color:var(--text-secondary);">标题栏电路板底纹</span>
       <label class="toggle-switch"><input type="checkbox" id="headerCircuitCheck"><span class="toggle-slider"></span></label>
     </div>
     <div id="headerCircuitAnimWrap" style="display:none; margin-top:8px; padding-left:16px;">
       <div style="display:flex; align-items:center; justify-content:space-between;">
-        <span style="font-size:11px; color:var(--text-secondary);">✨ 焊盘呼吸闪烁</span>
+        <span style="font-size:11px; color:var(--text-secondary);">焊盘呼吸闪烁</span>
         <label class="toggle-switch"><input type="checkbox" id="headerCircuitAnimCheck"><span class="toggle-slider"></span></label>
       </div>
     </div>

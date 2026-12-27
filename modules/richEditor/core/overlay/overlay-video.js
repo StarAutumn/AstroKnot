@@ -168,14 +168,14 @@ export function renderVideoContent(item, imgData) {
 
   // 音量
   let volBtn = document.createElement('div');
-  volBtn.innerHTML = '&#128264;';
-  volBtn.style.cssText = 'color:#fff;font-size:13px;cursor:pointer;flex-shrink:0;';
+  volBtn.textContent = '音量';
+  volBtn.style.cssText = 'color:#fff;font-size:11px;cursor:pointer;flex-shrink:0;white-space:nowrap;';
   volBtn.addEventListener('mousedown', function (e) { e.stopPropagation(); });
   volBtn.addEventListener('click', function (e) {
     e.stopPropagation();
     video.muted = !video.muted;
     _curVideoData().muted = video.muted;
-    volBtn.innerHTML = video.muted ? '&#128263;' : '&#128264;';
+    volBtn.textContent = video.muted ? '静音' : '音量';
   });
 
   // 循环
@@ -258,7 +258,7 @@ export function renderVideoContent(item, imgData) {
   video.volume = imgData.volume ?? 1;
   video.muted = imgData.muted ?? false;
   video.loop = imgData.loop ?? false;
-  if (imgData.muted) volBtn.innerHTML = '&#128263;';
+  if (imgData.muted) volBtn.textContent = '静音';
   if (imgData.loop) loopBtn.style.color = 'var(--accent,#0ff)';
 
   wrapper.appendChild(video);
@@ -280,7 +280,7 @@ export function renderVideoContent(item, imgData) {
       video.volume = data.volume ?? 1;
       video.muted = data.muted ?? false;
       video.loop = data.loop ?? false;
-      volBtn.innerHTML = video.muted ? '&#128263;' : '&#128264;';
+      volBtn.textContent = video.muted ? '静音' : '音量';
       loopBtn.style.color = video.loop ? 'var(--accent,#0ff)' : '#888';
     }
   };

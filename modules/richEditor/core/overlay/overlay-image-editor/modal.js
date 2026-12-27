@@ -86,14 +86,14 @@ export function createEditorModal() {
           'padding:10px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">' +
           '<div style="color:' + C.txt2 + ';font-size:10px;text-transform:uppercase;margin-bottom:6px;letter-spacing:1px;">工具</div>' +
           '<div id="olyEditorToolbar">' +
-            '<button class="oly-edit-tool oly-tool-active" data-tool="adjust" style="' + btnStyle + '">⚙ 调整参数</button>' +
-            '<button class="oly-edit-tool" data-tool="filter" style="' + btnStyle + '">🎨 滤镜预设</button>' +
-            '<button class="oly-edit-tool" data-tool="crop" style="' + btnStyle + '">✂ 裁剪</button>' +
+            '<button class="oly-edit-tool oly-tool-active" data-tool="adjust" style="' + btnStyle + '">调整参数</button>' +
+            '<button class="oly-edit-tool" data-tool="filter" style="' + btnStyle + '">滤镜预设</button>' +
+            '<button class="oly-edit-tool" data-tool="crop" style="' + btnStyle + '">裁剪</button>' +
             '<button class="oly-edit-tool" data-tool="rotate" style="' + btnStyle + '">↻ 旋转 90°</button>' +
-            '<button class="oly-edit-tool" data-tool="freeRotate" style="' + btnStyle + '">🔄 自由旋转</button>' +
+            '<button class="oly-edit-tool" data-tool="freeRotate" style="' + btnStyle + '">自由旋转</button>' +
             '<button class="oly-edit-tool" data-tool="flipH" style="' + btnStyle + '">⇔ 水平翻转</button>' +
             '<button class="oly-edit-tool" data-tool="flipV" style="' + btnStyle + '">⇕ 垂直翻转</button>' +
-            '<button class="oly-edit-tool" data-tool="draw" style="' + btnStyle + '">🖌 画笔标注</button>' +
+            '<button class="oly-edit-tool" data-tool="draw" style="' + btnStyle + '">画笔标注</button>' +
             '<button class="oly-edit-tool" data-tool="text" style="' + btnStyle + '">T 文字水印</button>' +
           '</div>' +
         '</div>' +

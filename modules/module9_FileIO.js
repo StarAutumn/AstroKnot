@@ -23,6 +23,7 @@
 import * as THREE from 'three';
 import { appState } from './module0_AppState.js';
 import { saveCurrentProjectData, renderProjectList } from './TreeData/index.js';
+import { registerEmbeddedProjects, pruneOrphanEmbeddedProjects } from './TreeData/embedded.js';
 import { buildSceneFromTree } from './VisualComponents/index.js';
 import { clearSelected, showToast } from './SelectAndEdit/index.js';
 import { rebuildFishbone3D } from './Fishbone/render3d.js';
@@ -35,11 +36,16 @@ import { normalizeMethodsTree } from './TreeData/data-factory.js';
  * @param {string} folderName - 项目名称
  * @param {string} folderPath - 项目路径（文件夹项目或 .astroknot 解包工作区）
  * @param {string} [archivePath] - 若项目来自 .astroknot 单文件容器，记录原文件路径
+ * @param {Array} [embeddedProjects] - 该项目下物理嵌套的子项目列表
  */
-export function applyLoadedData(data, folderName, folderPath, archivePath) {
-  // 1. 保存当前项目
+export function applyLoadedData(data, folderName, folderPath, archivePath, embeddedProjects) {
+  // 1. 保存当前项目（离开物理嵌套项目时异步落盘）
+  const prevProj = appState.projects.find(p => p.id === appState.currentProjectId);
   if (appState.currentProjectId) {
     saveCurrentProjectData();
+  }
+  if (prevProj && prevProj.embedded && prevProj.data && prevProj.folderPath) {
+    saveProjectOne(prevProj).catch(() => {});
   }
 
   // 2. 创建或更新项目：优先按 folderPath 精确匹配（避免同名项目串数据），其次按名称合并未落盘项目
@@ -60,8 +66,8 @@ export function applyLoadedData(data, folderName, folderPath, archivePath) {
     appState.projects.push(project);
   }
   appState.currentProjectId = project.id;
-  // 重新打开/切换到该项目时，从列表隐藏状态恢复显示
-  project.hiddenFromList = false;
+  // 重新打开/切换到该项目时，从列表隐藏状态恢复显示（物理嵌套项目、文件夹树内打开的项目始终隐藏）
+  project.hiddenFromList = (project.embedded || project.treeNested) ? true : false;
   // 记录项目实际所在的文件夹路径，供版本图定位 .versiongraph 目录使用
   // folderPath 是项目文件夹本身（含 project.json），版本图应存于此处的 .versiongraph/
   // 注意：currentProjectSavePath（保存根目录）只能由用户在设置面板中修改，此处不回填
@@ -69,6 +75,8 @@ export function applyLoadedData(data, folderName, folderPath, archivePath) {
     project.folderPath = folderPath;
   }
   project.archivePath = archivePath || null;
+  // 登记该项目下物理嵌套的子项目（隐藏项目，id = embedded 文件夹名）
+  registerEmbeddedProjects(project.folderPath, embeddedProjects);
 
   // 3. 更新 appState 中的数据
   appState.methodsTree = normalizeMethodsTree(data.methodsTree);
@@ -239,6 +247,9 @@ export function applyLoadedData(data, folderName, folderPath, archivePath) {
 export async function saveNetworkToFile() {
   // 确保当前项目数据已保存到 projects 数组
   saveCurrentProjectData();
+  // 清理已删除项目节点对应的嵌套项目登记
+  const _curProj = appState.projects.find(p => p.id === appState.currentProjectId);
+  if (_curProj) pruneOrphanEmbeddedProjects(_curProj);
 
   // 收集节点富文本内容
   let rich = {};
@@ -401,6 +412,7 @@ export async function saveProjectOne(proj, parentPathIn) {
   if (!proj || !proj.data) return { status: 'skipped' };  // 未打开的轻量条目（磁盘扫描生成），无数据可保存
   const data = proj.data;
   if (!data.methodsTree) return { status: 'failed' };
+  pruneOrphanEmbeddedProjects(proj);
 
   const projectName = proj.name || 'knowledge_graph';
   let parentPath = parentPathIn || appState.currentProjectSavePath;
@@ -506,7 +518,13 @@ export async function saveAllProjects() {
   // parentPath 是保存根目录（项目文件夹的父目录），用户设置的就是这个
   let parentPath = appState.currentProjectSavePath;
 
-  for (const proj of appState.projects) {
+  // 先清理所有项目中已删除项目节点对应的嵌套项目登记（避免保存已孤立的嵌套目录）
+  for (const proj of [...appState.projects]) {
+    if (proj.kind !== 'folder' && proj.data) pruneOrphanEmbeddedProjects(proj);
+  }
+  const projectsToSave = [...appState.projects].filter(p => p.kind !== 'folder');
+
+  for (const proj of projectsToSave) {
     const r = await saveProjectOne(proj, parentPath);
     if (r.status === 'canceled') return;  // 用户取消
     if (r.status === 'saved') {
@@ -580,7 +598,7 @@ export async function loadNetworkFromFile() {
     }
 
     if (result.success) {
-      applyLoadedData(result.data, result.folderName || 'knowledge_graph', result.folderPath, result.archivePath);
+      applyLoadedData(result.data, result.folderName || 'knowledge_graph', result.folderPath, result.archivePath, result.embeddedProjects);
       showToast('已加载：' + (result.folderName || 'knowledge_graph'));
     } else {
       showToast('加载失败: ' + (result.error || '未知错误'));

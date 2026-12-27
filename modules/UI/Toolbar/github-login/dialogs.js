@@ -22,9 +22,9 @@ export function showDeleteConfirmPanel(repo) {
   content.style.cssText = 'width:360px;max-width:90vw;background:var(--panel-bg);border:1px solid var(--panel-border);border-radius:var(--panel-radius);box-shadow:var(--panel-shadow);padding:20px;';
 
   content.innerHTML =
-    '<div style="color:#ff9090;font-size:15px;font-weight:600;margin-bottom:12px;">⚠️ 删除仓库</div>' +
+    '<div style="color:#ff9090;font-size:15px;font-weight:600;margin-bottom:12px;">删除仓库</div>' +
     '<div style="color:var(--text-primary);font-size:13px;margin-bottom:8px;">即将删除：</div>' +
-    '<div style="color:#ff8080;font-size:14px;font-weight:600;margin-bottom:12px;">' + (repo.private ? '🔒 ' : '📂 ') + repo.full_name + '</div>' +
+    '<div style="color:#ff8080;font-size:14px;font-weight:600;margin-bottom:12px;">' + repo.full_name + '</div>' +
     '<div style="color:#ff9090;font-size:12px;margin-bottom:16px;">此操作不可逆！仓库及所有数据将永久消失。<br>请输入仓库名称确认删除：</div>' +
     '<input id="ghDeleteConfirmInput" placeholder="' + repo.name + '" style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--input-bg);border:1px solid rgba(255,128,128,0.3);border-radius:6px;color:var(--text-primary);font-size:13px;outline:none;margin-bottom:8px;">' +
     '<div id="ghDeleteConfirmStatus" style="color:#ff8080;font-size:12px;min-height:16px;margin-bottom:8px;"></div>' +
@@ -71,12 +71,12 @@ export function showDeleteConfirmPanel(repo) {
         }
         renderRepoList(_currentRepos);
       } else {
-        status.textContent = '⚠️ ' + res.error;
+        status.textContent = res.error;
         okBtn.disabled = false;
         okBtn.textContent = '确认删除';
       }
     } catch (e) {
-      status.textContent = '⚠️ ' + e.message;
+      status.textContent = e.message;
       okBtn.disabled = false;
       okBtn.textContent = '确认删除';
     }
@@ -111,7 +111,7 @@ export function showHiddenReposPanel() {
     listHtml = hiddenRepos.map(repo =>
       '<div style="display:flex;align-items:center;padding:8px 12px;border-radius:6px;">' +
         '<div style="flex:1;min-width:0;color:var(--text-primary);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' +
-          (repo.private ? '🔒 ' : '📂 ') + repo.full_name +
+          repo.full_name +
         '</div>' +
         '<button class="gh-restore-btn" data-fullname="' + repo.full_name + '" style="margin-left:8px;padding:4px 10px;font-size:11px;background:var(--btn-bg);border:1px solid var(--panel-border);border-radius:4px;color:var(--text-primary);cursor:pointer;">恢复</button>' +
       '</div>'
@@ -120,7 +120,7 @@ export function showHiddenReposPanel() {
 
   content.innerHTML =
     '<div style="display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--divider);">' +
-      '<span style="color:var(--text-primary);font-size:14px;font-weight:600;flex:1;">🙈 隐藏的仓库</span>' +
+      '<span style="color:var(--text-primary);font-size:14px;font-weight:600;flex:1;">隐藏的仓库</span>' +
       '<button id="ghHiddenPanelClose" style="background:none;border:none;color:var(--text-secondary);font-size:16px;cursor:pointer;padding:4px 8px;">✕</button>' +
     '</div>' +
     '<div style="flex:1;overflow-y:auto;padding:8px;">' + listHtml + '</div>';

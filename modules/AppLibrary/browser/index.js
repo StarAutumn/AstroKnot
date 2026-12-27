@@ -50,9 +50,15 @@ export class BrowserApp {
     // 标题栏
     const headerEl = document.createElement('div');
     headerEl.className = 'rich-modal-header';
+    const isImgIcon = app.icon && (/\.(png|jpe?g|gif|svg|webp|bmp|ico)$/i.test(app.icon) || /^https?:\/\//i.test(app.icon) || /^data:image\//i.test(app.icon));
+    const iconHtml = !app.icon
+      ? ''
+      : (isImgIcon
+        ? `<img class="caption-icon-img" src="${app.icon}" alt="${app.name || '浏览器'}" draggable="false">`
+        : `<span class="caption-icon">${app.icon}</span>`);
     headerEl.innerHTML = `
       <div style="display:flex; align-items:center; gap:8px; flex:1;">
-        <span class="caption-icon">${app.icon || '🌐'}</span>
+        ${iconHtml}
         <h2 class="app-runner-title">${app.name || '浏览器'}</h2>
       </div>
       <div class="caption-btns">
@@ -161,17 +167,17 @@ export class BrowserApp {
     settingsDropdown.className = 'app-browser-settings-dropdown';
     settingsDropdown.style.display = 'none';
     settingsDropdown.innerHTML = `
-      <div class="app-browser-settings-item" data-action="history">🕒 浏览历史 <span class="shortcut">Ctrl+H</span></div>
-      <div class="app-browser-settings-item" data-action="private">🔒 隐私模式 <span class="app-browser-settings-toggle">关</span></div>
+      <div class="app-browser-settings-item" data-action="history">浏览历史 <span class="shortcut">Ctrl+H</span></div>
+      <div class="app-browser-settings-item" data-action="private">隐私模式 <span class="app-browser-settings-toggle">关</span></div>
       <div class="app-browser-settings-divider"></div>
-      <div class="app-browser-settings-item" data-action="reader">📖 阅读模式 <span class="app-browser-settings-toggle">关</span></div>
-      <div class="app-browser-settings-item" data-action="dark">🌙 暗色模式 <span class="app-browser-settings-toggle">关</span></div>
+      <div class="app-browser-settings-item" data-action="reader">阅读模式 <span class="app-browser-settings-toggle">关</span></div>
+      <div class="app-browser-settings-item" data-action="dark">暗色模式 <span class="app-browser-settings-toggle">关</span></div>
       <div class="app-browser-settings-divider"></div>
-      <div class="app-browser-settings-item" data-action="download">📁 下载地址 <span class="app-browser-settings-download-path">默认</span></div>
-      <div class="app-browser-settings-item app-browser-settings-ua-trigger" data-action="ua">📱 User-Agent <span class="app-browser-settings-ua-current">${getUserAgent().name}</span> <span class="app-browser-settings-arrow">▸</span></div>
-      <div class="app-browser-settings-item" data-action="cookies">🍪 Cookies 管理</div>
-      <div class="app-browser-settings-item" data-action="password">🔑 密码管理</div>
-      <div class="app-browser-settings-item" data-action="devtools">🔧 开发者工具 <span class="shortcut">F12</span></div>
+      <div class="app-browser-settings-item" data-action="download">下载地址 <span class="app-browser-settings-download-path">默认</span></div>
+      <div class="app-browser-settings-item app-browser-settings-ua-trigger" data-action="ua">User-Agent <span class="app-browser-settings-ua-current">${getUserAgent().name}</span> <span class="app-browser-settings-arrow">▸</span></div>
+      <div class="app-browser-settings-item" data-action="cookies">Cookies 管理</div>
+      <div class="app-browser-settings-item" data-action="password">密码管理</div>
+      <div class="app-browser-settings-item" data-action="devtools">开发者工具 <span class="shortcut">F12</span></div>
     `;
 
     // User-Agent 子菜单
@@ -570,7 +576,7 @@ export class BrowserApp {
   _setupScheduleImportMode() {
     const fab = document.createElement('button');
     fab.className = 'app-browser-import-fab';
-    fab.innerHTML = '<span style="font-size:16px;">📋</span> 识别课程表';
+    fab.textContent = '识别课程表';
     fab.title = '识别当前页面的课程表';
     this._content.appendChild(fab);
 

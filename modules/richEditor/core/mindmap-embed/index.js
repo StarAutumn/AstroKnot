@@ -182,7 +182,7 @@ export function renderReadonlyMindmaps(container) {
 export function insertMindmapBlock(editor) {
   if (!editor) return;
   const data = { roots: [{ id: 'n1', text: '中心主题', x: 0, y: 0, seed: Math.random(), children: [] }] };
-  editor.insertContent('<div class="mindmap-embed" contenteditable="false" data-mindmap="' + JSON.stringify(data).replace(/"/g, '&quot;') + '"><p style="text-align:center;color:#5a8a9a;">🧠 脑图加载中…</p></div>');
+  editor.insertContent('<div class="mindmap-embed" contenteditable="false" data-mindmap="' + JSON.stringify(data).replace(/"/g, '&quot;') + '"><p style="text-align:center;color:#5a8a9a;">脑图加载中…</p></div>');
   setTimeout(function () { activateMindmapEmbeds(editor); }, 50);
 }
 

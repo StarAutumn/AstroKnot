@@ -129,7 +129,7 @@ function showRecoveryDialog(list) {
   dialog.style.cssText = 'background:#0f1e26;border:1px solid #2c6e7e;border-radius:10px;padding:20px 24px;max-width:480px;width:90%;color:#aef0ff;box-shadow:0 8px 32px rgba(0,0,0,0.5);';
   const title = document.createElement('div');
   title.style.cssText = 'font-size:15px;font-weight:bold;margin-bottom:6px;color:#5ee8ff;';
-  title.textContent = '⚠ 检测到上次异常退出';
+  title.textContent = '检测到上次异常退出';
   const desc = document.createElement('div');
   desc.style.cssText = 'font-size:12px;line-height:1.6;color:#8fb0c0;margin-bottom:14px;';
   desc.innerHTML = '发现 ' + list.length + ' 个未恢复的项目备份。是否恢复？<br>未恢复的备份将在下次启动继续提示。';

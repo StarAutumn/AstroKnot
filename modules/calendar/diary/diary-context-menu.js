@@ -39,9 +39,9 @@ function _ensureMenu() {
     user-select: none;
   `;
   _menu.innerHTML = `
-    <div class="diary-menu-item" data-act="add" style="padding:8px 16px;cursor:pointer;">📝 添加日记</div>
-    <div class="diary-menu-item" data-act="delete" style="padding:8px 16px;cursor:pointer;color:#e88;display:none;">🗑️ 删除日记</div>
-    <div class="diary-menu-item" data-act="insert" style="padding:8px 16px;cursor:pointer;color:#c8a8ff;display:none;">📌 日记插入为节点</div>
+    <div class="diary-menu-item" data-act="add" style="padding:8px 16px;cursor:pointer;">添加日记</div>
+    <div class="diary-menu-item" data-act="delete" style="padding:8px 16px;cursor:pointer;color:#e88;display:none;">删除日记</div>
+    <div class="diary-menu-item" data-act="insert" style="padding:8px 16px;cursor:pointer;color:#c8a8ff;display:none;">日记插入为节点</div>
   `;
   document.body.appendChild(_menu);
 
@@ -101,7 +101,7 @@ export function openDiaryMenu(x, y, date) {
   const delItem = menu.querySelector('[data-act="delete"]');
   const insItem = menu.querySelector('[data-act="insert"]');
 
-  if (addItem) addItem.textContent = exists ? '✏️ 编辑日记' : '📝 添加日记';
+  if (addItem) addItem.textContent = exists ? '编辑日记' : '添加日记';
   if (delItem) delItem.style.display = exists ? 'block' : 'none';
   if (insItem) insItem.style.display = exists ? 'block' : 'none';
 
@@ -167,7 +167,7 @@ async function _insertAsNode(dateStr) {
     const { saveCurrentProjectData } = await import('../../TreeData/index.js');
 
     withHistory(function () {
-      const displayTitle = '📔 ' + dateStr + ' 日记';
+      const displayTitle = dateStr + ' 日记';
       const newNode = window.createNodeInProject({
         name: displayTitle,
         desc: content.replace(/<[^>]*>/g, '').substring(0, 80),

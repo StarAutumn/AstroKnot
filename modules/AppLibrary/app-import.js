@@ -55,12 +55,12 @@ export const importMethods = {
     overlay.innerHTML = `
       <div class="app-import-dialog">
         <div class="app-import-header">
-          <span>${isUpdate ? '🔄 更新应用' : '📦 从 GitHub 导入应用'}</span>
+          <span>${isUpdate ? '更新应用' : '从 GitHub 导入应用'}</span>
           <button class="caption-btn" id="appImportCloseBtn">✕</button>
         </div>
         <div class="app-import-body">
           <div class="app-import-tool-row">
-            <button class="app-import-tool-btn" id="appImportToolBtn">🔍 检测环境</button>
+            <button class="app-import-tool-btn" id="appImportToolBtn">检测环境</button>
             <div class="app-import-tool-warning" id="appImportToolWarning" style="display:none;"></div>
           </div>
           <div class="app-import-input-group">
@@ -99,34 +99,34 @@ export const importMethods = {
     if (toolBtn) {
       toolBtn.addEventListener('click', async () => {
         if (!window.api?.checkTools) {
-          toolWarning.innerHTML = '⚠️ 当前环境不支持检测';
+          toolWarning.innerHTML = '当前环境不支持检测';
           toolWarning.style.display = 'block';
           return;
         }
         toolBtn.disabled = true;
-        toolBtn.textContent = '🔍 检测中...';
+        toolBtn.textContent = '检测中...';
         try {
           const tools = await window.api.checkTools();
           _tools = tools;
           // git 行
           let gitLine;
           if (tools.git) {
-            gitLine = '<div class="tool-ok">✅ Git ' + (tools.gitVersion || '') + '</div>';
+            gitLine = '<div class="tool-ok">Git ' + (tools.gitVersion || '') + '</div>';
           } else {
-            gitLine = '<div class="tool-miss">❌ 未检测到 Git — 导入必需 · <a href="https://git-scm.com/downloads" target="_blank" style="color:#5ab4dc;">下载 Git</a></div>';
+            gitLine = '<div class="tool-miss">未检测到 Git — 导入必需 · <a href="https://git-scm.com/downloads" target="_blank" style="color:#5ab4dc;">下载 Git</a></div>';
           }
           // node.js 行
           let npmLine;
           if (tools.npm) {
-            npmLine = '<div class="tool-ok">✅ Node.js ' + (tools.npmVersion || '') + '</div>';
+            npmLine = '<div class="tool-ok">Node.js ' + (tools.npmVersion || '') + '</div>';
           } else {
-            npmLine = '<div class="tool-miss">❌ 未检测到 Node.js — npm install 需要 · <a href="https://nodejs.org/" target="_blank" style="color:#5ab4dc;">下载 Node.js</a></div>';
+            npmLine = '<div class="tool-miss">未检测到 Node.js — npm install 需要 · <a href="https://nodejs.org/" target="_blank" style="color:#5ab4dc;">下载 Node.js</a></div>';
           }
           toolWarning.innerHTML = gitLine + npmLine;
           toolWarning.style.display = 'block';
         } finally {
           toolBtn.disabled = false;
-          toolBtn.textContent = '🔍 检测环境';
+          toolBtn.textContent = '检测环境';
         }
       });
     }
@@ -158,14 +158,14 @@ export const importMethods = {
             <div class="repo-name">${meta.name || parsed.repo}</div>
             <div class="repo-meta">
               ${meta.description || '无描述'}<br>
-              ⭐ ${meta.stars || 0} · 🍴 ${meta.forks || 0} · 分支: ${meta.defaultBranch} · ${(meta.sizeKb / 1024).toFixed(1)}MB
+              ${meta.stars || 0} Stars · ${meta.forks || 0} Forks · 分支: ${meta.defaultBranch} · ${(meta.sizeKb / 1024).toFixed(1)}MB
             </div>
           `;
           infoEl.classList.add('visible');
           startBtn.disabled = false;
         } catch (e) {
           const infoEl = overlay.querySelector('#appImportRepoInfo');
-          infoEl.innerHTML = `<div class="repo-error">❌ 解析失败: ${e.message}</div>`;
+          infoEl.innerHTML = `<div class="repo-error">解析失败: ${e.message}</div>`;
           infoEl.classList.add('visible');
           startBtn.disabled = true;
         } finally {
@@ -184,7 +184,7 @@ export const importMethods = {
             logEl.classList.add('visible');
             const line = document.createElement('div');
             line.className = 'app-import-log-line app-import-log-error';
-            line.textContent = '❌ 未检测到 Git，无法从 GitHub 导入。请先安装 Git：https://git-scm.com/downloads';
+            line.textContent = '未检测到 Git，无法从 GitHub 导入。请先安装 Git：https://git-scm.com/downloads';
             logEl.appendChild(line);
           }
           return;

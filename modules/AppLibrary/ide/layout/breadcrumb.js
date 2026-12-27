@@ -113,7 +113,7 @@ export class SandboxBreadcrumb {
       const btn = document.createElement('button');
       btn.className = 'breadcrumb-dropdown-item';
       if (item.name === currentName) btn.classList.add('current');
-      btn.textContent = (item.type === 'directory' ? '\uD83D\uDCC1 ' : '\uD83D\uDCC4 ') + item.name;
+      btn.textContent = item.name;
       btn.addEventListener('click', () => {
         if (item.type === 'file') {
           this._ctx.emit('openFileInEditor', item.path);

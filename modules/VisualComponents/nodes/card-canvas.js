@@ -88,16 +88,13 @@ export function _drawCardCanvas(node, canvas, opts = {}) {
     ctx.strokeStyle = 'rgba(0,255,255,0.4)';
     ctx.lineWidth = 1;
     ctx.stroke();
-    // 搜索图标 + URL
-    ctx.fillStyle = 'rgba(0,255,255,0.7)';
-    ctx.font = `12px system-ui, sans-serif`;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('🔍', padding + 4, padding + searchBarH / 2);
+    // URL
     const urlText = node.webUrl || '输入网址或搜索...';
     ctx.fillStyle = urlText === '输入网址或搜索...' ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.8)';
     ctx.font = `${titleFontSize - 2}px system-ui, sans-serif`;
-    ctx.fillText(urlText.slice(0, 40), padding + 22, padding + searchBarH / 2);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(urlText.slice(0, 40), padding + 8, padding + searchBarH / 2);
 
     // 分隔线
     ctx.strokeStyle = 'rgba(255,255,255,0.15)';
@@ -113,15 +110,7 @@ export function _drawCardCanvas(node, canvas, opts = {}) {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     const titleText = (node.name || '').slice(0, 30);
-    ctx.fillText('📄 ' + titleText, padding, padding);
-
-    // 铅笔按钮
-    const renameIconSize = titleFontSize + 2;
-    const renameX = W - padding - renameIconSize;
-    const renameY = padding - 1;
-    ctx.fillStyle = 'rgba(0,255,255,0.7)';
-    ctx.font = `${renameIconSize}px system-ui, sans-serif`;
-    ctx.fillText('✏', renameX, renameY);
+    ctx.fillText(titleText, padding, padding);
 
     // 分隔线
     ctx.strokeStyle = 'rgba(255,255,255,0.15)';

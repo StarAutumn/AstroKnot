@@ -54,7 +54,7 @@ const FILE_ICONS = {
   ts: txt('#3178c6', 'TS', 7.5),
   tsx: null,
 
-  jsx: txt('#61dafb', '⚛', 11),
+  jsx: txt('#61dafb', 'JSX', 6.5),
 
   json: txt('#f7df1e', '{}', 8),
 
@@ -95,7 +95,7 @@ const FILE_ICONS = {
   db: null,
   sqlite: null,
 
-  toml: txt('#6d8086', '⚙', 10),
+  toml: txt('#6d8086', 'TM', 7.5),
   ini: null,
   cfg: null,
   conf: null,
@@ -106,7 +106,7 @@ const FILE_ICONS = {
   mkv: null,
   webm: null,
 
-  mp3: txt('#e91e63', '♪', 11),
+  mp3: txt('#e91e63', 'MP3', 6.5),
   wav: null,
   ogg: null,
   flac: null,
@@ -129,7 +129,7 @@ const FILE_ICONS = {
   svelte: txt('#ff3e00', 'S', 11),
   wasm: txt('#654ff0', 'WA', 7),
 
-  java: txt('#b07219', '☕', 10),
+  java: txt('#b07219', 'JA', 7.5),
   jar: null,
 
   c: txt('#555', 'C', 11),

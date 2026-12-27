@@ -130,7 +130,7 @@ export class SandboxStatusBar {
       const bookmarks = monacoEditor.getBookmarks();
       if (bookmarks.length > 0) {
         bookmarkEl.style.display = '';
-        bookmarkEl.textContent = '🔖 ' + bookmarks.length;
+        bookmarkEl.textContent = '书签 ' + bookmarks.length;
       } else {
         bookmarkEl.style.display = 'none';
       }

@@ -127,11 +127,11 @@ export const treeMethods = {
     const projectInfo = await this._detectProject(path);
     const nodeInfo = await this._detectNodeFolder(path);
     const items = [
-      { label: '📂 打开', action: () => this._navigateTo(path) },
-      { label: '💻 通过 IDE 打开', action: () => this._openInIDE(path, 'directory') },
+      { label: '打开', action: () => this._navigateTo(path) },
+      { label: '通过 IDE 打开', action: () => this._openInIDE(path, 'directory') },
     ];
     if (projectInfo) {
-      items.push({ label: '🚀 打开该AstroKnot项目', action: () => this._openAsProject(path, projectInfo) });
+      items.push({ label: '打开该AstroKnot项目', action: () => this._openAsProject(path, projectInfo) });
     }
     if (nodeInfo) {
       items.push({ label: '打开该节点', action: () => this._openNode(nodeInfo) });

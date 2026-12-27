@@ -131,7 +131,7 @@ export class BrowserPasswords {
     let html = `
       <div class="app-browser-passwords-header">
         <span>密码管理</span>
-        <button class="app-browser-password-save-btn" title="保存当前页面密码">💾 保存当前</button>
+        <button class="app-browser-password-save-btn" title="保存当前页面密码">保存当前</button>
       </div>
     `;
     if (list.length === 0) {

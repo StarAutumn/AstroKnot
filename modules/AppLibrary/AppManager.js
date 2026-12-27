@@ -26,7 +26,7 @@ export class AppManager {
     {
       id: 'builtin-browser',
       name: '浏览器',
-      icon: '🌐',
+      icon: 'assets/icons/browser.svg',
       description: '内嵌浏览器，可访问教务系统等网站',
       type: 'browser',
       defaultUrl: 'about:blank',
@@ -51,7 +51,7 @@ export class AppManager {
     {
       id: 'builtin-ide',
       name: 'IDE',
-      icon: '💻',
+      icon: 'assets/icons/ide.svg',
       description: 'VSCode 风格代码编辑器，支持 HTML/CSS/JS 开发',
       type: 'ide',
       builtin: true,
@@ -63,7 +63,7 @@ export class AppManager {
     {
       id: 'builtin-trash',
       name: '回收站',
-      icon: '♻️',
+      icon: 'assets/icons/trash.svg',
       description: '已删除项目的回收站，可恢复或永久删除',
       type: 'trash',
       builtin: true,
@@ -294,7 +294,7 @@ export class AppManager {
       }
 
       // 10. 检测项目图标文件
-      let appIcon = '📦';
+      let appIcon = '';
       if (syncResult.success && syncResult.diskPath) {
         appIcon = await this._detectAppIcon(syncResult.diskPath);
       }
@@ -468,7 +468,7 @@ export class AppManager {
       app.fileCount = succeeded;
       if (syncResult.success && syncResult.diskPath) {
         const newIcon = await this._detectAppIcon(syncResult.diskPath);
-        if (newIcon !== '📦') app.icon = newIcon;
+        if (newIcon) app.icon = newIcon;
       }
       await this._saveAppList();
 
@@ -658,11 +658,11 @@ export class AppManager {
    * 检测项目中的图标文件
    * 按优先级搜索：favicon.ico → favicon.png → icon.png → logo.png → 其他图标
    * @param {string} diskPath - sandbox 磁盘路径
-   * @returns {Promise<string>} 图标路径（相对于 sandbox）或 '📦'
+   * @returns {Promise<string>} 图标路径（相对于 sandbox），未检测到则为空字符串
    * @private
    */
   async _detectAppIcon(diskPath) {
-    if (!window.api?.ideReadDir) return '📦';
+    if (!window.api?.ideReadDir) return '';
 
     // 图标文件优先级列表（相对于 sandbox 根目录）
     const ICON_PRIORITY = [
@@ -743,7 +743,7 @@ export class AppManager {
       // 忽略检测失败
     }
 
-    return '📦';
+    return '';
   }
 
   /**

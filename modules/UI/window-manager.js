@@ -23,7 +23,7 @@ class WindowInstance {
     this.container = options.container;
     this.content = options.content;
     this.header = options.header;
-    this.icon = options.icon || '📄';
+    this.icon = options.icon || '';
     this.initialState = options.initialState || WindowState.MAXIMIZED;
     this.resizable = options.resizable !== false;
     this.onClose = options.onClose;

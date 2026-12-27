@@ -2,7 +2,6 @@
 //  UI/Toolbar/toolbar-buttons.js — 工具栏按钮（缩放、保存/加载/导入、标签切换、新建项目）
 // ============================================================
 import { appState } from '../../module0_AppState.js';
-import { saveAllProjects, loadNetworkFromFile, importMarkdownFile } from '../../module9_FileIO.js';
 import { updateLinesVis } from '../../VisualComponents/index.js';
 import { showPrompt } from '../../module4_Confirm.js';
 import { createNewProject } from '../../TreeData/index.js';
@@ -30,9 +29,6 @@ export function bindSimpleToolbarButtons() {
       appState.camera.updateProjectionMatrix();
     }
   };
-  document.getElementById('saveNetworkBtn').onclick = saveAllProjects;
-  document.getElementById('loadNetworkBtn').onclick = loadNetworkFromFile;
-  document.getElementById('importMarkdownBtn').onclick = importMarkdownFile;
   const toggleLabelsBtn = document.getElementById('toggleLabelsBtn');
   if (toggleLabelsBtn) {
     toggleLabelsBtn.onclick = () => {

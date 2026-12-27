@@ -200,8 +200,8 @@ function _lineDiff(oldText, newText) {
   // 回溯生成 diff
   const result = [];
   // 截断提示
-  if (truncatedOld) result.push({ type: 'meta', text: `⚠ 旧文件超过 ${MAX_LINES} 行，仅对比前 ${MAX_LINES} 行` });
-  if (truncatedNew) result.push({ type: 'meta', text: `⚠ 新文件超过 ${MAX_LINES} 行，仅对比前 ${MAX_LINES} 行` });
+  if (truncatedOld) result.push({ type: 'meta', text: `旧文件超过 ${MAX_LINES} 行，仅对比前 ${MAX_LINES} 行` });
+  if (truncatedNew) result.push({ type: 'meta', text: `新文件超过 ${MAX_LINES} 行，仅对比前 ${MAX_LINES} 行` });
   let i = ms, j = ns;
   const ops = [];
   while (i > 0 || j > 0) {

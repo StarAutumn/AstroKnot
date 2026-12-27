@@ -153,11 +153,9 @@
             </div>
             <div class="start-page-actions">
                 <button id="startPageNewProject" class="start-page-btn primary">
-                    <span class="btn-icon">📁</span>
                     <span class="btn-text">新建项目</span>
                 </button>
                 <button id="startPageOpenProject" class="start-page-btn secondary">
-                    <span class="btn-icon">📂</span>
                     <span class="btn-text">打开项目</span>
                 </button>
             </div>
@@ -210,13 +208,13 @@
             <button id="astroKnotBtn" class="control-btn" title="AstroKnot 菜单"><img src="assets/icon.png" alt=""
                     class="taskbar-icon"></button>
             <div class="taskbar-search-container" id="taskbarSearchContainer">
-                <input type="text" id="searchInput" placeholder="🔍 搜索节点名称..." autocomplete="off">
+                <input type="text" id="searchInput" placeholder="搜索节点名称..." autocomplete="off">
                 <div id="searchDropdown" class="search-dropdown"></div>
             </div>
             <button id="fullscreenBtn" class="control-btn" title="全屏/窗口切换(Esc)">⛶</button>
             <button class="control-btn" id="resetView">⟲</button>
-            <button class="control-btn" id="modeToggleBtn">🌦 2D</button>
-            <button class="control-btn" id="versionMapBtn" title="版本时间线">🕐</button>
+            <button class="control-btn" id="modeToggleBtn">2D</button>
+            <button class="control-btn" id="versionMapBtn" title="版本时间线"><svg viewBox="0 0 64 64" width="24" height="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="display:block"><circle cx="32" cy="32" r="24"/><path d="M32 15V11M32 53V49M15 32H11M53 32H49"/><path d="M32 32V17"/><path d="M32 32L41.5 37.5"/><circle cx="32" cy="32" r="2.2" fill="currentColor" stroke="none"/></svg></button>
             <div id="arrangeWrap" style="position:relative;display:flex;align-items:center;height:100%;">
                 <button id="arrangeBtn" class="control-btn" title="自动排列">Auto</button>
                 <div id="arrangePopup" class="arrange-popup">
@@ -236,11 +234,11 @@
         <div class="taskbar-tabs" id="taskbarTabs"></div>
         <div class="taskbar-right">
             <div id="zoomToggleWrap" style="position:relative;display:flex;align-items:center;height:100%;">
-                <button id="toggleZoomPanelBtn" class="control-btn" title="显示隐藏的的图标">🔼</button>
+                <button id="toggleZoomPanelBtn" class="control-btn" title="显示隐藏的的图标">▾</button>
                 <div id="zoomPopup" class="zoom-popup">
                     <button class="control-btn" id="zoomIn">+</button>
                     <button class="control-btn" id="zoomOut">−</button>
-                    <button class="control-btn" id="toggleLabelsBtn" title="显示/隐藏连线标签">🏷️</button>
+                    <button class="control-btn" id="toggleLabelsBtn" title="显示/隐藏连线标签">标签</button>
                     <button class="control-btn" id="expandAllNodesBtn" title="展开全部节点">⊞</button>
                 </div>
             </div>
@@ -261,7 +259,7 @@
     <div id="astroKnotMenu">
         <div class="menu-top-bar">
             <div id="globalSearchContainer">
-                <input type="text" id="globalSearchInput" placeholder="🔍 全局搜索节点..." autocomplete="off">
+                <input type="text" id="globalSearchInput" placeholder="全局搜索节点..." autocomplete="off">
                 <div id="globalSearchDropdown" class="global-search-dropdown"></div>
             </div>
         </div>
@@ -271,9 +269,6 @@
                 <div class="project-header">
                     <h4>网络项目</h4>
                     <div class="header-btns">
-                        <button id="saveNetworkBtn" title="保存网络">💾</button>
-                        <button id="loadNetworkBtn" title="加载网络">📂</button>
-                        <button id="importMarkdownBtn" title="导入Markdown文件">📝</button>
                         <button id="newProjectBtn" title="新建项目">+</button>
                     </div>
                 </div>
@@ -281,10 +276,10 @@
                 <div class="project-dir-bar" id="projectDirBar">
                     <span class="project-dir-label">项目目录</span>
                     <span class="project-dir-path" id="projectDirPath" title=""></span>
-                    <button id="changeProjectDirBtn" class="project-dir-btn" title="选择项目目录">📁</button>
+                    <button id="changeProjectDirBtn" class="project-dir-btn" title="选择项目目录"><img src="assets/icons/wrench.svg" alt="更改" draggable="false" style="width:14px;height:14px;display:block;"></button>
                 </div>
                 <div class="project-search" style="padding: 8px 10px;">
-                    <input type="text" id="projectSearchInput" placeholder="🔍 搜索项目名称..." autocomplete="off" />
+                    <input type="text" id="projectSearchInput" placeholder="搜索项目名称..." autocomplete="off" />
                 </div>
                 <div class="project-list" id="projectList"></div>
             </div>
@@ -300,10 +295,10 @@
                 <div class="quick-dir-bar" id="quicknotesDirBar">
                     <span class="quick-dir-label">笔记目录</span>
                     <span class="quick-dir-path" id="quicknotesDirPath" title=""></span>
-                    <button id="changeQuicknotesDirBtn" class="quick-dir-btn" title="选择快速笔记目录">📁</button>
+                    <button id="changeQuicknotesDirBtn" class="quick-dir-btn" title="选择快速笔记目录"><img src="assets/icons/wrench.svg" alt="更改" draggable="false" style="width:14px;height:14px;display:block;"></button>
                 </div>
                 <div class="quick-search" style="padding: 8px 10px;">
-                    <input type="text" id="quickNoteSearchInput" placeholder="🔍 搜索笔记..." autocomplete="off" />
+                    <input type="text" id="quickNoteSearchInput" placeholder="搜索笔记..." autocomplete="off" />
                 </div>
                 <div class="quick-list" id="quickNotesList"></div>
             </div>
@@ -311,7 +306,7 @@
         <div class="menu-bottom-bar">
             <button id="githubLoginBtn" class="menu-bottom-btn" title="登录到 GitHub"></button>
             <div class="menu-bottom-spacer"></div>
-            <button id="toggleNodeGlowBtn" class="menu-bottom-btn" title="设置">⚙️</button>
+            <button id="toggleNodeGlowBtn" class="menu-bottom-btn" title="设置"><img src="assets/icons/wrench.svg" alt="设置" draggable="false" style="width:18px;height:18px;display:block;"></button>
             <button id="closeAstroKnotMenuBtn" class="menu-bottom-btn menu-close-btn" title="关闭应用"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:block"><path d="M12 2v8"/><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/></svg></button>
         </div>
     </div>
@@ -323,7 +318,7 @@
     <div id="desktopIconsLayer" class="desktop-icons-layer" style="display:none;"></div>
 
     <!-- 图层管理按钮（2D/3D 通用） -->
-    <button id="layerIconBtn" class="layer-icon-btn" title="图层管理">🗂️</button>
+    <button id="layerIconBtn" class="layer-icon-btn" title="图层管理">图层</button>
 
     <!-- ==================== 公式编辑器弹窗（全局共享） ==================== -->
     <div id="formulaEditorModal"
@@ -1507,7 +1502,7 @@
                 <div class="editor-window-tree-sidebar"
                     style="width:200px;flex-shrink:0;border-right:1px solid var(--divider);display:flex;flex-direction:column;background:var(--input-bg);">
                     <div style="padding:6px 8px;">
-                        <input type="text" class="editor-window-tree-search" placeholder="🔍 搜索节点..."
+                        <input type="text" class="editor-window-tree-search" placeholder="搜索节点..."
                             style="width:100%;background:#07161f;border:1px solid #2c6e7e;color:#eef;border-radius:16px;padding:4px 10px;font-size:12px;outline:none;"
                             autocomplete="off">
                     </div>
@@ -1561,9 +1556,9 @@
         <div class="rich-modal-content">
             <div class="rich-modal-header">
                 <div style="display:flex; align-items:center; gap:8px; flex:1;">
-                    <h2 id="modalNodeTitle">📘 编辑笔记</h2>
+                    <h2 id="modalNodeTitle">编辑笔记</h2>
                     <button id="renameModalTitleBtn" title="重命名"
-                        style="background:none; border:none; color:#0ff; font-size:14px; cursor:pointer; padding:0 4px; width:auto; height:auto; margin-left:4px; display:none;">✏️</button>
+                        style="background:none; border:none; color:#0ff; font-size:14px; cursor:pointer; padding:0 4px; width:auto; height:auto; margin-left:4px; display:none;"></button>
                 </div>
                 <div class="caption-buttons">
                     <button id="minimizeModalBtn" class="caption-btn" title="最小化">
@@ -1592,7 +1587,7 @@
                 <!-- 左侧节点树 -->
                 <div class="tree-sidebar" id="treeSidebar">
                     <div class="tree-search">
-                        <input type="text" id="treeSearchInput" placeholder="🔍 搜索节点..." autocomplete="off">
+                        <input type="text" id="treeSearchInput" placeholder="搜索节点..." autocomplete="off">
                     </div>
                     <div class="tree-container" id="treeContainer">
                         <div class="layer-strip" id="treeLayerStrip"></div>
@@ -1638,7 +1633,7 @@
                     <div
                         style="flex-shrink:0; display:flex; align-items:center; justify-content:space-between; padding:2px 8px; background:var(--header-bg); border-top:1px solid var(--divider); font-size:11px; color:var(--text-secondary);">
                         <div style="display:flex; align-items:center; gap:6px;">
-                            <span style="font-size:10px; color:#4a7a8a;">🔍</span>
+                            <span style="font-size:10px; color:#4a7a8a;">缩放</span>
                             <input type="range" id="editorZoomSlider" min="25" max="300" step="5" value="100"
                                 style="width:60px; height:4px; cursor:pointer;">
                             <input type="text" id="editorZoomInput" value="100"
@@ -1647,24 +1642,24 @@
                         </div>
                         <div style="display:flex; align-items:center; gap:8px;">
                             <button id="toggleModeBtn"
-                                style="background:none; border:1px solid #5a8aaa; color:#5a8aaa; font-size:12px; cursor:pointer; padding:2px 8px; border-radius:4px;">🔄
+                                style="background:none; border:1px solid #5a8aaa; color:#5a8aaa; font-size:12px; cursor:pointer; padding:2px 8px; border-radius:4px;">
                                 Web项目</button>
                             <button id="editSandboxCodeBtn"
-                                style="display:none; background:none; border:1px solid #0ff; color:#0ff; font-size:12px; cursor:pointer; padding:2px 8px; border-radius:4px;">💻
+                                style="display:none; background:none; border:1px solid #0ff; color:#0ff; font-size:12px; cursor:pointer; padding:2px 8px; border-radius:4px;">
                                 打开IDE</button>
                             <button id="editSourceCodeBtn"
-                                style="display:none; background:none; border:1px solid #0ff; color:#0ff; font-size:12px; cursor:pointer; padding:2px 8px; border-radius:4px;">📝
+                                style="display:none; background:none; border:1px solid #0ff; color:#0ff; font-size:12px; cursor:pointer; padding:2px 8px; border-radius:4px;">
                                 HTML源码模式</button>
                             <button id="toggleToolbarBtn"
-                                style="background:none; border:none; color:#8af; font-size:12px; cursor:pointer; padding:2px 6px;">🔽</button>
+                                style="background:none; border:none; color:#8af; font-size:12px; cursor:pointer; padding:2px 6px;">收起</button>
                             <button id="saveRichContentBtn"
-                                style="background:none; border:none; color:#8af; font-size:12px; cursor:pointer; padding:2px 6px;">💾
+                                style="background:none; border:none; color:#8af; font-size:12px; cursor:pointer; padding:2px 6px;">
                                 保存</button>
                             <button id="exportWordBtn"
-                                style="background:none; border:none; color:#8af; font-size:12px; cursor:pointer; padding:2px 6px;">📄
+                                style="background:none; border:none; color:#8af; font-size:12px; cursor:pointer; padding:2px 6px;">
                                 导出</button>
                             <button id="clearFormatBtn"
-                                style="background:none; border:none; color:#8af; font-size:12px; cursor:pointer; padding:2px 6px;">🧹
+                                style="background:none; border:none; color:#8af; font-size:12px; cursor:pointer; padding:2px 6px;">
                                 清除格式</button>
                             <span style="width:1px; height:14px; background:#1a3a4a; margin:0 2px;"></span>
                             <button id="wcBtn"
@@ -1702,7 +1697,7 @@
             <span id="contextNodeName">节点名称</span>
             <button id="contextRenameToggleBtn"
                 style="background:none; border:none; color:#0ff; font-size:14px; cursor:pointer; padding:0 4px; width:auto; height:auto; margin:0;"
-                title="重命名">✏️</button>
+                title="重命名"></button>
             <input type="text" id="contextRenameInput" placeholder="新名称" autocomplete="off"
                 style="display:none; flex:1; background:#07161f; border:1px solid #2c6e7e; color:#eef; padding:2px 4px; border-radius:12px; font-size:13px; min-width:120px;">
             <button id="contextNamePropsBtn"
@@ -1745,11 +1740,11 @@
             </div>
         </div>
          <div class="menu-row" id="modeSwitchRow" style="display:none;">
-            <button id="switchToCodeModeBtn" style="background:#4a2c6e;">🔄 切换为代码模式</button>
-            <button id="switchToTextModeBtn" style="background:#2c6e7e; display:none;">🔄 切换为文本模式</button>
+            <button id="switchToCodeModeBtn" style="background:#4a2c6e;">切换为代码模式</button>
+            <button id="switchToTextModeBtn" style="background:#2c6e7e; display:none;">切换为文本模式</button>
         </div>
          <div class="menu-row" id="openCodeEditorRow" style="display:none;">
-            <button id="openHtmlEditorBtn" style="background:#4a2c6e;">💻 编辑代码</button>
+            <button id="openHtmlEditorBtn" style="background:#4a2c6e;">编辑代码</button>
         </div>
         <div class="menu-row" id="nodeSizeRow">
             <label>节点大小</label>
@@ -1795,24 +1790,24 @@
         </div>
         <div class="menu-row" id="alignRowHorizontal" style="display:none;">
             <span style="color:#aaa;font-size:11px;">横向</span>
-            <button id="alignTopBtn" style="background:#2c4a6e;font-size:12px;">⬆ 上对齐</button>
+            <button id="alignTopBtn" style="background:#2c4a6e;font-size:12px;">上对齐</button>
             <button id="alignHCenterBtn" style="background:#2c4a6e;font-size:12px;">- 水平居中</button>
-            <button id="alignBottomBtn" style="background:#2c4a6e;font-size:12px;">⬇ 下对齐</button>
-            <button id="distributeHBtn" style="background:#2c4a6e;font-size:12px;display:none;">⇹ 等距</button>
+            <button id="alignBottomBtn" style="background:#2c4a6e;font-size:12px;">下对齐</button>
+            <button id="distributeHBtn" style="background:#2c4a6e;font-size:12px;display:none;">等距</button>
         </div>
         <div class="menu-row" id="alignRowVertical" style="display:none;">
             <span style="color:#aaa;font-size:11px;">纵向</span>
-            <button id="alignLeftBtn" style="background:#2c5a5e;font-size:12px;">⬅ 左对齐</button>
+            <button id="alignLeftBtn" style="background:#2c5a5e;font-size:12px;">左对齐</button>
             <button id="alignVCenterBtn" style="background:#2c5a5e;font-size:12px;">- 垂直居中</button>
-            <button id="alignRightBtn" style="background:#2c5a5e;font-size:12px;">➡ 右对齐</button>
-            <button id="distributeVBtn" style="background:#2c5a5e;font-size:12px;display:none;">⇕ 等距</button>
+            <button id="alignRightBtn" style="background:#2c5a5e;font-size:12px;">右对齐</button>
+            <button id="distributeVBtn" style="background:#2c5a5e;font-size:12px;display:none;">等距</button>
         </div>
         <div class="menu-row" id="groupRow" style="display:none;">
-            <button id="groupNodesBtn" style="background:#4a3c7e;font-size:12px;"> 新建群组</button>
+            <button id="groupNodesBtn" style="background:#4a3c7e;font-size:12px;">新建群组</button>
         </div>
         <div class="menu-row">
-            <button id="addChildNodeBtn" style="background:#2c6e7e;">＋ 新建子节点</button>
-            <button id="addNextNodeBtn" style="background:#2c7a6e;">⬇ 新建下一步节点</button>
+            <button id="addChildNodeBtn" style="background:#2c6e7e;">新建子节点</button>
+            <button id="addNextNodeBtn" style="background:#2c7a6e;">新建下一步节点</button>
         </div>
         <div class="menu-row" id="convertRootRow" style="display:none;">
             <button id="convertToTextRootBtn" style="background:#2c6e7e;">变成根节点</button>
@@ -1830,8 +1825,8 @@
             <button id="splitScreenBtn" style="background:#2c5a6e;">分屏显示</button>
         </div>
         <div class="menu-row" id="cardModeRow">
-            <button id="toggleCardModeBtn" style="background:#4a5c2c;">📄 显示文本内容</button>
-             <button id="toggleWebpageModeBtn" style="background:#2c4a5c;">🌐 变为网页节点</button>
+            <button id="toggleCardModeBtn" style="background:#4a5c2c;">显示文本内容</button>
+             <button id="toggleWebpageModeBtn" style="background:#2c4a5c;">变为网页节点</button>
         </div>
 
         <div class="menu-row" id="connectionRow">
@@ -1839,7 +1834,7 @@
             <button id="removeConnectionContextBtn" style="background:#6a3c3c;">删除连线</button>
         </div>
         <div class="menu-row" id="folderRow">
-            <button id="showNodeFolderBtn" style="background:#2c4a6c;">📂 打开文件所在位置</button>
+            <button id="showNodeFolderBtn" style="background:#2c4a6c;">打开文件所在位置</button>
         </div>
         <div class="menu-row" id="opsRow">
             <button id="moveNodeBtn" style="background:#2c6e7e;">移动节点</button>
@@ -1853,30 +1848,57 @@
     <div id="blankContextMenu"
         style="position:absolute;background:var(--panel-bg);backdrop-filter:blur(16px);border:1px solid var(--panel-border);border-radius:var(--panel-radius);padding:8px;z-index:4000;display:none;flex-direction:column;gap:4px;min-width:200px;box-shadow:var(--panel-shadow);color:var(--text-primary);font-family:system-ui,sans-serif;font-size:13px;">
         <div class="panel-accent-line" style="margin-bottom:4px;"></div>
-        <div class="menu-row">
-            <button id="addRootNodeBtn" style="background:rgba(44,122,110,0.6);">＋ 新建根节点</button>
-        </div>
-        <div class="menu-row">
-            <button id="addStepRootNodeBtn" style="background:rgba(106,60,122,0.6);">⬆ 新建步骤根节点</button>
-        </div>
-        <div class="menu-row">
-            <button id="drawFishboneTrunkBtn" style="background:rgba(163,102,45,0.6);">🐟 绘制主干线段</button>
+        <div class="menu-row" style="gap:8px;">
+            <button id="addRootNodeBtn" class="blank-icon-btn" title="新建根节点" style="background:rgba(44,122,110,0.45);">
+                <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <radialGradient id="blankPlanetGrad" cx="35%" cy="30%" r="75%">
+                            <stop offset="0" stop-color="#9be7ff"/>
+                            <stop offset="0.55" stop-color="#3aa7f0"/>
+                            <stop offset="1" stop-color="#155bb8"/>
+                        </radialGradient>
+                    </defs>
+                    <g transform="rotate(-20 32 32)">
+                        <path d="M6 32 A 26 8 0 0 1 58 32" stroke="#5fd0ff" stroke-width="3" opacity="0.55"/>
+                    </g>
+                    <circle cx="32" cy="32" r="15" fill="url(#blankPlanetGrad)"/>
+                    <circle cx="27" cy="27" r="3" fill="#ffffff" opacity="0.35"/>
+                    <g transform="rotate(-20 32 32)">
+                        <path d="M6 32 A 26 8 0 0 0 58 32" stroke="#8df3ff" stroke-width="3.5" stroke-linecap="round"/>
+                    </g>
+                </svg>
+                <span>新建根节点</span>
+            </button>
+            <button id="drawFishboneTrunkBtn" class="blank-icon-btn" title="绘制主干线" style="background:rgba(163,102,45,0.45);">
+                <svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M32 57 V37" stroke="#ffb45c" stroke-width="8"/>
+                    <path d="M32 38 C 30 31 24 26 15 20" stroke="#ffcf8a" stroke-width="5"/>
+                    <path d="M32 38 C 34 31 40 26 49 20" stroke="#ffcf8a" stroke-width="5"/>
+                    <path d="M23 25 C 21 20 19 16 14 12" stroke="#ffcf8a" stroke-width="3.2"/>
+                    <path d="M41 25 C 43 20 45 16 50 12" stroke="#ffcf8a" stroke-width="3.2"/>
+                </svg>
+                <span>绘制主干线</span>
+            </button>
+            <button id="addProjectNodeBtn" class="blank-icon-btn" title="新增项目节点" style="background:rgba(132,64,198,0.55);">
+                <img src="assets/icons/galaxy.svg" alt="" draggable="false">
+                <span>新增项目节点</span>
+            </button>
         </div>
         <div class="menu-row" style="border-top:1px solid rgba(255,255,255,0.06);padding-top:6px;">
-            <button id="undoBtn" title="撤销 (Ctrl+Z)" style="background:rgba(255,255,255,0.06);flex:1;">↩ 撤销</button>
-            <button id="redoBtn" title="重做 (Ctrl+Y)" style="background:rgba(255,255,255,0.06);flex:1;">↪ 重做</button>
+            <button id="undoBtn" title="撤销 (Ctrl+Z)" style="background:rgba(255,255,255,0.06);flex:1;">撤销</button>
+            <button id="redoBtn" title="重做 (Ctrl+Y)" style="background:rgba(255,255,255,0.06);flex:1;">重做</button>
         </div>
         <div class="menu-row">
-            <button id="pasteNodeBtn" style="background:rgba(44,90,126,0.6);">📋 粘贴节点</button>
+            <button id="pasteNodeBtn" style="background:rgba(44,90,126,0.6);">粘贴节点</button>
         </div>
         <div class="menu-row" style="border-top:1px solid rgba(255,255,255,0.06);padding-top:6px;">
-            <button id="blankAppImportBtn" style="background:rgba(44,160,126,0.55);">📦 从 GitHub 导入应用</button>
+            <button id="blankAppImportBtn" style="background:rgba(44,160,126,0.55);">从 GitHub 导入应用</button>
         </div>
         <div class="menu-row">
-            <button id="blankAppExternalBtn" style="background:rgba(44,160,126,0.55);">➕ 添加外部程序</button>
+            <button id="blankAppExternalBtn" style="background:rgba(44,160,126,0.55);">添加外部程序</button>
         </div>
         <div class="menu-row" style="border-top:1px solid rgba(255,255,255,0.06);padding-top:6px;">
-            <button id="blankSettingsBtn" style="background:rgba(0,255,255,0.12);">⚙️ 设置</button>
+            <button id="blankSettingsBtn" style="background:rgba(0,255,255,0.12);">设置</button>
         </div>
     </div>
 
@@ -1885,7 +1907,7 @@
         <div class="rich-modal-content">
             <div class="rich-modal-header">
                 <div style="display:flex; align-items:center; gap:8px; flex:1;">
-                    <h2 id="htmlSandboxTitle">💻 IDE</h2>
+                    <h2 id="htmlSandboxTitle">IDE</h2>
                     <span id="htmlSandboxNodeName" style="color:#6af;font-size:12px;"></span>
                 </div>
                 <div class="caption-buttons">
@@ -2038,7 +2060,7 @@
                         <!-- GitHub 导入面板 -->
                         <div id="sandboxGithubPanel" class="sandbox-github-panel" style="display:none;">
                             <div class="github-header">
-                                <span>📦 GitHub 导入</span>
+                                <span>GitHub 导入</span>
                                 <button class="github-close-btn" title="关闭">✕</button>
                             </div>
                             <div class="github-input-row">
@@ -2080,7 +2102,7 @@
                                 <!-- 图片预览 (图片文件时显示) -->
                                 <div id="sandboxImagePreview" class="sandbox-image-preview" style="display:none;">
                                     <div class="image-preview-header">
-                                        <span id="imagePreviewInfo">🖼️ image.png</span>
+                                        <span id="imagePreviewInfo">image.png</span>
                                         <span id="imagePreviewZoom" class="image-preview-zoom">100%</span>
                                     </div>
                                     <div class="image-preview-viewport" id="imagePreviewViewport">
@@ -2090,19 +2112,19 @@
                                 <!-- Markdown 预览 (编辑时右侧渲染) -->
                                 <div id="sandboxMarkdownPreview" class="sandbox-markdown-preview" style="display:none;">
                                     <div class="md-preview-header">
-                                        <span class="md-preview-title">📝 Markdown 预览</span>
-                                        <button id="mdPreviewSyncBtn" class="sandbox-toolbar-btn" style="padding:2px 8px;font-size:11px;">↕ 同步</button>
+                                        <span class="md-preview-title">Markdown 预览</span>
+                                        <button id="mdPreviewSyncBtn" class="sandbox-toolbar-btn" style="padding:2px 8px;font-size:11px;">同步</button>
                                     </div>
                                     <div class="md-preview-body" id="mdPreviewBody"></div>
                                 </div>
                                 <!-- 预览容器 (预览标签激活时可见) -->
                                 <div id="sandboxPreviewContainer" class="sandbox-preview-inline" style="display:none;">
                                     <div class="sandbox-preview-header">
-                                        <span class="preview-title">👁 预览</span>
+                                        <span class="preview-title">预览</span>
                                         <div class="preview-device-switcher">
                                             <button id="previewFullscreenBtn" class="device-btn" title="全屏预览">⛶</button>
                                         </div>
-                                        <button id="sandboxRefreshPreviewBtn" class="sandbox-toolbar-btn" style="padding:2px 8px;font-size:11px;">↻ 刷新</button>
+                                        <button id="sandboxRefreshPreviewBtn" class="sandbox-toolbar-btn" style="padding:2px 8px;font-size:11px;">刷新</button>
                                     </div>
                                     <div class="sandbox-preview-viewport">
                                         <iframe id="htmlSandboxPreview" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups" style="width:100%;height:100%;border:none;background:#fff;"></iframe>
@@ -2156,7 +2178,7 @@
                                 <span class="status-item" id="statusCursorPos">行 1, 列 1</span>
                                 <span class="status-item status-clickable" id="statusIndent" title="点击切换 Tab 大小">Tab: 2</span>
                                 <span class="status-item status-clickable" id="statusWordWrap" title="点击切换自动换行">换行: 开</span>
-                                <span class="status-item status-clickable" id="statusBookmark" title="书签 (Ctrl+F2 切换/F2 下一个)" style="display:none;">🔖 0</span>
+                                <span class="status-item status-clickable" id="statusBookmark" title="书签 (Ctrl+F2 切换/F2 下一个)" style="display:none;">书签 0</span>
                             </div>
                             <div class="status-bar-right">
                                 <span class="status-item" id="statusStats" title="代码统计">0 行 · 0 字</span>
@@ -2180,7 +2202,7 @@
         <!-- 设置面板 -->
         <div class="sandbox-settings-panel" id="sandboxSettingsPanel">
             <div class="sandbox-settings-header">
-                <span>⚙️ 编辑器设置</span>
+                <span>编辑器设置</span>
                 <button class="sandbox-settings-close" id="sandboxSettingsClose">✕</button>
             </div>
             <div class="sandbox-settings-body">
@@ -2223,7 +2245,7 @@
     <div id="sandboxHistoryPanel" class="sandbox-overlay-modal" style="display:none;">
         <div class="sandbox-overlay-content sandbox-overlay-wide">
             <div class="sandbox-overlay-header">
-                <h3>📜 本地历史记录</h3>
+                <h3>本地历史记录</h3>
                 <button id="historyCloseBtn" class="sandbox-overlay-close">✕</button>
             </div>
             <div class="panel-accent-line"></div>
@@ -2239,7 +2261,7 @@
                 <div class="history-pane history-diff">
                     <div class="history-pane-title">
                         <span>差异对比</span>
-                        <button id="historyRestoreBtn" class="sandbox-toolbar-btn" style="padding:2px 8px;font-size:11px;display:none;">↩ 恢复此版本</button>
+                        <button id="historyRestoreBtn" class="sandbox-toolbar-btn" style="padding:2px 8px;font-size:11px;display:none;">恢复此版本</button>
                     </div>
                     <div id="historyDiffView" class="history-diff-view"></div>
                 </div>
@@ -2253,7 +2275,7 @@
         <div class="panel-accent-line" style="margin-bottom:4px;"></div>
         <div class="menu-title"
             style="color:#b088ff;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:6px;text-align:center;">
-            ⬆ 群组设置
+            群组设置
         </div>
         <div class="menu-row">
             <label>群组名称</label>
@@ -2293,14 +2315,14 @@
             </select>
         </div>
         <div class="menu-row" style="border-top:1px solid rgba(255,255,255,0.06);padding-top:8px;">
-            <button id="deleteGroupRectBtn" style="background:rgba(106,44,44,0.6);flex:1;">🗑️ 删除群组</button>
+            <button id="deleteGroupRectBtn" style="background:rgba(106,44,44,0.6);flex:1;"> 删除群组</button>
         </div>
     </div>
 
     <!-- ==================== 节点移动模式控制栏 ==================== -->
     <div id="moveControlBar">
-        <button id="moveConfirmBtn">✅ 确定</button>
-        <button id="moveCancelBtn">❌ 取消</button>
+        <button id="moveConfirmBtn">确定</button>
+        <button id="moveCancelBtn">取消</button>
     </div>
 
     <!-- ==================== 帮助模态框 ==================== -->
@@ -2308,7 +2330,7 @@
         <div class="help-modal-content">
             <div class="help-modal-header">
                 <h2>使用帮助</h2>
-                <button id="closeHelpBtn">❌ 关闭</button>
+                <button id="closeHelpBtn">关闭</button>
             </div>
             <div class="panel-accent-line"></div>
             <div class="help-modal-body">
@@ -2392,7 +2414,7 @@
                     <ul>
                         <h3>多图层管理</h3>
                         <li>2D 模式和 3D 模式均支持多个图层，每个图层独立存放节点，方便对复杂知识图谱按主题、模块或阶段进行分层组织</li>
-                        <li><strong>打开图层面板</strong>：点击底部任务栏中的 <strong>🗂️ 图层管理按钮</strong>（位于任务栏左侧），弹出图层管理浮动面板；面板可拖拽移动位置
+                        <li><strong>打开图层面板</strong>：点击底部任务栏中的 <strong>图层管理按钮</strong>（位于任务栏左侧），弹出图层管理浮动面板；面板可拖拽移动位置
                         </li>
                         <li><strong>创建新图层</strong>：在图层面板顶部点击 <strong>"＋ 新建图层"</strong> 按钮，自动创建并命名为"图层 N"（N
                             为当前图层数+1）；也可右键某图层选择"在此图层下新建"在其下方插入新图层</li>
@@ -2403,7 +2425,7 @@
                         <li><strong>删除图层</strong>：在图层面板中<strong>右键点击图层项</strong> →
                             选择"删除"，弹出确认对话框；删除后该图层中的所有节点会自动迁移到剩余图层（不会丢失数据）；系统至少保留一个图层不可删除</li>
                         <li><strong>拖拽排序</strong>：在图层面板列表中直接拖拽图层项上下移动，可调整图层顺序；3D 模式下图层顺序对应空间中的上下堆叠关系</li>
-                        <li><strong>图层总览</strong>：点击图层面板顶部的 <strong>📑 总览按钮</strong>，进入全屏 3D
+                        <li><strong>图层总览</strong>：点击图层面板顶部的 <strong>总览按钮</strong>，进入全屏 3D
                             层叠视图，以卡片形式展示所有图层及其节点数量分布；点击任意卡片或标签可快速跳转到对应图层</li>
                         <li><strong>跨图层复制粘贴</strong>：在源图层中选中一个或多个节点（左键单击选中，Ctrl+左键多选）→ 按 <strong>Ctrl+C 复制</strong> →
                             在图层面板中切换到目标图层 → 按 <strong>Ctrl+V 粘贴</strong>；粘贴的节点会出现在鼠标光标附近（2D 视图）或偏移固定距离（3D 视图），并自动归属到当前图层
@@ -2501,9 +2523,9 @@
     <div id="imgContextMenu"
         style="display:none; position:absolute; background:var(--panel-bg); backdrop-filter:blur(10px); border:1px solid var(--panel-border); border-radius:var(--panel-radius); padding:10px; z-index:9999; flex-direction:column; gap:8px; min-width:180px; box-shadow:var(--panel-shadow); color:var(--text-primary); font-size:12px;">
         <div style="display:flex; gap:4px;">
-            <button class="img-align-btn" data-align="left" title="左对齐">⬆ 左对齐</button>
-            <button class="img-align-btn" data-align="center" title="居中">⬆ 居中</button>
-            <button class="img-align-btn" data-align="right" title="右对齐">➡ 右对齐</button>
+            <button class="img-align-btn" data-align="left" title="左对齐">左对齐</button>
+            <button class="img-align-btn" data-align="center" title="居中">居中</button>
+            <button class="img-align-btn" data-align="right" title="右对齐">右对齐</button>
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
             <span>透明度</span>
@@ -2516,7 +2538,7 @@
         </div>
         <div style="display:flex; justify-content:center;">
             <button id="imgDeleteBtn"
-                style="background:#6a2c2c; color:white; border:none; padding:4px 12px; border-radius:10px; cursor:pointer;">🗑️
+                style="background:#6a2c2c; color:white; border:none; padding:4px 12px; border-radius:10px; cursor:pointer;">
                 删除</button>
         </div>
     </div>
@@ -2526,12 +2548,12 @@
         style="display:none; position:absolute; background:var(--panel-bg); backdrop-filter:blur(10px); border:1px solid var(--panel-border); border-radius:var(--panel-radius); padding:10px; z-index:9999; flex-direction:column; gap:8px; min-width:140px; box-shadow:var(--panel-shadow); color:var(--text-primary); font-size:12px;">
         <div style="display:flex; justify-content:center;">
             <button id="fileCiteBtn"
-                style="background:#2c6e7e; color:white; border:none; padding:4px 12px; border-radius:10px; cursor:pointer; font-size:12px;">📸
+                style="background:#2c6e7e; color:white; border:none; padding:4px 12px; border-radius:10px; cursor:pointer; font-size:12px;">
                 引用</button>
         </div>
         <div style="display:flex; justify-content:center;">
             <button id="fileOpenLocationBtn"
-                style="background:#2c4a5a; color:white; border:none; padding:4px 12px; border-radius:10px; cursor:pointer; font-size:12px;">📨
+                style="background:#2c4a5a; color:white; border:none; padding:4px 12px; border-radius:10px; cursor:pointer; font-size:12px;">
                 打开位置</button>
         </div>
     </div>
@@ -2544,9 +2566,9 @@
             <span class="layer-panel-drag-handle">⠿</span>
             <span class="layer-panel-title">图层管理</span>
             <div class="layer-panel-header-btns">
-                <button id="addLayerBtn" class="layer-header-btn">＋ 新建图层</button>
-                <button id="layerSpacingBtn" class="layer-header-btn layer-ghost-btn" title="3D 排列层间距">📏</button>
-                <button id="overviewLayersBtn" class="layer-header-btn layer-ghost-btn" title="图层总览">📑</button>
+                <button id="addLayerBtn" class="layer-header-btn">新建图层</button>
+                <button id="layerSpacingBtn" class="layer-header-btn layer-ghost-btn" title="3D 排列层间距">间距</button>
+                <button id="overviewLayersBtn" class="layer-header-btn layer-ghost-btn" title="图层总览">总览</button>
                 <button id="closeLayerModalBtn" class="layer-header-btn layer-close-btn" title="关闭">✕</button>
             </div>
         </div>
@@ -2556,16 +2578,16 @@
 
     <!-- 图层右键菜单 -->
     <div id="layerContextMenu" class="layer-context-menu">
-        <button id="renameLayerBtn" class="layer-menu-btn">✏️ 重命名</button>
-        <button id="addLayerBelowBtn" class="layer-menu-btn">➕ 在本图层下新建</button>
-        <button id="deleteLayerBtn" class="layer-menu-btn layer-delete-btn">🗑️ 删除</button>
+        <button id="renameLayerBtn" class="layer-menu-btn">重命名</button>
+        <button id="addLayerBelowBtn" class="layer-menu-btn">在本图层下新建</button>
+        <button id="deleteLayerBtn" class="layer-menu-btn layer-delete-btn">删除</button>
     </div>
 
     <!-- ==================== 图层总览（全屏3D层叠视图） ==================== -->
     <div id="layerOverview" class="layer-overview" style="display:none;">
         <div class="layer-overview-bg"></div>
         <div class="layer-overview-content">
-            <div class="layer-overview-title">📑 图层总览</div>
+            <div class="layer-overview-title">图层总览</div>
             <div class="layer-overview-hint">左键进入图层 · 右键更多操作 · <span class="layer-overview-esc">ESC 返回</span></div>
             <div class="layer-overview-cards" id="layerOverviewCards"></div>
         </div>
@@ -2577,8 +2599,8 @@
         <div class="dock-panel-header">
             <span class="dock-panel-title">快捷启动</span>
             <div class="dock-header-actions">
-                <button id="dockPanelPinBtn" class="dock-pin-btn" title="固定面板">📌</button>
-                <button id="dockPanelAddBtn" class="dock-panel-add-btn" title="添加外部程序">➕</button>
+                <button id="dockPanelPinBtn" class="dock-pin-btn" title="固定面板">固定</button>
+                <button id="dockPanelAddBtn" class="dock-panel-add-btn" title="添加外部程序">+</button>
             </div>
         </div>
         <div class="dock-panel-body">
@@ -2586,8 +2608,8 @@
             <!-- 应用库列 -->
             <div class="dock-app-column">
                 <div class="dock-app-header">
-                    <span class="dock-app-title">📦 应用库</span>
-                    <button id="dockAppAddBtn" class="dock-app-add-btn" title="从 GitHub 导入应用">➕</button>
+                    <span class="dock-app-title">应用库</span>
+                    <button id="dockAppAddBtn" class="dock-app-add-btn" title="从 GitHub 导入应用">+</button>
                 </div>
                 <div id="dockAppItems" class="dock-app-items"></div>
             </div>

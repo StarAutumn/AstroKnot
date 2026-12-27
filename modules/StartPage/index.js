@@ -133,13 +133,35 @@ export function toggleStartPage() {
     }
 }
 
+function countTreeNodes(tree) {
+    let count = 0;
+    function walk(node) {
+        if (!node) return;
+        if (node.id !== '__VIRTUAL_ROOT__') count++;
+        if (Array.isArray(node.children)) node.children.forEach(walk);
+    }
+    walk(tree);
+    return count;
+}
+
+function getProjectNodeCount(proj) {
+    if (appState.currentProjectId === proj.id && appState.methodsTree) {
+        return countTreeNodes(appState.methodsTree);
+    }
+    if (proj.data && proj.data.methodsTree) {
+        return countTreeNodes(proj.data.methodsTree);
+    }
+    if (typeof proj.nodeCount === 'number') return proj.nodeCount;
+    return null;
+}
+
 function renderRecentProjects() {
     const listContainer = document.getElementById('recentProjectsList');
     if (!listContainer) return;
     
     listContainer.innerHTML = '';
     
-    const projects = (appState.projects || []).filter(p => !p.hiddenFromList);
+    const projects = (appState.projects || []).filter(p => !p.hiddenFromList && p.kind !== 'folder');
     
     if (projects.length === 0) {
         listContainer.innerHTML = '<div class="start-page-empty">暂无项目，点击上方按钮创建新项目</div>';
@@ -148,25 +170,17 @@ function renderRecentProjects() {
     
     projects.forEach(proj => {
         const item = document.createElement('div');
-        item.className = 'recent-project-item';
+        item.className = 'recent-project-item' + (proj.archivePath ? ' archive-project' : '');
         
-        const meta = proj.folderPath 
-            ? proj.folderPath.split(/[\\/]/).pop()
-            : '未保存';
+        const nodeCount = getProjectNodeCount(proj);
+        const meta = (nodeCount !== null ? nodeCount : 0) + ' 个节点';
         
         item.innerHTML = `
             <div class="recent-project-info">
                 <div class="recent-project-name">${escapeHtml(proj.name)}</div>
-                <div class="recent-project-meta">${meta}</div>
+                <div class="recent-project-meta">${escapeHtml(meta)}</div>
             </div>
-            <button class="recent-project-open" data-project-id="${proj.id}">打开</button>
         `;
-        
-        const openBtn = item.querySelector('.recent-project-open');
-        openBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            openProject(proj.id);
-        });
         
         item.addEventListener('click', () => {
             openProject(proj.id);
@@ -200,7 +214,7 @@ function bindStartPageEvents() {
                     }
 
                     if (result.success) {
-                        applyLoadedData(result.data, result.folderName || 'knowledge_graph', result.folderPath, result.archivePath);
+                        applyLoadedData(result.data, result.folderName || 'knowledge_graph', result.folderPath, result.archivePath, result.embeddedProjects);
                         hideStartPage();
                         renderProjectList();
                         showToast('已加载：' + (result.folderName || 'knowledge_graph'));
@@ -237,7 +251,7 @@ function openProject(projectId) {
         window.api?.loadProjectFromFolder?.(proj.folderPath).then(result => {
             if (result && result.success) {
                 import('../module9_FileIO.js').then(({ applyLoadedData }) => {
-                    applyLoadedData(result.data, proj.name, proj.folderPath, result.archivePath);
+                    applyLoadedData(result.data, proj.name, proj.folderPath, result.archivePath, result.embeddedProjects);
                     hideStartPage();
                     renderProjectList();
                 });

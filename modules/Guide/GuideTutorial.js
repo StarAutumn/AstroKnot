@@ -13,7 +13,7 @@ const TUTORIAL_TREE = {
   children: [
     {
       id: 'guide_tut_root',
-      name: '📖 我的知识库',
+      name: '我的知识库',
       desc: '这是知识图谱的根节点，从这里开始构建你的知识体系',
       sizeScale: 1.3,
       ringSpeedFactor: 1.0,
@@ -21,7 +21,7 @@ const TUTORIAL_TREE = {
       children: [
         {
           id: 'guide_tut_life',
-          name: '🏠 日常生活',
+          name: '日常生活',
           desc: '',
           sizeScale: 1.0,
           ringSpeedFactor: 1.0,
@@ -29,7 +29,7 @@ const TUTORIAL_TREE = {
           children: [
             {
               id: 'guide_tut_cook',
-              name: '🍳 烹饪食谱',
+              name: '烹饪食谱',
               desc: '',
               sizeScale: 1.0,
               ringSpeedFactor: 1.0,
@@ -38,7 +38,7 @@ const TUTORIAL_TREE = {
             },
             {
               id: 'guide_tut_sport',
-              name: '🏃 运动健身',
+              name: '运动健身',
               desc: '',
               sizeScale: 1.0,
               ringSpeedFactor: 1.0,
@@ -49,7 +49,7 @@ const TUTORIAL_TREE = {
         },
         {
           id: 'guide_tut_tech',
-          name: '💻 技术学习',
+          name: '技术学习',
           desc: '',
           sizeScale: 1.0,
           ringSpeedFactor: 1.0,
@@ -75,7 +75,7 @@ const TUTORIAL_TREE = {
             },
             {
               id: 'guide_tut_ai',
-              name: '🤖 AI 人工智能',
+              name: 'AI 人工智能',
               desc: '',
               sizeScale: 1.0,
               ringSpeedFactor: 1.0,
@@ -86,7 +86,7 @@ const TUTORIAL_TREE = {
         },
         {
           id: 'guide_tut_read',
-          name: '📚 读书笔记',
+          name: '读书笔记',
           desc: '',
           sizeScale: 1.0,
           ringSpeedFactor: 1.0,

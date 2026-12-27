@@ -207,11 +207,6 @@ export async function renderDocumentContent(item, imgData) {
   let header = document.createElement('div');
   header.style.cssText = 'display:flex;align-items:center;gap:6px;padding:4px 8px;background:rgba(0,0,0,0.3);flex-shrink:0;min-height:28px;';
 
-  let typeIcon = imgData.docType === 'pdf' ? '\u{1F4C4}' : '\u{1F4DD}';
-  let icon = document.createElement('span');
-  icon.style.cssText = 'font-size:13px;';
-  icon.textContent = typeIcon;
-
   let nameEl = document.createElement('span');
   nameEl.style.cssText = 'color:#ccc;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;';
   nameEl.textContent = imgData.fileName || '文档';
@@ -245,7 +240,6 @@ export async function renderDocumentContent(item, imgData) {
     rerenderDoc(contentArea, imgData);
   });
 
-  header.appendChild(icon);
   header.appendChild(nameEl);
   header.appendChild(zoomOut);
   header.appendChild(zoomLabel);

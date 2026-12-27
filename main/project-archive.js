@@ -132,6 +132,34 @@ async function packProjectFolderToArchive(folderPath, archivePath) {
 }
 
 /**
+ * 从 .astroknot 单文件容器读取 project.json（不落盘解包）
+ * 返回解析后的项目核心数据；无效或读取失败返回 null
+ */
+async function readArchiveProjectJson(archivePath) {
+  try {
+    const abs = path.resolve(archivePath);
+    if (!fs.existsSync(abs)) return null;
+    const buf = fs.readFileSync(abs);
+    const zip = await JSZip.loadAsync(buf);
+    // 优先取层级最浅的 project.json（兼容 zip 内带一层顶层目录的情况）
+    let best = null;
+    for (const [rawName, entry] of Object.entries(zip.files)) {
+      if (entry.dir) continue;
+      const rel = String(rawName || '').replace(/\\/g, '/').replace(/^\/+/, '');
+      if (rel === 'project.json' || rel.endsWith('/project.json')) {
+        const depth = rel.split('/').length;
+        if (!best || depth < best.depth) best = { depth, entry };
+      }
+    }
+    if (!best) return null;
+    const text = await best.entry.async('string');
+    return JSON.parse(text);
+  } catch (_) {
+    return null;
+  }
+}
+
+/**
  * 解包 .astroknot 到工作区缓存目录，写入来源标记，返回项目文件夹路径
  * （zip 内容可能带一层顶层目录，自动定位 project.json 所在目录）
  */
@@ -241,6 +269,7 @@ module.exports = {
   isArchiveFile,
   getArchiveWorkspaceDir,
   readArchiveMarker,
+  readArchiveProjectJson,
   isArchiveBackedFolder,
   packProjectFolderToArchive,
   extractArchiveToWorkspace,

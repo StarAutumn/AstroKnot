@@ -8,41 +8,41 @@ import { openChartEditor } from './overlay-chart-editor.js';
 // ── 图表类型定义 ──
 export const CHART_TYPES = {
   // 柱状图系列
-  bar:            { label: '柱状图',     icon: '📊', group: '柱状图' },
-  barStack:       { label: '堆叠柱状图', icon: '📊', group: '柱状图' },
-  barHorizontal:  { label: '条形图',     icon: '📊', group: '柱状图' },
-  barWaterfall:   { label: '瀑布图',     icon: '📊', group: '柱状图' },
-  barPictorial:   { label: '象形柱图',   icon: '📊', group: '柱状图' },
+  bar:            { label: '柱状图',     group: '柱状图' },
+  barStack:       { label: '堆叠柱状图', group: '柱状图' },
+  barHorizontal:  { label: '条形图',     group: '柱状图' },
+  barWaterfall:   { label: '瀑布图',     group: '柱状图' },
+  barPictorial:   { label: '象形柱图',   group: '柱状图' },
   // 折线图系列
-  line:           { label: '折线图',     icon: '📈', group: '折线图' },
-  lineStack:      { label: '堆叠折线图', icon: '📈', group: '折线图' },
-  lineArea:       { label: '面积图',     icon: '📈', group: '折线图' },
-  lineAreaStack:  { label: '堆叠面积图', icon: '📈', group: '折线图' },
+  line:           { label: '折线图',     group: '折线图' },
+  lineStack:      { label: '堆叠折线图', group: '折线图' },
+  lineArea:       { label: '面积图',     group: '折线图' },
+  lineAreaStack:  { label: '堆叠面积图', group: '折线图' },
   // 饼图系列
-  pie:            { label: '饼状图',     icon: '🥧', group: '饼图' },
-  pieDoughnut:    { label: '环形图',     icon: '🍩', group: '饼图' },
-  pieRose:        { label: '南丁格尔玫瑰图', icon: '🌹', group: '饼图' },
-  pieRoseDoughnut:{ label: '南丁格尔环形图', icon: '🌹', group: '饼图' },
-  sunburst:       { label: '旭日图',     icon: '☀️', group: '饼图' },
+  pie:            { label: '饼状图',     group: '饼图' },
+  pieDoughnut:    { label: '环形图',     group: '饼图' },
+  pieRose:        { label: '南丁格尔玫瑰图', group: '饼图' },
+  pieRoseDoughnut:{ label: '南丁格尔环形图', group: '饼图' },
+  sunburst:       { label: '旭日图',     group: '饼图' },
   // 散点/气泡
-  scatter:        { label: '散点图',     icon: '⚬', group: '散点' },
-  effectScatter:  { label: '涟漪散点图', icon: '💫', group: '散点' },
-  bubble:         { label: '气泡图',     icon: '⚪', group: '散点' },
+  scatter:        { label: '散点图',     group: '散点' },
+  effectScatter:  { label: '涟漪散点图', group: '散点' },
+  bubble:         { label: '气泡图',     group: '散点' },
   // 雷达
-  radar:          { label: '雷达图',     icon: '🕸', group: '雷达' },
-  radarArea:      { label: '填充雷达图', icon: '🕸', group: '雷达' },
+  radar:          { label: '雷达图',     group: '雷达' },
+  radarArea:      { label: '填充雷达图', group: '雷达' },
   // 其他
-  funnel:         { label: '漏斗图',     icon: '🔻', group: '其他' },
-  gauge:          { label: '仪表盘',     icon: '🕐', group: '其他' },
-  treemap:        { label: '矩形树图',   icon: '🧩', group: '其他' },
-  heatmap:        { label: '热力图',     icon: '🌡', group: '其他' },
-  boxplot:        { label: '箱线图',     icon: '📦', group: '其他' },
-  candlestick:    { label: 'K线图',      icon: '💹', group: '其他' },
-  sankey:         { label: '桑基图',     icon: '🔀', group: '其他' },
-  parallel:       { label: '平行坐标图', icon: '||', group: '其他' },
-  themeRiver:     { label: '主题河流图', icon: '〰️', group: '其他' },
-  graph:          { label: '关系图',     icon: '🕸️', group: '其他' },
-  tree:           { label: '树图',       icon: '🌳', group: '其他' }
+  funnel:         { label: '漏斗图',     group: '其他' },
+  gauge:          { label: '仪表盘',     group: '其他' },
+  treemap:        { label: '矩形树图',   group: '其他' },
+  heatmap:        { label: '热力图',     group: '其他' },
+  boxplot:        { label: '箱线图',     group: '其他' },
+  candlestick:    { label: 'K线图',      group: '其他' },
+  sankey:         { label: '桑基图',     group: '其他' },
+  parallel:       { label: '平行坐标图', group: '其他' },
+  themeRiver:     { label: '主题河流图', group: '其他' },
+  graph:          { label: '关系图',     group: '其他' },
+  tree:           { label: '树图',       group: '其他' }
 };
 
 // ── 颜色主题定义 ──
@@ -838,7 +838,7 @@ export function updateChartContent(item, imgData) {
   // 标题栏文字
   if (holder.titleEl) {
     let typeLabel = CHART_TYPES[imgData.chartType] ? CHART_TYPES[imgData.chartType].label : '图表';
-    let linkIndicator = imgData.sourceExcelId ? '🔗 ' : '';
+    let linkIndicator = imgData.sourceExcelId ? '关联表格 · ' : '';
     holder.titleEl.textContent = linkIndicator + (imgData.chartTitle || typeLabel);
   }
 
@@ -869,25 +869,21 @@ export function renderChartContent(item, imgData) {
     'height:28px;background:#16213e;display:flex;align-items:center;padding:0 8px;' +
     'border-bottom:1px solid #2c6e7e;font-size:12px;color:#aef0ff;gap:6px;flex-shrink:0;';
 
-  let icon = document.createElement('span');
-  icon.innerHTML = '&#128202;';
-
   let title = document.createElement('span');
   let typeLabel = CHART_TYPES[imgData.chartType] ? CHART_TYPES[imgData.chartType].label : '图表';
-  let linkIndicator = imgData.sourceExcelId ? '🔗 ' : '';
+  let linkIndicator = imgData.sourceExcelId ? '关联表格 · ' : '';
   title.textContent = linkIndicator + (imgData.chartTitle || typeLabel);
   title.style.cssText = 'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
 
   let editBtn = document.createElement('span');
-  editBtn.innerHTML = '&#9998;';
-  editBtn.style.cssText = 'cursor:pointer;font-size:13px;opacity:0.7;';
+  editBtn.textContent = '编辑';
+  editBtn.style.cssText = 'cursor:pointer;font-size:12px;opacity:0.7;';
   editBtn.addEventListener('mousedown', function (e) { e.stopPropagation(); });
   editBtn.addEventListener('click', function (e) {
     e.stopPropagation();
     openChartEditor(imgData);
   });
 
-  titleBar.appendChild(icon);
   titleBar.appendChild(title);
   titleBar.appendChild(editBtn);
 

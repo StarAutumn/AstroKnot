@@ -166,7 +166,7 @@ export function bindAudioEditorEvents() {
     var vol = isMuted ? 0 : volumeSlider.value / 100;
     if (masterGain) masterGain.gain.value = vol;
     else if (wavesurferInstance) wavesurferInstance.setVolume(vol);
-    volIcon.innerHTML = isMuted ? '&#128263;' : '&#128264;';
+    volIcon.textContent = isMuted ? '静音' : '音量';
   });
 
   volumeSlider.addEventListener('input', function () {

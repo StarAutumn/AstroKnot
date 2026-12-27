@@ -58,7 +58,7 @@ export function draw() {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   const proj = appState.projects.find(p => p.id === appState.currentProjectId);
-  const projectName = proj ? proj.name : '🧬 我的知识网络';
+  const projectName = proj ? proj.name : '我的知识网络';
   ctx.fillStyle = '#5a8a9a';
   ctx.font = '14px system-ui, sans-serif';
   ctx.textAlign = 'left';

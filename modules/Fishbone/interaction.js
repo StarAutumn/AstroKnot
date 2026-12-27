@@ -308,7 +308,7 @@ function _onPointerUp(e) {
         addFishboneNodeWithHistory(hit, b, seed);
         cancelFishboneNodeCreateMode();
       } else {
-        showToast('🌿 拖拽距离太短，未创建节点', 1600);
+        showToast('拖拽距离太短，未创建节点', 1600);
       }
     } else if (ok) {
       addFishboneBranchWithHistory(hit, b, seed);   // 分支模式：保留模式，可连续画

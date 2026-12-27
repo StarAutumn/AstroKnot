@@ -341,7 +341,7 @@ export function initCKEditor() {
             'style="display:inline-flex;align-items:center;gap:0.5em;padding:0.4em 0.8em;' +
             'background:linear-gradient(135deg,#2c6e7e,#1a3a44);color:#fff!important;border-radius:1em;font-size:0.875em;' +
             'text-decoration:none;border:1px solid rgba(0,255,255,0.3);margin:0.25em;cursor:pointer;">' +
-            '🔗 ' + url +
+            url +
             '</span>\u200B';
           editor.insertContent(urlLinkHtml);
 
@@ -349,7 +349,7 @@ export function initCKEditor() {
             if (!title) return;
             let spans = editor.dom.select('span.url-link-btn[data-href="' + url + '"]');
             spans.forEach(function (sp) {
-              sp.textContent = '🔗 ' + title;
+              sp.textContent = title;
             });
           });
         } else if (urls && urls.length > 0) {
@@ -363,14 +363,14 @@ export function initCKEditor() {
               'style="display:inline-flex;align-items:center;gap:0.5em;padding:0.4em 0.8em;' +
               'background:linear-gradient(135deg,#2c6e7e,#1a3a44);color:#fff!important;border-radius:1em;font-size:0.875em;' +
               'text-decoration:none;border:1px solid rgba(0,255,255,0.3);margin:0.25em;cursor:pointer;">' +
-              '🔗 ' + url +
+              url +
               '</span>\u200B';
             processed = processed.split(url).join(urlLinkHtml);
             fetchPageTitle(url).then(function (title) {
               if (!title) return;
               let spans = editor.dom.select('span.url-link-btn[data-href="' + url + '"]');
               spans.forEach(function (sp) {
-                sp.textContent = '🔗 ' + title;
+                sp.textContent = title;
               });
             });
           });
@@ -585,9 +585,9 @@ export function initRichEditor() {
     const popup = document.createElement('div');
     popup.id = 'exportPopup';
     popup.innerHTML =
-      '<div class="export-popup-item" data-type="word">\uD83D\uDCC4 导出 Word</div>' +
-      '<div class="export-popup-item" data-type="pdf">\uD83D\uDDA8\uFE0F 导出 PDF</div>' +
-      '<div class="export-popup-item" data-type="html">\uD83C\uDF10 导出 HTML</div>';
+      '<div class="export-popup-item" data-type="word">导出 Word</div>' +
+      '<div class="export-popup-item" data-type="pdf">导出 PDF</div>' +
+      '<div class="export-popup-item" data-type="html">导出 HTML</div>';
     popup.style.cssText =
       'position:fixed;z-index:10020;background:#0d1f2b;border:1px solid #2c6e7e;border-radius:8px;' +
       'padding:4px 0;min-width:150px;box-shadow:0 4px 20px rgba(0,0,0,0.7);overflow:hidden;';

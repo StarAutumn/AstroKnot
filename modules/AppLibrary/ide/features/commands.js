@@ -17,32 +17,32 @@ export class SandboxCommands {
 
   init() {
     this._commandList = [
-      { icon: '💾', label: '保存', shortcut: 'Ctrl+S', action: 'save' },
-      { icon: '📤', label: '导出为 HTML', action: 'export' },
-      { icon: '📜', label: '本地历史记录', action: 'history' },
-      { icon: '🔍', label: '全局搜索', shortcut: 'Ctrl+Shift+F', action: 'search' },
-      { icon: '📋', label: '切换控制台', shortcut: 'Ctrl+`', action: 'toggleConsole' },
-      { icon: '🖥️', label: '新建终端', shortcut: 'Ctrl+Shift+`', action: 'newTerminal' },
-      { icon: '⬛', label: '切换终端', shortcut: 'Ctrl+`', action: 'toggleTerminal' },
-      { icon: '☠️', label: '关闭所有终端', action: 'killAllTerminals' },
-      { icon: '🗺️', label: '切换缩略图', action: 'toggleMinimap' },
-      { icon: '⚡', label: '切换自动运行', action: 'toggleAutoRun' },
-      { icon: '◫', label: '分屏编辑', action: 'toggleSplit' },
-      { icon: '⚙️', label: '设置', action: 'settings' },
-      { icon: '↩️', label: '撤销', shortcut: 'Ctrl+Z', action: 'undo' },
-      { icon: '↪️', label: '重做', shortcut: 'Ctrl+Y', action: 'redo' },
-      { icon: '🔧', label: '格式化文档', shortcut: 'Shift+Alt+F', action: 'format' },
-      { icon: '📄', label: '转到文件', shortcut: 'Ctrl+P', action: 'quickOpen' },
-      { icon: '🔖', label: '切换书签', shortcut: 'Ctrl+F2', action: 'toggleBookmark' },
-      { icon: '🔖', label: '下一个书签', shortcut: 'F2', action: 'nextBookmark' },
-      { icon: '🔖', label: '上一个书签', shortcut: 'Shift+F2', action: 'prevBookmark' },
-      { icon: '🔖', label: '清除所有书签', action: 'clearBookmarks' },
-      { icon: '▶️', label: '运行预览', shortcut: 'Ctrl+Enter', action: 'runPreview' },
-      { icon: '⛶', label: '全屏预览', action: 'fullscreenPreview' },
-      { icon: '👁️', label: '显示预览', action: 'showPreview' },
-      { icon: '🔍', label: '放大字体', shortcut: 'Ctrl+=', action: 'zoomIn' },
-      { icon: '🔍', label: '缩小字体', shortcut: 'Ctrl+-', action: 'zoomOut' },
-      { icon: '🔍', label: '重置字体大小', shortcut: 'Ctrl+0', action: 'zoomReset' },
+      { label: '保存', shortcut: 'Ctrl+S', action: 'save' },
+      { label: '导出为 HTML', action: 'export' },
+      { label: '本地历史记录', action: 'history' },
+      { label: '全局搜索', shortcut: 'Ctrl+Shift+F', action: 'search' },
+      { label: '切换控制台', shortcut: 'Ctrl+`', action: 'toggleConsole' },
+      { label: '新建终端', shortcut: 'Ctrl+Shift+`', action: 'newTerminal' },
+      { label: '切换终端', shortcut: 'Ctrl+`', action: 'toggleTerminal' },
+      { label: '关闭所有终端', action: 'killAllTerminals' },
+      { label: '切换缩略图', action: 'toggleMinimap' },
+      { label: '切换自动运行', action: 'toggleAutoRun' },
+      { label: '分屏编辑', action: 'toggleSplit' },
+      { label: '设置', action: 'settings' },
+      { label: '撤销', shortcut: 'Ctrl+Z', action: 'undo' },
+      { label: '重做', shortcut: 'Ctrl+Y', action: 'redo' },
+      { label: '格式化文档', shortcut: 'Shift+Alt+F', action: 'format' },
+      { label: '转到文件', shortcut: 'Ctrl+P', action: 'quickOpen' },
+      { label: '切换书签', shortcut: 'Ctrl+F2', action: 'toggleBookmark' },
+      { label: '下一个书签', shortcut: 'F2', action: 'nextBookmark' },
+      { label: '上一个书签', shortcut: 'Shift+F2', action: 'prevBookmark' },
+      { label: '清除所有书签', action: 'clearBookmarks' },
+      { label: '运行预览', shortcut: 'Ctrl+Enter', action: 'runPreview' },
+      { label: '全屏预览', action: 'fullscreenPreview' },
+      { label: '显示预览', action: 'showPreview' },
+      { label: '放大字体', shortcut: 'Ctrl+=', action: 'zoomIn' },
+      { label: '缩小字体', shortcut: 'Ctrl+-', action: 'zoomOut' },
+      { label: '重置字体大小', shortcut: 'Ctrl+0', action: 'zoomReset' },
     ];
 
     this._initEvents();
@@ -129,7 +129,7 @@ export class SandboxCommands {
     filtered.forEach((cmd, i) => {
       const item = document.createElement('div');
       item.className = 'sandbox-command-item' + (i === this._commandSelectedIdx ? ' selected' : '');
-      item.innerHTML = `<span class="cmd-icon">${cmd.icon}</span><span class="cmd-label">${cmd.label}</span>${cmd.shortcut ? '<span class="cmd-shortcut">' + cmd.shortcut + '</span>' : ''}`;
+      item.innerHTML = `<span class="cmd-label">${cmd.label}</span>${cmd.shortcut ? '<span class="cmd-shortcut">' + cmd.shortcut + '</span>' : ''}`;
       item.addEventListener('click', () => {
         this._commandSelectedIdx = i;
         this._executeSelectedCommand();

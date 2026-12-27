@@ -64,7 +64,7 @@ export function bindAlignButtons() {
     const groupName = parentNode.name + ' 分组';
     const groupId = 'G' + Date.now() + Math.floor(Math.random() * 10000);
     while (appState.nodeMap.has(groupId)) groupId = 'G' + Date.now() + Math.floor(Math.random() * 10000);
-    const groupNode = { id: groupId, name: groupName, desc: '📁 分组节点', children: [], sizeScale: 2.0, ringSpeedFactor: 1.0, fixedColor: null };
+    const groupNode = { id: groupId, name: groupName, desc: '分组节点', children: [], sizeScale: 2.0, ringSpeedFactor: 1.0, fixedColor: null };
     appState.nodeMap.set(groupId, groupNode);
     if (!parentNode.children) parentNode.children = [];
     parentNode.children.push(groupNode);

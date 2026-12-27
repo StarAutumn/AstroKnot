@@ -34,14 +34,14 @@ function showMultiSelectContextMenu(x, y) {
 
   let items = [
     { label: '━━ 多选操作 (' + selItems.length + ' 项) ━━', action: null, separator: true },
-    { label: '📦 合并为一张图片', action: function () { mergeSelectedItems(); } },
+    { label: '合并为一张图片', action: function () { mergeSelectedItems(); } },
     { label: '━━ 排列对齐 ━━', action: null, separator: true },
-    { label: '⬅ 左对齐', action: function () { alignItems('left'); } },
-    { label: '➡ 右对齐', action: function () { alignItems('right'); } },
+    { label: '左对齐', action: function () { alignItems('left'); } },
+    { label: '右对齐', action: function () { alignItems('right'); } },
     { label: '↔ 水平居中', action: function () { alignItems('hcenter'); } },
     { label: '⇔ 等距水平排列', action: function () { alignItems('hdistribute'); } },
-    { label: '⬆ 上对齐', action: function () { alignItems('top'); } },
-    { label: '⬇ 下对齐', action: function () { alignItems('bottom'); } },
+    { label: '上对齐', action: function () { alignItems('top'); } },
+    { label: '下对齐', action: function () { alignItems('bottom'); } },
     { label: '⇕ 等距竖直排列', action: function () { alignItems('vdistribute'); } }
   ];
 
@@ -50,7 +50,7 @@ function showMultiSelectContextMenu(x, y) {
     { label: '置于顶层', action: function () { multiLayerAction('front'); } },
     { label: '置于底层', action: function () { multiLayerAction('back'); } },
     { label: '━━ 删除 ━━', action: null, separator: true },
-    { label: '🗑 批量删除', action: function () { deleteMultiSelected(); } }
+    { label: '批量删除', action: function () { deleteMultiSelected(); } }
   ]);
 
   items.forEach(function (item) {
@@ -257,12 +257,12 @@ function getContextMenuItems(imgData) {
   if (type === 'image') {
     items = [
       { label: '━━ 编辑图片 ━━', action: null, separator: true },
-      { label: '🎨 高级编辑', action: function () { openAdvancedEditor(imgData); } },
-      { label: '✂ 裁剪', action: function () { openCropEditor(imgData); } },
+      { label: '高级编辑', action: function () { openAdvancedEditor(imgData); } },
+      { label: '裁剪', action: function () { openCropEditor(imgData); } },
       { label: '↻ 旋转 90°', action: function () { rotateImage(imgData, 90); } },
       { label: '⇔ 水平翻转', action: function () { flipImage(imgData, 'h'); } },
       { label: '⇕ 垂直翻转', action: function () { flipImage(imgData, 'v'); } },
-      { label: '⚙ 调整参数', action: function () { openAdjustEditor(imgData); } },
+      { label: '调整参数', action: function () { openAdjustEditor(imgData); } },
       { label: '━━ 图层顺序 ━━', action: null, separator: true }
     ].concat(layerItems).concat([
       { label: '━━ 删除 ━━', action: null, separator: true },
@@ -281,7 +281,7 @@ function getContextMenuItems(imgData) {
   } else if (type === 'textbox') {
     items = [
       { label: '━━ 文字编辑 ━━', action: null, separator: true },
-      { label: '✎ 编辑文字', action: function () { enterTextBoxEdit(imgData); } },
+      { label: '编辑文字', action: function () { enterTextBoxEdit(imgData); } },
       { label: '━━ 图层顺序 ━━', action: null, separator: true }
     ].concat(layerItems).concat([
       { label: '━━ 删除 ━━', action: null, separator: true },
@@ -290,7 +290,7 @@ function getContextMenuItems(imgData) {
   } else if (type === 'video') {
     items = [
       { label: '━━ 视频编辑 ━━', action: null, separator: true },
-      { label: '🎬 打开编辑器', action: function () { openVideoEditor(imgData); } },
+      { label: '打开编辑器', action: function () { openVideoEditor(imgData); } },
       { label: '━━ 视频播放 ━━', action: null, separator: true },
       { label: imgData.loop ? '✓ 循环播放' : '○ 循环播放', action: function () { imgData.loop = !imgData.loop; renderAll(); } },
       { label: imgData.muted ? '✓ 静音' : '○ 静音', action: function () { imgData.muted = !imgData.muted; renderAll(); } },
@@ -302,7 +302,7 @@ function getContextMenuItems(imgData) {
   } else if (type === 'audio') {
     items = [
       { label: '━━ 音频编辑 ━━', action: null, separator: true },
-      { label: '🎵 打开编辑器', action: function () { openAudioEditor(imgData); } },
+      { label: '打开编辑器', action: function () { openAudioEditor(imgData); } },
       { label: '━━ 音频播放 ━━', action: null, separator: true },
       { label: imgData.loop ? '✓ 循环播放' : '○ 循环播放', action: function () { imgData.loop = !imgData.loop; renderAll(); } },
       { label: imgData.muted ? '✓ 静音' : '○ 静音', action: function () { imgData.muted = !imgData.muted; renderAll(); } },
@@ -314,7 +314,7 @@ function getContextMenuItems(imgData) {
   } else if (type === 'excel') {
     items = [
       { label: '━━ 表格编辑 ━━', action: null, separator: true },
-      { label: '📊 打开编辑器', action: function () { openExcelEditor(imgData); } },
+      { label: '打开编辑器', action: function () { openExcelEditor(imgData); } },
       { label: '━━ 图层顺序 ━━', action: null, separator: true }
     ].concat(layerItems).concat([
       { label: '━━ 删除 ━━', action: null, separator: true },
@@ -323,7 +323,7 @@ function getContextMenuItems(imgData) {
   } else if (type === 'chart') {
     items = [
       { label: '━━ 图表编辑 ━━', action: null, separator: true },
-      { label: '📊 打开编辑器', action: function () { openChartEditor(imgData); } },
+      { label: '打开编辑器', action: function () { openChartEditor(imgData); } },
       { label: '━━ 图表类型 ━━', action: null, separator: true },
       { label: '柱状图', action: function () { imgData.chartType = 'bar'; renderAll(); } },
       { label: '堆叠柱状图', action: function () { imgData.chartType = 'barStack'; renderAll(); } },

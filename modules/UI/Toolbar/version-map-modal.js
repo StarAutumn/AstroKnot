@@ -22,7 +22,7 @@ export function initVersionMapModal() {
     popup.innerHTML = `
   <div class="rich-modal-content versionmap-modal-content" style="width:720px;height:480px;min-width:420px;min-height:320px;">
     <div class="rich-modal-header" style="cursor:default;">
-      <h2>\uD83D\uDD70\uFE0F \u7248\u672C\u65F6\u95F4\u7EBF</h2>
+      <h2>\u7248\u672C\u65F6\u95F4\u7EBF</h2>
       <div class="caption-buttons">
         <button class="caption-btn versionmap-min-btn" title="\u6700\u5C0F\u5316">
           <svg viewBox="0 0 10 10"><line x1="2" y1="5" x2="8" y2="5"/></svg>
@@ -42,10 +42,7 @@ export function initVersionMapModal() {
       </div>
       <div id="versionMapSVG" style="flex:1;min-height:180px;border:1px solid var(--divider);border-radius:8px;background:rgba(0,0,0,0.15);overflow:hidden;position:relative;">
       </div>
-      <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;">
-        <div style="font-size:11px;color:var(--text-secondary);line-height:1.5;">
-          \u70B9\u51FB\u7AD9\u70B9\u53EF\u56DE\u5230\u8BE5\u7248\u672C \u00B7 \u4FDD\u5B58\u9879\u76EE\u65F6\u81EA\u52A8\u4EA7\u751F\u65B0\u7AD9\u70B9 \u00B7 \u5728\u5386\u53F2\u7AD9\u7F16\u8F91\u540E\u4FDD\u5B58\u4F1A\u81EA\u52A8\u4EA7\u751F\u65B0\u5206\u652F
-        </div>
+      <div style="display:flex;gap:8px;align-items:center;justify-content:flex-end;">
         <span id="vmStatusText" style="font-size:10px;color:var(--text-secondary);flex-shrink:0;">\u52A0\u8F7D\u4E2D...</span>
       </div>
     </div>
@@ -102,7 +99,6 @@ export function initVersionMapModal() {
         mc.style.border = '';
       }
       if (window.Taskbar) window.Taskbar.addOrUpdateEditor('versionmap', {
-        icon: '🕐',
         label: '版本时间线',
         active: true,
         activate: function () {

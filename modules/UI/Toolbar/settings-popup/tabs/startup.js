@@ -11,7 +11,7 @@ import { saveSettingsToStorage } from '../../../Theme.js';
 
 export const startupPanelHtml = `  <div class="settings-tab-panel" data-panel="startup" style="display:none; padding:8px 16px 14px;">
   <div style="margin-top: 12px;">
-    <div style="font-size:12px; color:var(--text-secondary); margin-bottom:10px;">\uD83D\uDE80 \u542F\u52A8\u9ED8\u8BA4\u89C6\u56FE</div>
+    <div style="font-size:12px; color:var(--text-secondary); margin-bottom:10px;">\u542F\u52A8\u9ED8\u8BA4\u89C6\u56FE</div>
     <style>
       #startupModeSelect option, #startupWindowModeSelect option, #uiModeSelect option { background:var(--panel-bg); color:var(--accent-light) !important; }
     </style>
@@ -22,20 +22,20 @@ export const startupPanelHtml = `  <div class="settings-tab-panel" data-panel="s
     </select>
   </div>
   <div style="margin-top: 6px; padding-top: 6px;">
-    <div style="font-size:11px; color:var(--text-secondary); margin-bottom:6px;">\uD83D\uDDA5\uFE0F \u9ED8\u8BA4\u89C6\u56FE</div>
+    <div style="font-size:11px; color:var(--text-secondary); margin-bottom:6px;">\u9ED8\u8BA4\u89C6\u56FE</div>
     <select id="startupWindowModeSelect" style="width:100%; background:transparent; color:var(--accent-light); height:26px; font-size:11px; border:1px solid var(--divider); border-radius:4px; padding:0 6px; cursor:pointer; outline:none;">
       <option value="windowed">\u7A97\u53E3\u5316</option>
       <option value="fullscreen">\u5168\u5C4F</option>
     </select>
   </div>
   <div style="margin-top: 12px; padding-top: 12px; border-top:1px solid var(--divider);">
-    <div style="font-size:12px; color:var(--text-secondary); margin-bottom:10px;">\uD83C\uDF20 \u5F00\u59CB\u9875\u9762\u80CC\u666F</div>
+    <div style="font-size:12px; color:var(--text-secondary); margin-bottom:10px;">\u5F00\u59CB\u9875\u9762\u80CC\u666F</div>
     <style>
       #startPageBackgroundSelect option { background:var(--panel-bg); color:var(--accent-light) !important; }
     </style>
     <select id="startPageBackgroundSelect" style="width:100%; background:transparent; color:var(--accent-light); height:26px; font-size:12px; border:1px solid var(--divider); border-radius:4px; padding:0 6px; cursor:pointer; outline:none;">
-      <option value="ribbon">\uD83C\uDF08 \u7011\u5E03\u5149\u5E26</option>
-      <option value="custom">\uD83D\uDDBC\uFE0F \u672C\u5730\u56FE\u7247/\u52A8\u56FE</option>
+      <option value="ribbon">\u7011\u5E03\u5149\u5E26</option>
+      <option value="custom">\u672C\u5730\u56FE\u7247/\u52A8\u56FE</option>
     </select>
     <div id="customBgRow" style="display:none; margin-top:8px; gap:6px; align-items:center;">
       <input type="text" id="customBgPathInput" style="flex:1; background:var(--panel-bg); color:var(--accent-light); height:26px; font-size:11px; border:1px solid var(--divider); border-radius:4px; padding:0 8px; outline:none;" placeholder="未选择图片" readonly>
@@ -43,22 +43,22 @@ export const startupPanelHtml = `  <div class="settings-tab-panel" data-panel="s
     </div>
   </div>
   <div style="margin-top: 12px; padding-top: 12px; border-top:1px solid var(--divider);">
-    <div style="font-size:12px; color:var(--text-secondary); margin-bottom:10px;">\uD83D\uDDA5\uFE0F \u5E94\u7528\u680F\u5E03\u5C40</div>
+    <div style="font-size:12px; color:var(--text-secondary); margin-bottom:10px;">\u5E94\u7528\u680F\u5E03\u5C40</div>
     <style>
       #dockLayoutModeSelect option { background:var(--panel-bg); color:var(--accent-light) !important; }
     </style>
     <select id="dockLayoutModeSelect" style="width:100%; background:transparent; color:var(--accent-light); height:26px; font-size:12px; border:1px solid var(--divider); border-radius:4px; padding:0 6px; cursor:pointer; outline:none;">
-      <option value="sidebar">\uD83D\uDCC2 \u4FA7\u8FB9\u680F\u5217\u8868</option>
-      <option value="desktop">\uD83D\uDDA5\uFE0F Windows \u684C\u9762\u56FE\u6807</option>
+      <option value="sidebar">\u4FA7\u8FB9\u680F\u5217\u8868</option>
+      <option value="desktop">Windows \u684C\u9762\u56FE\u6807</option>
     </select>
     <div id="dockGridModeRow" style="margin-top:10px; display:none;">
       <style>
         #dockGridModeSelect option { background:var(--panel-bg); color:var(--accent-light) !important; }
       </style>
-      <div style="font-size:12px; color:var(--text-secondary); margin-bottom:6px;">\uD83D\uDCE0 \u684C\u9762\u56FE\u6807\u6392\u5217</div>
+      <div style="font-size:12px; color:var(--text-secondary); margin-bottom:6px;">\u684C\u9762\u56FE\u6807\u6392\u5217</div>
       <select id="dockGridModeSelect" style="width:100%; background:transparent; color:var(--accent-light); height:26px; font-size:12px; border:1px solid var(--divider); border-radius:4px; padding:0 6px; cursor:pointer; outline:none;">
-        <option value="free">\uD83C\uDD4F \u81EA\u7531\u5E03\u5C40</option>
-        <option value="grid">\uD83D\uDD32 \u7F51\u683C\u5E03\u5C40</option>
+        <option value="free">\u81EA\u7531\u5E03\u5C40</option>
+        <option value="grid">\u7F51\u683C\u5E03\u5C40</option>
       </select>
       <div style="font-size:10px; color:var(--text-secondary); margin-top:6px; line-height:1.4;">
         \u7F51\u683C\u5E03\u5C40\u65F6\u56FE\u6807\u81EA\u7531\u6392\u5217\u5230\u683C\u5B50\u4E2D\u5FC3\uFF0C\u6392\u52A8\u4E00\u4E2A\u683C\u5B50\u79FB\u5230\u4E00\u4E2A\u683C\u5B50\u3002

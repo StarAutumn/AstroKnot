@@ -306,7 +306,7 @@ export function drawSidebar2D(s) {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   const proj = appState.projects.find(p => p.id === appState.currentProjectId);
-  const projectName = proj ? proj.name : '🧬 知识网络';
+  const projectName = proj ? proj.name : '知识网络';
   ctx.fillStyle = '#5a8a9a';
   ctx.font = '12px system-ui, sans-serif';
   ctx.textAlign = 'left';

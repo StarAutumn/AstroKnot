@@ -55,7 +55,11 @@ export const doDeleteSelectedNodes = () => {
   const collectIds = (id) => {
     allDeletedIds.add(id);
     const node = appState.nodeMap.get(id);
-    deletedNodeInfos.push({ id: id, name: node ? node.name : '未命名' });
+    deletedNodeInfos.push({
+      id: id,
+      name: node ? node.name : '未命名',
+      linkedProjectId: node?.linkedProjectId || null
+    });
     if (node && node.children) node.children.forEach(ch => collectIds(ch.id));
   };
   for (let id of toDelete) {
@@ -88,7 +92,11 @@ export const deleteSelectedNodes = function () {
       const collectIds = (id) => {
         allIds.add(id);
         const node = appState.nodeMap.get(id);
-        deletedNodeInfos.push({ id: id, name: node ? node.name : '未命名' });
+        deletedNodeInfos.push({
+      id: id,
+      name: node ? node.name : '未命名',
+      linkedProjectId: node?.linkedProjectId || null
+    });
         if (node && node.children) node.children.forEach(ch => collectIds(ch.id));
       };
       for (const id of idsToDelete) {

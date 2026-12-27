@@ -47,14 +47,14 @@ export class BrowserContextMenu {
 
     // 文本选中时 → 复制/搜索/转节点
     if (ctx.selectionText) {
-      items.push({ label: '📋 复制', action: () => {
+      items.push({ label: '复制', action: () => {
         try { webview.copy(); } catch (_) {}
       }});
       const short = ctx.selectionText.length > 20 ? ctx.selectionText.substring(0, 20) + '…' : ctx.selectionText;
-      items.push({ label: '🔍 搜索: ' + short, action: () => {
+      items.push({ label: '搜索: ' + short, action: () => {
         this._createTab('https://www.baidu.com/s?wd=' + encodeURIComponent(ctx.selectionText));
       }});
-      items.push({ label: '📝 转为文本节点', action: () => {
+      items.push({ label: '转为文本节点', action: () => {
         clipSelectionToNode(webview, ctx);
       }});
       items.push({ type: 'separator' });
@@ -62,13 +62,13 @@ export class BrowserContextMenu {
 
     // 图片 → 复制地址/新标签打开/转节点
     if (ctx.mediaType === 'image' && ctx.srcURL) {
-      items.push({ label: '🖼 复制图片地址', action: () => {
+      items.push({ label: '复制图片地址', action: () => {
         navigator.clipboard.writeText(ctx.srcURL).catch(() => {});
       }});
-      items.push({ label: '🔗 在新标签打开图片', action: () => {
+      items.push({ label: '在新标签打开图片', action: () => {
         this._createTab(ctx.srcURL);
       }});
-      items.push({ label: '🖼 转为图片节点', action: () => {
+      items.push({ label: '转为图片节点', action: () => {
         clipImageToNode(webview, ctx);
       }});
       items.push({ type: 'separator' });
@@ -76,23 +76,23 @@ export class BrowserContextMenu {
 
     // 链接 → 新标签/复制/转节点
     if (ctx.linkURL) {
-      items.push({ label: '🔗 在新标签打开', action: () => {
+      items.push({ label: '在新标签打开', action: () => {
         this._createTab(ctx.linkURL);
       }});
-      items.push({ label: '📋 复制链接地址', action: () => {
+      items.push({ label: '复制链接地址', action: () => {
         navigator.clipboard.writeText(ctx.linkURL).catch(() => {});
       }});
-      items.push({ label: '🔗 转为链接节点', action: () => {
+      items.push({ label: '转为链接节点', action: () => {
         clipLinkToNode(webview, ctx);
       }});
       items.push({ type: 'separator' });
     }
 
     // 网页转节点：整页 / Markdown 剪藏
-    items.push({ label: '🌐 转为 Web 项目节点（整页·源码本地化）', action: () => {
+    items.push({ label: '转为 Web 项目节点（整页·源码本地化）', action: () => {
       clipFullPageToNode(webview, ctx);
     }});
-    items.push({ label: '📋 Markdown 剪藏为节点树', action: () => {
+    items.push({ label: 'Markdown 剪藏为节点树', action: () => {
       clipPageToMarkdownNode(webview);
     }});
     items.push({ type: 'separator' });
@@ -100,12 +100,12 @@ export class BrowserContextMenu {
     // 通用操作
     items.push({ label: '← 后退', action: () => { if (webview.canGoBack()) webview.goBack(); }});
     items.push({ label: '→ 前进', action: () => { if (webview.canGoForward()) webview.goForward(); }});
-    items.push({ label: '🔄 刷新', action: () => webview.reload() });
+    items.push({ label: '刷新', action: () => webview.reload() });
     items.push({ type: 'separator' });
-    items.push({ label: '📋 全选', action: () => { try { webview.selectAll(); } catch (_) {} }});
+    items.push({ label: '全选', action: () => { try { webview.selectAll(); } catch (_) {} }});
     items.push({ type: 'separator' });
-    items.push({ label: '🔍 页面查找', action: () => this._openFindBar() });
-    items.push({ label: '🔧 检查元素', action: () => {
+    items.push({ label: '页面查找', action: () => this._openFindBar() });
+    items.push({ label: '检查元素', action: () => {
       try { webview.inspectElement(ctx.x || 0, ctx.y || 0); } catch (_) {}
     }});
 

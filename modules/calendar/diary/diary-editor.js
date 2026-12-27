@@ -59,7 +59,7 @@ export async function openDiaryEditor(date) {
 
   const virtualNote = {
     id: noteId,
-    title: '📔 ' + _formatDateTitle(dateStr),
+    title: _formatDateTitle(dateStr),
     content: content,
     overlayImages: [],
     drawData: null,

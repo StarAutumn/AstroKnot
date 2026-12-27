@@ -20,7 +20,7 @@ export const savepathPanelHtml = `  <div class="settings-tab-panel" data-panel="
           style="flex:1; background:var(--input-bg); border:1px solid var(--divider); border-radius:6px; color:var(--accent-light); font-size:12px; padding:6px 10px; outline:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
         <button id="browseSavePathBtn" 
           style="padding:6px 14px; background:rgba(0,255,255,0.12); border:1px solid var(--accent); border-radius:6px; color:var(--accent-light); cursor:pointer; font-size:12px; white-space:nowrap; transition:background 0.15s;">
-          \uD83D\uDCC1 \u6D4F\u89C8...
+          \u6D4F\u89C8...
         </button>
       </div>
       <button id="clearSavePathBtn" 
@@ -49,7 +49,7 @@ export const savepathPanelHtml = `  <div class="settings-tab-panel" data-panel="
           style="flex:1; background:var(--input-bg); border:1px solid var(--divider); border-radius:6px; color:var(--accent-light); font-size:12px; padding:6px 10px; outline:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
         <button id="browseQuickNotePathBtn" 
           style="padding:6px 14px; background:rgba(0,255,255,0.12); border:1px solid var(--accent); border-radius:6px; color:var(--accent-light); cursor:pointer; font-size:12px; white-space:nowrap; transition:background 0.15s;">
-          \uD83D\uDCC1 \u6D4F\u89C8...
+          \u6D4F\u89C8...
         </button>
       </div>
       <button id="clearQuickNotePathBtn" 

@@ -44,7 +44,6 @@ function _showUrlConfigDialog(refreshPopup) {
   const currentUrl = getJwxtUrl();
   dialog.innerHTML = `
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
-      <span style="font-size:20px;">📚</span>
       <h3 style="margin:0;font-size:16px;color:#5ee8ff;">从教务系统导入课表</h3>
     </div>
     <div style="margin-bottom:14px;">
@@ -62,7 +61,7 @@ function _showUrlConfigDialog(refreshPopup) {
     </div>
     <div style="display:flex;gap:10px;justify-content:flex-end;">
       <button id="cal-jwxt-cancel" style="padding:8px 18px;border:1px solid rgba(255,255,255,0.15);border-radius:6px;background:transparent;color:#9cc;cursor:pointer;font-size:13px;">取消</button>
-      <button id="cal-jwxt-open" style="padding:8px 18px;border:none;border-radius:6px;background:rgba(0,255,255,0.2);color:#5ee8ff;cursor:pointer;font-size:13px;font-weight:600;">🌐 打开浏览器</button>
+      <button id="cal-jwxt-open" style="padding:8px 18px;border:none;border-radius:6px;background:rgba(0,255,255,0.2);color:#5ee8ff;cursor:pointer;font-size:13px;font-weight:600;">打开浏览器</button>
     </div>
   `;
 
@@ -117,7 +116,6 @@ function _openBrowserForImport(url, refreshPopup) {
   window.AppRunner.open({
     id: 'schedule-import-browser',
     name: '教务系统导入',
-    icon: '📚',
     type: 'browser',
     defaultUrl: url,
     importMode: 'schedule',
@@ -248,7 +246,6 @@ function _showPreviewDialog(rawCourses, refreshPopup) {
   dialog.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid rgba(0,255,255,0.1);">
       <div style="display:flex;align-items:center;gap:8px;">
-        <span style="font-size:18px;">📋</span>
         <h3 style="margin:0;font-size:15px;color:#5ee8ff;">课程表识别预览</h3>
         <span id="cal-preview-count" style="font-size:11px;color:#9cc;padding:2px 8px;background:rgba(0,255,255,0.1);border-radius:6px;">0 门课程</span>
       </div>

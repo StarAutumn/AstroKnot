@@ -156,12 +156,6 @@ export class SandboxActivityBar {
       previewTab.className = 'sandbox-tab sandbox-tab-preview active';
       previewTab.dataset.previewTab = '';
 
-      // 图标
-      const icon = document.createElement('span');
-      icon.className = 'sandbox-tab-icon';
-      icon.textContent = '👁';
-      previewTab.appendChild(icon);
-
       // 名称
       const label = document.createElement('span');
       label.className = 'sandbox-tab-name';

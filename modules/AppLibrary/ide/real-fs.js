@@ -69,7 +69,7 @@ export async function _openRealFolder() {
     const folderName = folderPath.split(/[\\/]/).pop();
     if (S._nodeName) S._nodeName.textContent = folderPath;
     const titleEl = S._modal?.querySelector('#htmlSandboxTitle');
-    if (titleEl) titleEl.textContent = '📁 ' + folderName;
+    if (titleEl) titleEl.textContent = folderName;
 
     // 读取目录树
     const dirTree = await window.api.ideReadDirTree(folderPath);
@@ -142,7 +142,7 @@ export async function _importLocalFolder() {
         if (typeof S._ctx.reloadWorkspace === 'function') {
           await S._ctx.reloadWorkspace();
         }
-        if (window.showToast) window.showToast(`✅ 已导入 ${result.fileCount} 个文件到当前工作区`, 'success');
+        if (window.showToast) window.showToast(`已导入 ${result.fileCount} 个文件到当前工作区`, 'success');
       }
     } catch (e) {
       console.error('[IDE] 导入本地文件夹失败:', e);
@@ -242,7 +242,7 @@ async function _importLocalToVFS(files) {
   // 刷新 UI
   if (S._fileTree) S._fileTree.refresh();
   _onFileSystemChange();
-  const tip = failed ? `✅ 已导入 ${succeeded} 个文件到当前工作区（${failed} 个失败）` : `✅ 已导入 ${succeeded} 个文件到当前工作区`;
+  const tip = failed ? `已导入 ${succeeded} 个文件到当前工作区（${failed} 个失败）` : `已导入 ${succeeded} 个文件到当前工作区`;
   if (window.showToast) window.showToast(tip, 'success');
 }
 
@@ -281,7 +281,7 @@ export async function _openFolderAtPath(folderPath) {
     const folderName = folderPath.split(/[\\/]/).pop();
     if (S._nodeName) S._nodeName.textContent = folderPath;
     const titleEl = S._modal?.querySelector('#htmlSandboxTitle');
-    if (titleEl) titleEl.textContent = '📁 ' + folderName;
+    if (titleEl) titleEl.textContent = folderName;
 
     // 读取目录树
     const dirTree = await window.api.ideReadDirTree(folderPath);

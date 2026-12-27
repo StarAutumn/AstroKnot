@@ -77,7 +77,6 @@ export class TrashApp {
     headerEl.className = 'rich-modal-header';
     headerEl.innerHTML = `
       <div style="display:flex; align-items:center; gap:8px; flex:1;">
-        <span class="caption-icon">♻️</span>
         <h2 class="app-runner-title">回收站</h2>
       </div>
       <div class="caption-btns">
@@ -94,11 +93,11 @@ export class TrashApp {
     toolbar.className = 'trash-toolbar';
     toolbar.innerHTML = `
       <div class="trash-toolbar-left">
-        <button class="trash-btn" id="trashRefreshBtn" title="刷新列表">🔄 刷新</button>
+        <button class="trash-btn" id="trashRefreshBtn" title="刷新列表">刷新</button>
         <span class="trash-count" id="trashCount"></span>
       </div>
       <div class="trash-toolbar-right">
-        <button class="trash-btn trash-btn-danger" id="trashEmptyBtn" title="清空回收站">🗑️ 清空回收站</button>
+        <button class="trash-btn trash-btn-danger" id="trashEmptyBtn" title="清空回收站">清空回收站</button>
       </div>
     `;
     content.appendChild(toolbar);
@@ -161,11 +160,11 @@ export class TrashApp {
   // ════════════════════════════════════════════════════════════
 
   _renderLoading() {
-    this._listEl.innerHTML = `<div class="trash-empty">⏳ 正在加载…</div>`;
+    this._listEl.innerHTML = `<div class="trash-empty">正在加载…</div>`;
   }
 
   _renderError(msg) {
-    this._listEl.innerHTML = `<div class="trash-empty trash-empty-error">⚠️ ${msg}</div>`;
+    this._listEl.innerHTML = `<div class="trash-empty trash-empty-error">${msg}</div>`;
   }
 
   _renderItems(items) {
@@ -173,7 +172,7 @@ export class TrashApp {
     // 更新计数
     if (this._items.length === 0) {
       this._countEl.textContent = '';
-      this._listEl.innerHTML = `<div class="trash-empty">♻️ 回收站为空</div>`;
+      this._listEl.innerHTML = `<div class="trash-empty">回收站为空</div>`;
       return;
     }
     this._countEl.textContent = `共 ${this._items.length} 项`;
@@ -200,12 +199,12 @@ export class TrashApp {
 
     const meta = document.createElement('div');
     meta.className = 'trash-item-meta';
-    const metaParts = [`🕐 ${formatDate(item.deletedAt)}`];
+    const metaParts = [`${formatDate(item.deletedAt)}`];
     if (item.originalPath) {
-      metaParts.push(`📂 ${truncatePath(item.originalPath)}`);
+      metaParts.push(`${truncatePath(item.originalPath)}`);
     }
     if (item.wasUnsaved) {
-      metaParts.push('⚠️ 未保存项目');
+      metaParts.push('未保存项目');
     }
     meta.textContent = metaParts.join('  ·  ');
     meta.title = item.originalPath || '';
@@ -219,14 +218,14 @@ export class TrashApp {
 
     const restoreBtn = document.createElement('button');
     restoreBtn.className = 'trash-btn trash-btn-restore';
-    restoreBtn.textContent = '↩️ 恢复';
+    restoreBtn.textContent = '恢复';
     restoreBtn.title = '恢复此项目到项目列表';
     restoreBtn.addEventListener('click', () => this._restore(item));
     actions.appendChild(restoreBtn);
 
     const deleteBtn = document.createElement('button');
     deleteBtn.className = 'trash-btn trash-btn-delete';
-    deleteBtn.textContent = '❌ 永久删除';
+    deleteBtn.textContent = '永久删除';
     deleteBtn.title = '永久删除此项目（不可恢复）';
     deleteBtn.addEventListener('click', () => this._permanentDelete(item));
     actions.appendChild(deleteBtn);
@@ -252,7 +251,7 @@ export class TrashApp {
         const dataResult = await window.api.readProjectFromFolder(r.folderPath);
         if (dataResult && dataResult.success) {
           const { addRestoredProject } = await import('../../TreeData/index.js');
-          addRestoredProject(dataResult.data, r.projectName, r.folderPath, r.archivePath || dataResult.archivePath);
+          addRestoredProject(dataResult.data, r.projectName, r.folderPath, r.archivePath || dataResult.archivePath, dataResult.embeddedProjects);
           showToast('项目已恢复: ' + r.projectName);
         } else {
           // 即使读取失败，文件夹已恢复；提示用户手动加载

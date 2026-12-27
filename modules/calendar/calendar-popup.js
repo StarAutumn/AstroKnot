@@ -128,9 +128,9 @@ function renderMonthView() {
       html += '</div>';
     }
 
-    // 日记标记：右上角小书页图标
+    // 日记标记：右上角小圆点
     if (hasDiary(dateStr)) {
-      html += '<div style="position:absolute;top:1px;right:2px;font-size:9px;line-height:1;color:#ffb86c;" title="有日记">📔</div>';
+      html += '<div style="position:absolute;top:2px;right:3px;width:5px;height:5px;border-radius:50%;background:#ffb86c;" title="有日记"></div>';
     }
     html += '</div>';
   }
@@ -177,15 +177,15 @@ function renderMonthView() {
   html += '<div style="display:flex;gap:14px;font-size:11px;color:#6a9;flex-wrap:wrap;">';
   html += '<span><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#5ee8ff;vertical-align:middle;margin-right:4px;"></span>\u65E5\u7A0B</span>';
   html += '<span><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#c9a8ff;vertical-align:middle;margin-right:4px;"></span>\u8BFE\u7A0B</span>';
-  html += '<span><span style="font-size:10px;vertical-align:middle;margin-right:4px;color:#ffb86c;">\uD83D\uDCD4</span>\u65E5\u8BB0</span>';
+  html += '<span><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#ffb86c;vertical-align:middle;margin-right:4px;"></span>\u65E5\u8BB0</span>';
   if (state.activeShiftId) {
     html += '<span><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#ffb86c;vertical-align:middle;margin-right:4px;"></span>\u73ED\u8868</span>';
   }
   html += '</div>';
   html += '<div style="margin-top:6px;">';
-  html += '<div style="font-weight:600;color:#eef;margin-bottom:4px;font-size:13px;">\uD83D\uDCC5 ' + lunarToday.ganZhiYear + '\u5E74 [' + lunarToday.zodiac + '\u5E74]</div>';
+  html += '<div style="font-weight:600;color:#eef;margin-bottom:4px;font-size:13px;">' + lunarToday.ganZhiYear + '\u5E74 [' + lunarToday.zodiac + '\u5E74]</div>';
   html += '<div style="color:#9cc;font-size:12px;">' + lunarToday.monthName + lunarToday.dayName + '</div>';
-  html += '<div style="margin-top:3px;color:#6a9;font-size:11px;">\u23F3 ' + scToday.name + ' (' + scToday.range + ')</div>';
+  html += '<div style="margin-top:3px;color:#6a9;font-size:11px;">' + scToday.name + ' (' + scToday.range + ')</div>';
   html += '</div>';
   html += '</div>';
   html += '</div>';
@@ -286,9 +286,9 @@ function renderWeekView() {
   html += '<div style="display:flex;gap:8px;margin-top:8px;">';
   html += '<div class="cal-add-slot" style="flex:1;text-align:center;padding:8px;border:1px dashed rgba(0,255,255,0.25);border-radius:8px;cursor:pointer;color:#5ee8ff;font-size:13px;">+ \u6DFB\u52A0\u4E00\u8282</div>';
   const fwLabel = schedule.firstWeekDate ? '\u8D77\u59CB\u5468\uFF1A' + schedule.firstWeekDate : '\u8BBE\u7F6E\u7B2C\u4E00\u5468\u65E5\u671F';
-  html += '<div class="cal-set-firstweek" style="flex:1;text-align:center;padding:8px;border:1px dashed rgba(0,255,255,0.25);border-radius:8px;cursor:pointer;color:#5ee8ff;font-size:13px;">\uD83D\uDD04 ' + escapeHtml(fwLabel) + '</div>';
-  html += '<div class="cal-import-schedule" style="flex:0 0 auto;text-align:center;padding:8px 14px;border:1px dashed rgba(200,168,255,0.35);border-radius:8px;cursor:pointer;color:#c8a8ff;font-size:13px;">\uD83D\uDCDA \u4ECE\u6559\u52A1\u5BFC\u5165</div>';
-  html += '<div class="cal-clear-all" style="flex:0 0 auto;text-align:center;padding:8px 14px;border:1px dashed rgba(255,143,163,0.35);border-radius:8px;cursor:pointer;color:#ff8fa3;font-size:13px;">\uD83D\uDDD1 \u6E05\u7A7A</div>';
+  html += '<div class="cal-set-firstweek" style="flex:1;text-align:center;padding:8px;border:1px dashed rgba(0,255,255,0.25);border-radius:8px;cursor:pointer;color:#5ee8ff;font-size:13px;">' + escapeHtml(fwLabel) + '</div>';
+  html += '<div class="cal-import-schedule" style="flex:0 0 auto;text-align:center;padding:8px 14px;border:1px dashed rgba(200,168,255,0.35);border-radius:8px;cursor:pointer;color:#c8a8ff;font-size:13px;">\u4ECE\u6559\u52A1\u5BFC\u5165</div>';
+  html += '<div class="cal-clear-all" style="flex:0 0 auto;text-align:center;padding:8px 14px;border:1px dashed rgba(255,143,163,0.35);border-radius:8px;cursor:pointer;color:#ff8fa3;font-size:13px;">\u6E05\u7A7A</div>';
   html += '</div>';
   html += '</div>';
   return html;
@@ -327,8 +327,8 @@ function renderDayView() {
   const lunar = solarToLunar(state.calSelectedDate.getFullYear(), state.calSelectedDate.getMonth() + 1, state.calSelectedDate.getDate());
   const festival = getFestival(state.calSelectedDate.getFullYear(), state.calSelectedDate.getMonth() + 1, state.calSelectedDate.getDate());
   html += '<div style="margin-bottom:10px;padding:7px 10px;background:rgba(0,255,255,0.05);border-radius:8px;font-size:12px;color:#9cc;">';
-  html += '\uD83D\uDCC4 ' + lunar.ganZhiYear + '\u5E74 ' + lunar.monthName + lunar.dayName + ' (' + lunar.zodiac + '\u5E74)';
-  if (festival) html += ' <span style="color:#ffb86c;font-weight:600;margin-left:6px;">\uD83C\uDF89 ' + escapeHtml(festival) + '</span>';
+  html += lunar.ganZhiYear + '\u5E74 ' + lunar.monthName + lunar.dayName + ' (' + lunar.zodiac + '\u5E74)';
+  if (festival) html += ' <span style="color:#ffb86c;font-weight:600;margin-left:6px;">' + escapeHtml(festival) + '</span>';
   html += '</div>';
 
   // 中间：左右两栏 flex:1 撑满

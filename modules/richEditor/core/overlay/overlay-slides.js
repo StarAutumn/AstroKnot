@@ -377,7 +377,7 @@ function renderOverlayInSlide(container, overlayItem) {
     el.style.background = '#1a1a2e';
     el.style.border = '1px solid #2c6e7e';
     el.style.borderRadius = '4px';
-    el.innerHTML = '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#666;font-size:12px;">📊 表格数据</div>';
+    el.innerHTML = '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#666;font-size:12px;">表格数据</div>';
   } else if (imgData.type === 'video') {
     let video = document.createElement('video');
     video.src = imgData.src || '';

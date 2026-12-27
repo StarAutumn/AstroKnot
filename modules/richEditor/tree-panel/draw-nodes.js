@@ -128,7 +128,7 @@ function drawSidebarNodeCard(x, y, node, s, selected, alpha, highlighted, connec
   ctx.textBaseline = 'top';
   const titleMaxChars = Math.max(5, Math.floor((w - padding * 2) / (titleFontSize * 0.6)));
   const titleText = (node.name || '').slice(0, titleMaxChars);
-  ctx.fillText('📄 ' + titleText, padding, padding);
+  ctx.fillText(titleText, padding, padding);
 
   // 分隔线
   ctx.strokeStyle = 'rgba(255,255,255,0.15)';

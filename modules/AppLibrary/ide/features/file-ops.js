@@ -194,7 +194,7 @@ class SandboxFileOps {
    */
   onCopyPath(filePath) {
     navigator.clipboard.writeText(filePath).then(() => {
-      showToast('📋 已复制: ' + filePath);
+      showToast('已复制: ' + filePath);
     }).catch(() => {
       // 降级方案
       const ta = document.createElement('textarea');
@@ -203,7 +203,7 @@ class SandboxFileOps {
       ta.select();
       document.execCommand('copy');
       document.body.removeChild(ta);
-      showToast('📋 已复制: ' + filePath);
+      showToast('已复制: ' + filePath);
     });
   }
 
@@ -521,7 +521,7 @@ class SandboxFileOps {
           savedCount++;
         }
       }
-      showToast('✅ 代码已保存');
+      showToast('代码已保存');
       this._ctx.emit('statusChange', '已保存 ✓');
       return;
     }
@@ -547,7 +547,7 @@ class SandboxFileOps {
       }
       // 触发快速笔记保存（无磁盘同步）
       if (appState.saveQuickNotes) appState.saveQuickNotes();
-      showToast('✅ 代码已保存');
+      showToast('代码已保存');
       this._ctx.emit('statusChange', '已保存 ✓');
       return;
     }
@@ -579,7 +579,7 @@ class SandboxFileOps {
       });
     }
 
-    showToast('✅ 代码已保存');
+    showToast('代码已保存');
     this._ctx.emit('statusChange', '已保存 ✓');
   }
 
@@ -623,9 +623,9 @@ class SandboxFileOps {
 
     if (synced) {
       saveCurrentProjectData();
-      showToast('✅ 已同步到笔记内容');
+      showToast('已同步到笔记内容');
     } else {
-      showToast('⚠️ 没有可同步的内容');
+      showToast('没有可同步的内容');
     }
   }
 
@@ -649,7 +649,7 @@ class SandboxFileOps {
     a.download = 'exported.html';
     a.click();
     URL.revokeObjectURL(url);
-    showToast('✅ 已导出为 HTML 文件');
+    showToast('已导出为 HTML 文件');
   }
 
   // ---------------------------------------------------------------------------

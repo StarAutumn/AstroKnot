@@ -11,7 +11,7 @@ import { saveSettingsToStorage } from '../../../Theme.js';
 
 export const view2dPanelHtml = `  <div class="settings-tab-panel" data-panel="2dview" style="display:none; padding:8px 16px 14px;">
     <div class="setting-section">
-      <div class="setting-label">\uD83D\uDCCF \u8282\u70B9\u9ED8\u8BA4\u5C3A\u5BF8</div>
+      <div class="setting-label">\u8282\u70B9\u9ED8\u8BA4\u5C3A\u5BF8</div>
       <div style="display:flex; gap:10px;">
         <div style="flex:1;">
           <span style="font-size:11px; color:var(--text-secondary);">\u5BBD\u5EA6</span>
@@ -26,7 +26,7 @@ export const view2dPanelHtml = `  <div class="settings-tab-panel" data-panel="2d
       </div>
     </div>
     <div class="setting-section" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--divider);">
-      <div class="setting-label">\uD83D\uDCCF \u8282\u70B9\u95F4\u8DDD</div>
+      <div class="setting-label">\u8282\u70B9\u95F4\u8DDD</div>
       <div style="display:flex; gap:10px;">
         <div style="flex:1;">
           <span style="font-size:11px; color:var(--text-secondary);">\u6C34\u5E73</span>

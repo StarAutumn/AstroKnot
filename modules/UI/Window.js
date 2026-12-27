@@ -94,7 +94,7 @@ export function bindFullscreenAndTab() {
     }
     // 按钮图标
     if (fullscreenBtn) {
-      fullscreenBtn.textContent = isFullscreen ? '🗖' : '⛶';
+      fullscreenBtn.textContent = '⛶';
       fullscreenBtn.title = isFullscreen ? '窗口化' : '全屏';
     }
   }
@@ -131,6 +131,9 @@ export function bindFullscreenAndTab() {
 
   function hideMenu() {
     if (!menu.classList.contains('show')) return;
+    // 折叠 AstroKnot 菜单时一并关闭项目/笔记右键菜单，避免残留
+    const itemCtxMenu = document.getElementById('itemContextMenu');
+    if (itemCtxMenu) itemCtxMenu.style.display = 'none';
     menu.classList.add('hiding');
     menu.addEventListener('animationend', function onEnd() {
       menu.removeEventListener('animationend', onEnd);
@@ -225,7 +228,7 @@ export function bindFullscreenAndTab() {
         </div>
         <div class="panel-accent-line" style="height:2px;background:var(--tech-line);flex-shrink:0;"></div>
         <div style="padding:14px 20px 8px;color:var(--text-secondary);font-size:13px;line-height:1.6;">
-          📁 所有网络项目：<div style="max-height:160px;overflow-y:auto;margin-top:6px;">${projectListHtml}</div>
+          所有网络项目：<div style="max-height:160px;overflow-y:auto;margin-top:6px;">${projectListHtml}</div>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;padding:10px 20px 14px;">
           <button id="closeCancelBtn" style="background:rgba(255,255,255,0.06);color:var(--text-primary);
@@ -242,7 +245,7 @@ export function bindFullscreenAndTab() {
                   padding:6px 16px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;
                   font-family:inherit;min-height:32px;transition:opacity 0.15s;"
                   onmouseenter="this.style.opacity='0.85'"
-                  onmouseleave="this.style.opacity='1'">💾 保存并退出</button>
+                  onmouseleave="this.style.opacity='1'">保存并退出</button>
         </div>
       </div>`;
 

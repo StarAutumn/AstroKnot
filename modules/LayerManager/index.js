@@ -165,7 +165,7 @@ function ensureSpacingSliderDOM() {
 
   slider.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-      <span style="color:var(--text-secondary);font-size:12px;">📏 3D 排列层间距</span>
+      <span style="color:var(--text-secondary);font-size:12px;">3D 排列层间距</span>
       <span id="layerSpacingValue" style="color:var(--accent);font-size:12px;font-weight:600;"></span>
     </div>
     <div id="layerSpacingTrack" style="position:relative;height:18px;cursor:pointer;touch-action:none;user-select:none;">
@@ -319,7 +319,7 @@ function renderOverviewCards() {
       <div class="layer-label-index" style="color:hsl(${hue},60%,60%)">第 ${index + 1} 层</div>
       <div class="layer-label-name">${escapeHtml(layer.name)}</div>
       <div class="layer-label-meta">
-        <span>📦 ${nodeCount} 节点</span>
+        <span>${nodeCount} 节点</span>
         ${isCurrent ? '<span class="layer-label-current">当前</span>' : ''}
       </div>
     `;

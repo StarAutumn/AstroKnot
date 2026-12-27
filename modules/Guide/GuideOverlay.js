@@ -54,7 +54,6 @@ export class GuideOverlay {
         </div>
         <!-- 成功反馈层 -->
         <div class="guide-success-overlay" id="guideSuccessOverlay" style="display:none;">
-          <div class="guide-success-icon">✅</div>
           <div class="guide-success-text">完成！</div>
         </div>
       </div>
@@ -371,7 +370,7 @@ export class GuideOverlay {
         nextBtn.textContent = '下一步 →';
         nextBtn.classList.add('guide-btn-action');
       } else if (isLast) {
-        nextBtn.textContent = '完成 ✨';
+        nextBtn.textContent = '完成';
         nextBtn.classList.add('guide-btn-finish');
       } else {
         nextBtn.textContent = '下一步 →';

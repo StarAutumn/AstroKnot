@@ -58,7 +58,7 @@ export async function openHtmlSandboxEditor(nodeId, isQuickNote) {
     if (window.Taskbar) {
       window.Taskbar.addOrUpdateEditor('html-sandbox', {
         label: note.title || '快速笔记代码编辑器',
-        icon: '💻',
+        icon: '',
         active: true,
         activate: () => {
           if (!S._windowInstance) return;
@@ -99,7 +99,7 @@ export async function openHtmlSandboxEditor(nodeId, isQuickNote) {
       window.AppRunner.open({
         id: `ide-node-${nodeId}`,
         name: node.name || '代码编辑器',
-        icon: '💻',
+        icon: '',
         type: 'ide',
         sandboxPath: result.sandboxPath,
         nodeId: nodeId,
@@ -128,7 +128,7 @@ export async function openHtmlSandboxEditor(nodeId, isQuickNote) {
   if (window.Taskbar) {
     window.Taskbar.addOrUpdateEditor('html-sandbox', {
       label: node ? node.name : '代码编辑器',
-      icon: '💻',
+      icon: '',
       active: true,
       activate: () => {
         if (!S._windowInstance) return;

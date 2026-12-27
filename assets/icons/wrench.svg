@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="glyph" gradientUnits="userSpaceOnUse" x1="8" y1="6" x2="56" y2="58">
+      <stop offset="0" stop-color="#6fd8ff"/>
+      <stop offset="1" stop-color="#1276dd"/>
+    </linearGradient>
+  </defs>
+  <!-- 扳手路径来自 Lucide Icons（ISC License）wrench.svg，按 64 画布放大并改色 -->
+  <g transform="translate(32 32) scale(2.55) translate(-12 -12)" fill="url(#glyph)" stroke="url(#glyph)" stroke-width="0.7" stroke-linejoin="round">
+    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+  </g>
+</svg>

@@ -170,18 +170,18 @@ async function handleQuickLogin() {
         await showRepoSection(verified.user);
         return;
       }
-      status.textContent = '⚠️ 已存 Token 已失效，请在下方重新输入';
+      status.textContent = '已存 Token 已失效，请在下方重新输入';
       status.style.color = '#ff9090';
     } else {
-      status.textContent = '⚠️ 未找到已存 Token，请在下方输入';
+      status.textContent = '未找到已存 Token，请在下方输入';
       status.style.color = '#ff9090';
     }
   } catch (e) {
-    status.textContent = '⚠️ ' + e.message;
+    status.textContent = e.message;
     status.style.color = '#ff9090';
   } finally {
     btn.disabled = false;
-    btn.textContent = '🔄 使用已存账号快速登录';
+    btn.textContent = '使用已存账号快速登录';
   }
 }
 
@@ -252,8 +252,8 @@ export function createPanel() {
           <span style="color:var(--accent);display:flex;"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" style="display:block;"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span>
           GitHub 云同步
         </span>
-        <button id="ghMobileSyncBtn" title="移动端同步：用配对码把项目传到手机/平板" style="background:none;border:none;color:var(--text-secondary);font-size:14px;cursor:pointer;padding:4px 8px;">📱</button>
-        <button id="ghHiddenReposBtn" title="隐藏仓库管理" style="background:none;border:none;color:var(--text-secondary);font-size:14px;cursor:pointer;padding:4px 8px;">🙈</button>
+        <button id="ghMobileSyncBtn" title="移动端同步：用配对码把项目传到手机/平板" style="background:none;border:none;color:var(--text-secondary);font-size:12px;cursor:pointer;padding:4px 8px;">同步</button>
+        <button id="ghHiddenReposBtn" title="隐藏仓库管理" style="background:none;border:none;color:var(--text-secondary);font-size:12px;cursor:pointer;padding:4px 8px;">隐藏</button>
         <button class="caption-btn close gh-close-btn" title="关闭" style="background:none;border:none;color:var(--text-secondary);font-size:16px;cursor:pointer;padding:4px 8px;">✕</button>
       </div>
 
@@ -279,7 +279,7 @@ export function createPanel() {
           <input type="password" id="ghTokenInput" placeholder="ghp_xxxxxxxxxxxx"
             style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--input-bg);border:1px solid var(--input-border);border-radius:6px;color:var(--text-primary);font-size:13px;outline:none;">
           <button id="ghQuickLoginBtn" style="display:none;width:100%;margin-top:12px;padding:9px;background:var(--btn-bg);border:1px solid rgba(74,255,128,0.3);border-radius:6px;color:var(--text-primary);font-size:13px;cursor:pointer;">
-            🔄 使用已存账号快速登录
+            使用已存账号快速登录
           </button>
           <button id="ghLoginConfirmBtn"
             style="width:100%;margin-top:8px;padding:9px;background:var(--btn-bg);border:1px solid var(--panel-border);border-radius:6px;color:var(--text-primary);font-size:13px;cursor:pointer;transition:background 0.15s;"
@@ -287,7 +287,7 @@ export function createPanel() {
             验证并登录
           </button>
           <div id="ghLoginStatus" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
-          <a id="ghClearTokenLink" style="display:none;margin-top:6px;font-size:11px;color:#ff8080;cursor:pointer;text-decoration:underline;">🗑️ 清除已存 Token</a>
+          <a id="ghClearTokenLink" style="display:none;margin-top:6px;font-size:11px;color:#ff8080;cursor:pointer;text-decoration:underline;">清除已存 Token</a>
         </div>
       </div>
 
@@ -299,13 +299,13 @@ export function createPanel() {
             <img id="ghUserAvatar" style="width:28px;height:28px;border-radius:50%;background:var(--btn-bg);flex-shrink:0;" alt="">
             <div style="flex:1;min-width:0;">
               <div id="ghUserName" style="color:var(--text-primary);font-weight:600;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
-              <div style="color:#5a8a5a;font-size:10px;">✅ 已登录</div>
+              <div style="color:#5a8a5a;font-size:10px;">已登录</div>
             </div>
             <button id="ghLogoutBtn" title="退出登录" style="padding:3px 7px;font-size:10px;background:rgba(255,128,128,0.12);border:1px solid rgba(255,128,128,0.25);border-radius:4px;color:#ff9090;cursor:pointer;">退出</button>
           </div>
           <div style="display:flex;align-items:center;padding:8px 12px;border-bottom:1px solid var(--divider);">
             <span style="color:var(--text-secondary);font-size:12px;flex:1;">仓库列表</span>
-            <button id="ghCreateRepoBtn" title="新建仓库" style="padding:3px 8px;font-size:10px;background:var(--btn-hover);border:1px solid var(--panel-border);border-radius:4px;color:var(--accent);cursor:pointer;">➕ 新建</button>
+            <button id="ghCreateRepoBtn" title="新建仓库" style="padding:3px 8px;font-size:10px;background:var(--btn-hover);border:1px solid var(--panel-border);border-radius:4px;color:var(--accent);cursor:pointer;">新建</button>
           </div>
           <div id="ghRepoList" style="flex:1;overflow-y:auto;padding:6px;"></div>
         </div>
@@ -313,7 +313,7 @@ export function createPanel() {
         <!-- 右侧：文件树 -->
         <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;">
           <div style="display:flex;align-items:center;padding:8px 14px;border-bottom:1px solid var(--divider);flex-shrink:0;">
-            <span style="color:var(--text-secondary);font-size:12px;flex:1;">📁 文件树</span>
+            <span style="color:var(--text-secondary);font-size:12px;flex:1;">文件树</span>
             <span id="ghFileTreeCount" style="color:var(--text-secondary);font-size:10px;"></span>
           </div>
           <div id="ghFileTree" style="flex:1;overflow-y:auto;padding:6px 10px;"></div>
@@ -331,8 +331,8 @@ export function createPanel() {
               <span id="ghRepoInfoLoading">正在获取仓库信息…</span>
             </div>
           </div>
-          <button id="ghDownloadBtn" title="从云端下载数据覆盖本地" style="padding:8px 14px;background:var(--btn-bg);border:1px solid var(--panel-border);border-radius:6px;color:var(--text-primary);font-size:12px;cursor:pointer;flex-shrink:0;">⬇️ 从云端恢复</button>
-          <button id="ghUploadBtn" style="padding:8px 16px;background:var(--btn-bg);border:1px solid rgba(74,255,128,0.3);border-radius:6px;color:var(--text-primary);font-size:12px;cursor:pointer;flex-shrink:0;">⬆️ 上传数据到云端</button>
+          <button id="ghDownloadBtn" title="从云端下载数据覆盖本地" style="padding:8px 14px;background:var(--btn-bg);border:1px solid var(--panel-border);border-radius:6px;color:var(--text-primary);font-size:12px;cursor:pointer;flex-shrink:0;">从云端恢复</button>
+          <button id="ghUploadBtn" style="padding:8px 16px;background:var(--btn-bg);border:1px solid rgba(74,255,128,0.3);border-radius:6px;color:var(--text-primary);font-size:12px;cursor:pointer;flex-shrink:0;">上传数据到云端</button>
         </div>
         <!-- 容量进度条（GitHub 推荐 < 1GB） -->
         <div>

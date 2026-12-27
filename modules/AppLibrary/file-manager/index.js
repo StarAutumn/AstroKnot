@@ -85,7 +85,6 @@ export class FileManagerApp {
     headerEl.className = 'rich-modal-header';
     headerEl.innerHTML = `
       <div style="display:flex; align-items:center; gap:8px; flex:1;">
-        <span class="caption-icon">💾</span>
         <h2 class="app-runner-title">此 AstroKnot</h2>
       </div>
       <div class="caption-btns">
@@ -107,12 +106,12 @@ export class FileManagerApp {
         <button class="fm-btn" id="fmUpBtn" title="上级目录">▲</button>
       </div>
       <div class="fm-address-bar">
-        <span class="fm-address-root" title="AstroKnot-Data 根目录">💾 此 AstroKnot</span>
+        <span class="fm-address-root" title="AstroKnot-Data 根目录">此 AstroKnot</span>
         <div class="fm-breadcrumb" id="fmBreadcrumb"></div>
       </div>
       <div class="fm-toolbar-right">
         <button class="fm-btn" id="fmViewToggle" title="切换视图">⊞</button>
-        <button class="fm-btn" id="fmRefreshBtn" title="刷新">🔄</button>
+        <button class="fm-btn" id="fmRefreshBtn" title="刷新">刷新</button>
       </div>
     `;
     content.appendChild(toolbar);
@@ -127,7 +126,7 @@ export class FileManagerApp {
     sidebar.id = 'fmSidebar';
     sidebar.innerHTML = `
       <div class="fm-sidebar-header">
-        <span>📂 目录</span>
+        <span>目录</span>
       </div>
       <div class="fm-tree" id="fmDirTree"></div>
     `;
@@ -447,12 +446,12 @@ export class FileManagerApp {
     const item = e.target.closest('.fm-item');
     if (!item) {
       this._showContextMenu(e.clientX, e.clientY, [
-        { label: '📁 新建文件夹', action: () => this._newFolder() },
-        { label: '📄 新建文件', action: () => this._newFile() },
+        { label: '新建文件夹', action: () => this._newFolder() },
+        { label: '新建文件', action: () => this._newFile() },
         { type: 'separator' },
-        { label: '📋 粘贴', action: () => this._paste(), disabled: !this._clipboard },
+        { label: '粘贴', action: () => this._paste(), disabled: !this._clipboard },
         { type: 'separator' },
-        { label: '🔄 刷新', action: () => this._refresh() },
+        { label: '刷新', action: () => this._refresh() },
       ]);
       return;
     }
@@ -470,32 +469,32 @@ export class FileManagerApp {
     const itemRelPath = this._currentPath ? this._currentPath + '/' + name : name;
 
     const menuItems = [
-      { label: '📂 打开', action: () => type === 'directory' ? this._navigateTo(itemRelPath) : this._openFile(name), disabled: isMulti },
-      { label: '💻 通过 IDE 打开', action: () => this._openInIDE(itemRelPath, type), disabled: isMulti },
+      { label: '打开', action: () => type === 'directory' ? this._navigateTo(itemRelPath) : this._openFile(name), disabled: isMulti },
+      { label: '通过 IDE 打开', action: () => this._openInIDE(itemRelPath, type), disabled: isMulti },
     ];
 
     if (type === 'directory' && !isMulti) {
       const projectInfo = await this._detectProject(itemRelPath);
       if (projectInfo) {
-        menuItems.push({ label: '🚀 打开该AstroKnot项目', action: () => this._openAsProject(itemRelPath, projectInfo) });
+        menuItems.push({ label: '打开该AstroKnot项目', action: () => this._openAsProject(itemRelPath, projectInfo) });
       }
       const nodeInfo = await this._detectNodeFolder(itemRelPath);
       if (nodeInfo) {
-        menuItems.push({ label: '📝 打开该节点', action: () => this._openNode(nodeInfo) });
+        menuItems.push({ label: '打开该节点', action: () => this._openNode(nodeInfo) });
       }
     }
 
     menuItems.push(
       { type: 'separator' },
-      { label: '📁 打开文件所在位置', action: () => this._openInExplorer(itemRelPath), disabled: isMulti },
-      { label: '📋 复制' + (isMulti ? ` (${count} 项)` : ''), action: () => this._copy() },
-      { label: '✂ 剪切' + (isMulti ? ` (${count} 项)` : ''), action: () => this._cut() },
-      { label: '📋 粘贴', action: () => this._paste(), disabled: !this._clipboard },
+      { label: '打开文件所在位置', action: () => this._openInExplorer(itemRelPath), disabled: isMulti },
+      { label: '复制' + (isMulti ? ` (${count} 项)` : ''), action: () => this._copy() },
+      { label: '剪切' + (isMulti ? ` (${count} 项)` : ''), action: () => this._cut() },
+      { label: '粘贴', action: () => this._paste(), disabled: !this._clipboard },
       { type: 'separator' },
-      { label: '✏ 重命名', action: () => this._renameItem(name, type), disabled: isMulti },
-      { label: '🗑 删除' + (isMulti ? ` (${count} 项)` : ''), action: () => isMulti ? this._deleteSelected() : this._deleteItem(name, type) },
+      { label: '重命名', action: () => this._renameItem(name, type), disabled: isMulti },
+      { label: '删除' + (isMulti ? ` (${count} 项)` : ''), action: () => isMulti ? this._deleteSelected() : this._deleteItem(name, type) },
       { type: 'separator' },
-      { label: '📋 复制路径', action: () => this._copyPath(itemRelPath), disabled: isMulti },
+      { label: '复制路径', action: () => this._copyPath(itemRelPath), disabled: isMulti },
     );
 
     this._showContextMenu(e.clientX, e.clientY, menuItems);

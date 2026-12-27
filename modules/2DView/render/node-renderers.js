@@ -437,13 +437,10 @@ function drawNodeCard(x, y, node, selected, alpha, hasCrossEdgesFlag = false, co
   ctx.textBaseline = 'top';
   const titleText = (node.name || '').slice(0, 30);
   ctx.fillText(titleText, padding, padding);
-  // 铅笔按钮
+  // 铅笔按钮（仅保留命中区，不绘制图标）
   const renameIconSize = titleFontSize + 2;
   const renameX = cardW - padding - renameIconSize;
   const renameY = padding - 1;
-  ctx.fillStyle = 'rgba(0,255,255,0.7)';
-  ctx.font = `${renameIconSize}px system-ui, sans-serif`;
-  ctx.fillText('✏', renameX, renameY);
   ctx.font = `${fontSize}px system-ui, sans-serif`;
   // 记录铅笔按钮命中区（世界坐标）—— 动画期间（alpha 过低）不响应点击，避免误触
   if (alpha > 0.15) {
@@ -599,17 +596,13 @@ function drawNodeWebpage(x, y, node, selected, alpha, hasCrossEdgesFlag = false,
   ctx.strokeStyle = 'rgba(0,255,255,0.4)';
   ctx.lineWidth = 1;
   ctx.stroke();
-  // 搜索图标 🔍
-  ctx.fillStyle = 'rgba(0,255,255,0.7)';
-  ctx.font = `${Math.max(10, 14 * scale)}px system-ui, sans-serif`;
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('🔍', searchBarX + 4 * scale, searchBarY + searchBarH / 2);
   // URL/搜索文字
   const urlText = node.webUrl || '输入网址或搜索...';
   ctx.fillStyle = urlText === '输入网址或搜索...' ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.8)';
   ctx.font = `${fontSize}px system-ui, sans-serif`;
-  const maxUrlW = searchBarW - 30 * scale;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  const maxUrlW = searchBarW - 16 * scale;
   let displayUrl = urlText;
   if (ctx.measureText(displayUrl).width > maxUrlW) {
     while (displayUrl.length > 3 && ctx.measureText('...' + displayUrl).width > maxUrlW) {
@@ -617,7 +610,7 @@ function drawNodeWebpage(x, y, node, selected, alpha, hasCrossEdgesFlag = false,
     }
     displayUrl = '...' + displayUrl;
   }
-  ctx.fillText(displayUrl, searchBarX + 22 * scale, searchBarY + searchBarH / 2);
+  ctx.fillText(displayUrl, searchBarX + 8 * scale, searchBarY + searchBarH / 2);
 
   // ── 分隔线 ──
   ctx.strokeStyle = 'rgba(255,255,255,0.15)';

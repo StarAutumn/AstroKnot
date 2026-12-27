@@ -64,7 +64,7 @@ export const openMethods = {
         id: `ide-fm-${Date.now()}`,
         type: 'ide',
         name: `IDE - ${relPath.split(/[/\\]/).pop()}`,
-        icon: '💻',
+        icon: '',
         sandboxPath: folderPath,
       };
 
@@ -139,7 +139,7 @@ export const openMethods = {
         }
         const { applyLoadedData } = await import('../../module9_FileIO.js');
         const folderName = relPath.split(/[/\\]/).pop();
-        applyLoadedData(result.data, folderName, result.folderPath, result.archivePath);
+        applyLoadedData(result.data, folderName, result.folderPath, result.archivePath, result.embeddedProjects);
         this._showToast(`已加载项目: ${folderName}`);
         return;
       }
@@ -172,7 +172,7 @@ export const openMethods = {
         id: `ide-project-${Date.now()}`,
         type: 'ide',
         name: `IDE - ${folderName}`,
-        icon: '💻',
+        icon: '',
         sandboxPath: absPath,
       };
       this._showToast(`正在以 IDE 打开项目 ${folderName}...`);

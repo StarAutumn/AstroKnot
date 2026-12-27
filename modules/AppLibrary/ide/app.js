@@ -65,7 +65,7 @@ export class IdeApp {
       <div class="rich-modal-content">
         <div class="rich-modal-header">
           <div style="display:flex; align-items:center; gap:8px; flex:1;">
-            <h2 id="htmlSandboxTitle">💻 IDE</h2>
+            <h2 id="htmlSandboxTitle">IDE</h2>
             <span id="htmlSandboxNodeName" style="color:#6af;font-size:12px;"></span>
           </div>
           <div class="caption-buttons">
@@ -86,8 +86,8 @@ export class IdeApp {
           <div class="sandbox-menubar" id="sandboxMenubar">
             <div class="menu-item" data-menu="file">文件
               <div class="menu-dropdown">
-                <button class="menu-btn" data-action="openFolder">📂 打开文件夹 <span class="menu-shortcut">Ctrl+K Ctrl+O</span></button>
-                <button class="menu-btn" data-action="importLocalFolder">📥 导入本地文件夹…</button>
+                <button class="menu-btn" data-action="openFolder">打开文件夹 <span class="menu-shortcut">Ctrl+K Ctrl+O</span></button>
+                <button class="menu-btn" data-action="importLocalFolder">导入本地文件夹…</button>
                 <div class="menu-sep"></div>
                 <button class="menu-btn" data-action="save">保存 <span class="menu-shortcut">Ctrl+S</span></button>
                 <button class="menu-btn" data-action="export">导出为 HTML <span class="menu-shortcut"></span></button>
@@ -209,11 +209,11 @@ export class IdeApp {
               <div id="sandboxFileTreeContainer" class="sandbox-sidebar"></div>
               <div id="sandboxGithubPanel" class="sandbox-github-panel" style="display:none;">
                 <div class="github-header">
-                  <span>📦 GitHub 导入</span>
+                  <span>GitHub 导入</span>
                   <button class="github-close-btn" title="关闭">✕</button>
                 </div>
                 <div class="github-tool-row">
-                  <button id="githubToolBtn" class="github-tool-btn" title="检测 Git 和 Node.js 是否可用">🔍 检测环境</button>
+                  <button id="githubToolBtn" class="github-tool-btn" title="检测 Git 和 Node.js 是否可用">检测环境</button>
                   <div id="githubToolWarning" class="github-tool-warning" style="display:none;"></div>
                 </div>
                 <div class="github-input-row">
@@ -249,22 +249,21 @@ export class IdeApp {
                   <!-- 欢迎页（无工作区时显示） -->
                   <div id="sandboxWelcomePage" class="sandbox-welcome-page">
                     <div class="welcome-content">
-                      <div class="welcome-logo">💻</div>
                       <h1>AstroKnot IDE</h1>
                       <p class="welcome-subtitle">轻量级代码编辑器</p>
                       <div class="welcome-actions">
-                        <button id="welcomeOpenFolder" class="welcome-btn primary">📂 打开文件夹</button>
-                        <button id="welcomeNewFile" class="welcome-btn">📄 新建文件</button>
+                        <button id="welcomeOpenFolder" class="welcome-btn primary">打开文件夹</button>
+                        <button id="welcomeNewFile" class="welcome-btn">新建文件</button>
                       </div>
                       <div class="welcome-tips">
-                        <p>💡 打开文件夹后，文件将显示在左侧资源管理器中</p>
-                        <p>💡 Ctrl+S 保存，Ctrl+Enter 运行预览</p>
+                        <p>打开文件夹后，文件将显示在左侧资源管理器中</p>
+                        <p>Ctrl+S 保存，Ctrl+Enter 运行预览</p>
                       </div>
                     </div>
                   </div>
                   <div id="sandboxImagePreview" class="sandbox-image-preview" style="display:none;">
                     <div class="image-preview-header">
-                      <span id="imagePreviewInfo">🖼️ image.png</span>
+                      <span id="imagePreviewInfo">image.png</span>
                       <span id="imagePreviewZoom" class="image-preview-zoom">100%</span>
                     </div>
                     <div class="image-preview-viewport" id="imagePreviewViewport">
@@ -273,14 +272,14 @@ export class IdeApp {
                   </div>
                   <div id="sandboxMarkdownPreview" class="sandbox-markdown-preview" style="display:none;">
                     <div class="md-preview-header">
-                      <span class="md-preview-title">📝 Markdown 预览</span>
+                      <span class="md-preview-title">Markdown 预览</span>
                       <button id="mdPreviewSyncBtn" class="sandbox-toolbar-btn" style="padding:2px 8px;font-size:11px;">↕ 同步</button>
                     </div>
                     <div class="md-preview-body" id="mdPreviewBody"></div>
                   </div>
                   <div id="sandboxPreviewContainer" class="sandbox-preview-inline" style="display:none;">
                     <div class="sandbox-preview-header">
-                      <span class="preview-title">👁 预览</span>
+                      <span class="preview-title">预览</span>
                       <div class="preview-device-switcher">
                         <button id="previewFullscreenBtn" class="device-btn" title="全屏预览">⛶</button>
                       </div>
@@ -334,7 +333,7 @@ export class IdeApp {
                   <span class="status-item" id="statusCursorPos">行 1, 列 1</span>
                   <span class="status-item status-clickable" id="statusIndent" title="点击切换 Tab 大小">Tab: 2</span>
                   <span class="status-item status-clickable" id="statusWordWrap" title="点击切换自动换行">换行: 开</span>
-                  <span class="status-item status-clickable" id="statusBookmark" title="书签" style="display:none;">🔖 0</span>
+                  <span class="status-item status-clickable" id="statusBookmark" title="书签" style="display:none;">书签 0</span>
                 </div>
                 <div class="status-bar-right">
                   <span class="status-item" id="statusStats" title="代码统计">0 行 · 0 字</span>
@@ -354,7 +353,7 @@ export class IdeApp {
       </div>
       <div class="sandbox-settings-panel" id="sandboxSettingsPanel">
         <div class="sandbox-settings-header">
-          <span>⚙ 设置</span>
+          <span>设置</span>
           <button class="sandbox-settings-close" id="sandboxSettingsClose">✕</button>
         </div>
         <div class="sandbox-settings-body" id="sandboxSettingsBody"></div>
@@ -362,7 +361,7 @@ export class IdeApp {
       <div id="sandboxHistoryPanel" class="sandbox-overlay-modal" style="display:none;">
         <div class="sandbox-overlay-content sandbox-overlay-wide">
           <div class="sandbox-overlay-header">
-            <h3>📜 本地历史记录</h3>
+            <h3>本地历史记录</h3>
             <button id="historyCloseBtn" class="sandbox-overlay-close">✕</button>
           </div>
           <div class="panel-accent-line"></div>

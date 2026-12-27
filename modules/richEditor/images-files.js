@@ -52,39 +52,7 @@ export function insertTinyFile() {
 export function insertTinyFileFromFile(file) {
   if (!state.tinyEditor || !file) return;
   const filePath = file.path || URL.createObjectURL(file);
-  const fileExtension = file.name.split('.').pop().toLowerCase();
-
-  const iconMap = {
-    'pdf': '📄',
-    'doc': '📝',
-    'docx': '📝',
-    'txt': '📄',
-    'xls': '📊',
-    'xlsx': '📊',
-    'ppt': '📈',
-    'pptx': '📈',
-    'zip': '📦',
-    'rar': '📦',
-    'exe': '⚙️',
-    'lnk': '🔗',
-    'url': '🌐',
-    'html': '🌐',
-    'htm': '🌐',
-    'md': '📝',
-    'json': '📋',
-    'xml': '📋',
-    'jpg': '🖼️',
-    'jpeg': '🖼️',
-    'png': '🖼️',
-    'gif': '🖼️',
-    'mp4': '🎬',
-    'mp3': '🎵',
-    'avi': '🎬',
-    'mov': '🎬'
-  };
-
-  const icon = iconMap[fileExtension] || '📎';
-  const text = `${icon} ${file.name}`;
+  const text = file.name;
 
   const fileLinkHtml = '<a ' +
     'class="file-link file-link-btn" ' +
@@ -180,9 +148,9 @@ function getTinyImageCtxMenu() {
     { label: '⫸ 右对齐', action: 'alignRight' },
     { label: '━ 默认（取消对齐）', action: 'alignNone' },
     { type: 'separator' },
-    { label: '📌 浮于文字上方', action: 'floatAboveText' },
-    { label: '📎 衬于文字下方', action: 'floatBelowText' },
-    { label: '🔄 重置文字环绕', action: 'resetTextWrap' },
+    { label: '浮于文字上方', action: 'floatAboveText' },
+    { label: '衬于文字下方', action: 'floatBelowText' },
+    { label: '重置文字环绕', action: 'resetTextWrap' },
     { type: 'separator' },
     { label: '透明度调节', action: null, slider: true }
   ];
@@ -198,7 +166,7 @@ function getTinyImageCtxMenu() {
       let sliderRow = document.createElement('div');
       sliderRow.style.cssText = 'padding:6px 14px;display:flex;align-items:center;gap:8px;';
       let sliderLabel = document.createElement('span');
-      sliderLabel.textContent = '🔆 ';
+      sliderLabel.textContent = '透明度';
       sliderLabel.style.cssText = 'color:#aef0ff;font-size:13px;white-space:nowrap;';
       let slider = document.createElement('input');
       slider.type = 'range';
@@ -366,13 +334,13 @@ function getFileLinkCtxMenu() {
   menu.style.cssText = 'display:none;position:fixed;z-index:9999;background:#0d1f2b;border:1px solid #2c6e7e;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,0.7);padding:6px 0;min-width:180px;';
 
   let items = [
-    { label: '📂 打开文件所在位置', action: 'openLocation' },
+    { label: '打开文件所在位置', action: 'openLocation' },
     { type: 'separator' },
     { label: '↗ 上标', action: 'superscript' },
     { label: '↘ 下标', action: 'subscript' },
-    { label: '🔄 恢复默认', action: 'reset' },
+    { label: '恢复默认', action: 'reset' },
     { type: 'separator' },
-    { label: '🎨 自定义修改按钮颜色', action: 'customColor' }
+    { label: '自定义修改按钮颜色', action: 'customColor' }
   ];
 
   items.forEach(function (item) {

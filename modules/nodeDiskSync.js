@@ -9,6 +9,7 @@
 // ============================================================
 
 import { appState } from './module0_AppState.js';
+import { removeEmbeddedProjectEntry } from './TreeData/embedded.js';
 
 let _initialized = false;
 
@@ -80,8 +81,28 @@ async function handleNodeDeleted(e) {
       if (n && n.id) aliveFolderNames.push(_nodeFolderName(n));
     }
   }
+  const ownerNorm = String(folderPath || '').replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
   for (const node of nodes) {
     if (!node || !node.id) continue;
+    // 项目节点：若指向当前项目 embedded/ 下的嵌套项目，同步删除磁盘上的嵌套项目目录/文件
+    if (node.linkedProjectId && window.api?.removeEmbeddedProject) {
+      const embeddedProj = (appState.projects || []).find(p =>
+        p.embedded && p.id === node.linkedProjectId &&
+        String(p.embeddedParentPath || '').replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase() === ownerNorm
+      );
+      if (embeddedProj) {
+        try {
+          await window.api.removeEmbeddedProject(folderPath, node.linkedProjectId);
+          removeEmbeddedProjectEntry(folderPath, node.linkedProjectId);
+          try {
+            const { refreshProjectFolderTree } = await import('./TreeData/project-ui.js');
+            await refreshProjectFolderTree();
+          } catch (_) {}
+        } catch (err) {
+          console.warn('[节点磁盘同步] 删除嵌套项目异常:', node.id, err);
+        }
+      }
+    }
     try {
       const result = await window.api.deleteNodeFolder(folderPath, node, aliveFolderNames);
       if (!result.success && !result.skipped) {

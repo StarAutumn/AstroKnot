@@ -73,13 +73,12 @@ async function _showSetupUI() {
   _overlay.innerHTML = `
     <div class="data-setup-modal">
       <div class="data-setup-header">
-        <h2>📁 选择数据存储位置</h2>
+        <h2>选择数据存储位置</h2>
         <p>AstroKnot 需要一个位置来存储你的项目、笔记和系统数据。</p>
       </div>
       
       <div class="data-setup-content">
         <div class="data-setup-option selected" data-option="default">
-          <div class="option-icon">📂</div>
           <div class="option-info">
             <h3>使用默认位置</h3>
             <p class="option-path">${defaultPath}</p>
@@ -88,7 +87,6 @@ async function _showSetupUI() {
         </div>
         
         <div class="data-setup-option" data-option="custom">
-          <div class="option-icon">📍</div>
           <div class="option-info">
             <h3>自定义位置</h3>
             <p class="option-path" id="customPathDisplay">点击选择文件夹...</p>

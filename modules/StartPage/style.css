@@ -863,6 +863,30 @@
     transform: translateX(4px);
 }
 
+/* 打包项目（.astroknot 单文件容器）：方框右侧叠加半透明应用图标背景 */
+.recent-project-item.archive-project {
+    position: relative;
+    overflow: hidden;
+}
+
+.recent-project-item.archive-project::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -8px;
+    transform: translateY(-50%);
+    width: 280px;
+    height: 230%;
+    background: url('../../assets/icon.png') no-repeat right center / contain;
+    opacity: 0.16;
+    pointer-events: none;
+}
+
+.recent-project-item.archive-project .recent-project-info {
+    position: relative;
+    z-index: 1;
+}
+
 .recent-project-info {
     display: flex;
     flex-direction: column;
@@ -878,22 +902,6 @@
 .recent-project-meta {
     font-size: 12px;
     color: rgba(184, 212, 232, 0.5);
-}
-
-.recent-project-open {
-    padding: 6px 12px;
-    background: rgba(74, 175, 255, 0.15);
-    border: 1px solid rgba(74, 175, 255, 0.3);
-    border-radius: 6px;
-    color: #4aafff;
-    font-size: 13px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.recent-project-open:hover {
-    background: rgba(74, 175, 255, 0.25);
-    border-color: rgba(74, 175, 255, 0.5);
 }
 
 .start-page-empty {

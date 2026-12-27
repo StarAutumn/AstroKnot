@@ -35,11 +35,11 @@ export function initHtmlSandboxWindow() {
 
   S._windowInstance = WindowManager.create({
     id: 'html-sandbox',
-    title: '💻 代码编辑器',
+    title: '代码编辑器',
     container: S._modal,
     content: S._content,
     header: S._modal.querySelector('.rich-modal-header'),
-    icon: '💻',
+    icon: '',
     initialState: WindowState.MAXIMIZED,
     defaultWidth: '75vw',
     defaultHeight: '80vh',

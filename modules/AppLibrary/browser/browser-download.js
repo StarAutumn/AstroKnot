@@ -64,7 +64,7 @@ export class BrowserDownload {
             </div>
             ${!isDone && !isFailed ? `<div class="app-browser-download-progress-bar"><div class="app-browser-download-progress-fill" style="width:${progress}%"></div></div>` : ''}
           </div>
-          ${isDone ? `<button class="app-browser-download-item-open" title="打开文件" data-path="${(item.savePath || '').replace(/"/g, '&quot;')}">📂</button>` : ''}
+          ${isDone ? `<button class="app-browser-download-item-open" title="打开文件" data-path="${(item.savePath || '').replace(/"/g, '&quot;')}">打开</button>` : ''}
           <button class="app-browser-download-item-delete" title="删除">✕</button>
         </div>`;
       }

@@ -6,7 +6,7 @@ const path = require('path');
 const fs = require('fs');
 const dataSettings = require('../../data-settings');
 const { _writeProjectToDisk } = require('./project-data');
-const { writeProjectPointer, removeProjectPointer } = require('../project-association');
+const { applyProjectFolderIcon, cleanupProjectPointers, removeProjectPointer } = require('../project-association');
 const { readArchiveMarker, extractArchiveToWorkspace } = require('../project-archive');
 
 function bindTrashIPC(mainWindow) {
@@ -200,8 +200,9 @@ function bindTrashIPC(mainWindow) {
 
       const metaInRestored = path.join(restorePath, '.trash-meta.json');
       if (fs.existsSync(metaInRestored)) fs.unlinkSync(metaInRestored);
-      // 恢复后重新生成 .astroknot 入口指针文件
-      writeProjectPointer(restorePath);
+      // 恢复后清理遗留入口指针，仅刷新文件夹图标
+      cleanupProjectPointers(restorePath);
+      applyProjectFolderIcon(restorePath);
 
       console.log('[restore-from-trash] 已恢复到:', restorePath);
       return { success: true, folderPath: restorePath, projectName: meta.projectName || path.basename(restorePath) };

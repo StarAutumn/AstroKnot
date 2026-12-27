@@ -106,7 +106,7 @@ export const uiWidgetMethods = {
       overlay.className = 'fm-dialog-overlay';
       overlay.innerHTML = `
         <div class="fm-dialog">
-          <div class="fm-dialog-title">⚠ 确认操作</div>
+          <div class="fm-dialog-title">确认操作</div>
           <div class="fm-dialog-body">
             <p>${message}</p>
             ${subtext ? `<p class="fm-dialog-sub">${subtext}</p>` : ''}

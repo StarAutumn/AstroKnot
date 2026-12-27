@@ -223,7 +223,7 @@ export class BrowserBookmarks {
       <div class="app-browser-bookmarks-header">
         <span>书签</span>
         <div class="app-browser-bookmarks-header-actions">
-          <button class="app-browser-bookmark-add-folder-btn" title="新建文件夹">📁+</button>
+          <button class="app-browser-bookmark-add-folder-btn" title="新建文件夹">+</button>
         </div>
       </div>
     `;
@@ -517,7 +517,7 @@ export class BrowserBookmarks {
     let menuHtml = '<div class="app-browser-bookmark-move-menu">';
     menuHtml += '<div class="app-browser-bookmark-move-option" data-folder-id="">根目录</div>';
     for (const f of folders) {
-      menuHtml += `<div class="app-browser-bookmark-move-option" data-folder-id="${f.id}">📁 ${f.name.replace(/</g, '&lt;')}</div>`;
+      menuHtml += `<div class="app-browser-bookmark-move-option" data-folder-id="${f.id}">${f.name.replace(/</g, '&lt;')}</div>`;
     }
     menuHtml += '</div>';
 

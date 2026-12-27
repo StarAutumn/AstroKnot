@@ -17,67 +17,67 @@ export const displayPanelHtml = `  <div class="settings-tab-panel active" data-p
   <div style="display:flex; align-items:center; gap:10px;">
     <span></span>
     <input type="range" min="0" max="3" step="0.01" value="1" style="flex:1" class="sky-speed-slider">
-    <span>\u23E9</span>
+    <span></span>
   </div>
   <div style="text-align:center; margin-top:4px; font-size:11px; color:var(--text-secondary);">
     \u5929\u7A7A\u8F6C\u901F <span class="sky-speed-value">1.00</span>
   </div>
   <div style="display:flex; align-items:center; gap:10px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--divider);">
-    <span>\uD83C\uDF19</span>
+    <span></span>
     <input type="range" min="0" max="2" step="0.01" value="1" style="flex:1" class="sky-brightness-slider">
-    <span>\uD83D\uDCA1</span>
+    <span></span>
   </div>
   <div style="text-align:center; margin-top:4px; font-size:11px; color:var(--text-secondary);">
     \u5929\u7A7A\u4EAE\u5EA6 <span class="sky-brightness-value">1.00</span>
   </div>
   <div style="display:flex; align-items:center; gap:10px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--divider);">
-    <span>\uD83C\uDFA8</span>
+    <span></span>
     <input type="range" min="0" max="2.5" step="0.01" value="1" style="flex:1" class="sky-saturation-slider">
-    <span>\uD83C\uDF08</span>
+    <span></span>
   </div>
   <div style="text-align:center; margin-top:4px; font-size:11px; color:var(--text-secondary);">
     \u5929\u7A7A\u9971\u548C\u5EA6 <span class="sky-saturation-value">1.00</span>
   </div>
   <div style="display:flex; align-items:center; gap:10px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--divider);">
-    <span>\uD83C\uDF19</span>
+    <span></span>
     <input type="range" min="0" max="1" step="0.01" value="1" style="flex:1" class="glow-slider">
-    <span>\u2600\uFE0F</span>
+    <span></span>
   </div>
   <div style="text-align:center; margin-top:4px; font-size:11px; color:var(--text-secondary);">
     \u7403\u4F53\u6CDB\u5149 <span class="glow-value">1.00</span>
   </div>
   <div style="display:flex; align-items:center; gap:10px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--divider);">
-    <span>\uD83D\uDD2E</span>
+    <span></span>
     <input type="range" min="0" max="1" step="0.01" value="1" style="flex:1" class="surface-glow-slider">
-    <span>\u2728</span>
+    <span></span>
   </div>
   <div style="text-align:center; margin-top:4px; font-size:11px; color:var(--text-secondary);">
     \u6CDB\u5149\u7403\u58F3 <span class="surface-glow-value">1.00</span>
   </div>
   <div style="display:flex; align-items:center; justify-content:space-between; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--divider);">
-    <label style="font-size:12px; cursor: pointer; color:var(--text-primary);">\uD83D\uDD18 \u663E\u793A\u5706\u73AF</label>
+    <label style="font-size:12px; cursor: pointer; color:var(--text-primary);">\u663E\u793A\u5706\u73AF</label>
     <label class="toggle-switch"><input type="checkbox" class="ring-visibility-check" checked><span class="toggle-slider"></span></label>
   </div>
   <div style="display:flex; align-items:center; gap:10px; margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--divider);">
-    <span>\uD83D\uDCAB</span>
+    <span></span>
     <input type="range" min="0" max="1" step="0.01" value="1" style="flex:1" class="ring-glow-slider">
-    <span>\uD83E\uDE90</span>
+    <span></span>
   </div>
   <div style="text-align:center; margin-top:4px; font-size:11px; color:var(--text-secondary);">
     \u5706\u73AF\u6CDB\u5149 <span class="ring-glow-value">1.00</span>
   </div>
   <div style="display:flex; align-items:center; gap:10px; margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--divider);">
-    <span>\uD83D\uDD04</span>
+    <span></span>
     <input type="range" min="0" max="3" step="0.01" value="1" style="flex:1" class="ring-speed-slider">
-    <span>\u23E9</span>
+    <span></span>
   </div>
   <div style="text-align:center; margin-top:4px; font-size:11px; color:var(--text-secondary);">
     \u5149\u73AF\u8F6C\u901F <span class="ring-speed-value">1.00</span>
   </div>
   <div style="display:flex; align-items:center; gap:10px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--divider);">
-    <span>\uD83C\uDF08</span>
+    <span></span>
     <input type="range" min="0" max="1" step="0.01" value="1" style="flex:1" class="line-glow-slider">
-    <span>\uD83D\uDD17</span>
+    <span></span>
   </div>
   <div style="text-align:center; margin-top:4px; font-size:11px; color:var(--text-secondary);">
     \u8FDE\u7EBF\u6CDB\u5149\u7BA1 <span class="line-glow-value">1.00</span>
@@ -87,7 +87,7 @@ export const displayPanelHtml = `  <div class="settings-tab-panel active" data-p
     <label class="toggle-switch"><input type="checkbox" class="particle-visibility-check" checked><span class="toggle-slider"></span></label>
   </div>
   <div style="display:flex; align-items:center; justify-content:space-between; margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--divider);">
-    <label style="font-size:12px; cursor: pointer; color:var(--text-primary);">\uD83D\uDCAB \u663E\u793A\u6D41\u661F</label>
+    <label style="font-size:12px; cursor: pointer; color:var(--text-primary);">\u663E\u793A\u6D41\u661F</label>
     <label class="toggle-switch"><input type="checkbox" class="meteor-visibility-check" checked><span class="toggle-slider"></span></label>
   </div>
   <div style="display:flex; align-items:center; justify-content:space-between; margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--divider);">
@@ -113,7 +113,7 @@ export const displayPanelHtml = `  <div class="settings-tab-panel active" data-p
     </div>
   </div>
   <div style="margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--divider);">
-    <div style="font-size:11px; color:var(--text-secondary); margin-bottom:6px;">\uD83D\uDD2D \u6E32\u67D3\u6027\u80FD</div>
+    <div style="font-size:11px; color:var(--text-secondary); margin-bottom:6px;">\u6E32\u67D3\u6027\u80FD</div>
     <div style="display:flex; align-items:center; gap:10px; margin-top:4px;">
       <span style="font-size:11px; min-width:40px;">FOV</span>
       <input type="range" min="30" max="70" step="1" value="40" style="flex:1" class="fov-slider">

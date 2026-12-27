@@ -76,7 +76,7 @@ function showContextMenu(e, item) {
     },
     {
       label: '打开文件所在位置',
-      icon: '📂',
+      icon: '',
       action: () => {
         if (window.api && window.api.showFileInFolder) {
           const first = selectedPaths.values().next().value;
@@ -87,13 +87,13 @@ function showContextMenu(e, item) {
     { type: 'separator' },
     {
       label: '重命名',
-      icon: '✏',
+      icon: '',
       disabled: !isSingle,
       action: () => { if (isSingle) renameItem(Array.from(selectedPaths)[0]); }
     },
     {
       label: isSingle ? '从快速启动移除' : `移除 (${selectedCount} 项)`,
-      icon: '🗑',
+      icon: '',
       action: () => removeItems(selectedPaths)
     },
     { type: 'separator' },
@@ -114,7 +114,7 @@ function showContextMenu(e, item) {
     }
     const btn = document.createElement('div');
     btn.className = 'dock-context-item' + (it.disabled ? ' disabled' : '');
-    btn.innerHTML = `<span class="ctx-icon">${it.icon}</span><span class="ctx-label">${it.label}</span>`;
+    btn.innerHTML = (it.icon ? `<span class="ctx-icon">${it.icon}</span>` : '') + `<span class="ctx-label">${it.label}</span>`;
     if (!it.disabled) {
       btn.addEventListener('click', (ev) => {
         ev.stopPropagation();
@@ -255,15 +255,10 @@ function showProperties(targetPath) {
   overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
 }
 
-// ---- 图标 emoji 回退 ----
+// ---- 图标回退（不使用 emoji，无图标时仅显示文字名称） ----
 
 function _getEmojiForExt(filePath) {
-  const ext = (filePath || '').split('.').pop().toLowerCase();
-  if (ext === 'exe') return '⚙';
-  if (ext === 'lnk') return '🔗';
-  if (ext === 'bat' || ext === 'cmd') return '💻';
-  if (['url', 'html', 'htm'].includes(ext)) return '🌐';
-  return '📄';
+  return '';
 }
 
 // ---- 图标提取 ----
@@ -355,14 +350,17 @@ function renderDock() {
         const savedItems = getSavedItems();
         const si = savedItems.find(i => i.path === item.path);
         if (si) { si.iconData = null; saveItems(savedItems); }
-        iconSpan.innerHTML = '';
-        iconSpan.textContent = _getEmojiForExt(item.path);
+        iconSpan.remove();
       });
       iconSpan.appendChild(img);
+      el.appendChild(iconSpan);
     } else {
-      iconSpan.textContent = _getEmojiForExt(item.path);
+      const fallback = _getEmojiForExt(item.path);
+      if (fallback) {
+        iconSpan.textContent = fallback;
+        el.appendChild(iconSpan);
+      }
     }
-    el.appendChild(iconSpan);
 
     const labelSpan = document.createElement('span');
     labelSpan.className = 'dock-label';
@@ -409,7 +407,6 @@ function renderExternalAppsToDesktop(container, existingPositions) {
     el.dataset.path = item.path;
     el.dataset.appId = item.path;
     el.dataset.source = 'external';
-    el.title = `${item.name}\n${item.path}`;
 
     const imgWrap = document.createElement('div');
     imgWrap.className = 'desktop-icon-img';
@@ -422,14 +419,17 @@ function renderExternalAppsToDesktop(container, existingPositions) {
         const savedItems = getSavedItems();
         const si = savedItems.find(i => i.path === item.path);
         if (si) { si.iconData = null; saveItems(savedItems); }
-        imgWrap.innerHTML = '';
-        imgWrap.textContent = _getEmojiForExt(item.path);
+        imgWrap.remove();
       });
       imgWrap.appendChild(img);
+      el.appendChild(imgWrap);
     } else {
-      imgWrap.textContent = _getEmojiForExt(item.path);
+      const fallback = _getEmojiForExt(item.path);
+      if (fallback) {
+        imgWrap.textContent = fallback;
+        el.appendChild(imgWrap);
+      }
     }
-    el.appendChild(imgWrap);
 
     const label = document.createElement('div');
     label.className = 'desktop-icon-label';
@@ -680,7 +680,7 @@ export function initDock() {
       isPinned = !isPinned;
       localStorage.setItem(PIN_KEY, isPinned);
       pinBtn.classList.toggle('pinned', isPinned);
-      pinBtn.textContent = isPinned ? '📍' : '📌';
+      pinBtn.textContent = isPinned ? '取消固定' : '固定';
       if (isPinned) {
         const panel = document.getElementById('dockPanel');
         if (panel) panel.classList.add('visible');
@@ -688,7 +688,7 @@ export function initDock() {
     });
     if (isPinned) {
       pinBtn.classList.add('pinned');
-      pinBtn.textContent = '📍';
+      pinBtn.textContent = '取消固定';
       const panel = document.getElementById('dockPanel');
       if (panel) panel.classList.add('visible');
     }

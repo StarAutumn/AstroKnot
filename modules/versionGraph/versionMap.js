@@ -181,7 +181,6 @@ export function renderVersionMap(graph, options = {}) {
   if (!graph || !graph.commits || graph.commits.length === 0) {
     return {
       svg: `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-secondary);font-size:13px;flex-direction:column;gap:8px;">
-        <div style="font-size:32px;opacity:0.4;">🕐</div>
         <div>暂无版本记录</div>
         <div style="font-size:11px;opacity:0.7;">保存项目时会自动产生版本站点</div>
       </div>`,

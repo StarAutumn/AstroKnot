@@ -271,7 +271,7 @@ function _createPanel() {
 
   panelEl.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <b style="font-size:14px;color:#6af">⚡ 压力测试</b>
+      <b style="font-size:14px;color:#6af">压力测试</b>
       <span id="stMode" style="font-size:11px;background:#1a3040;padding:2px 8px;border-radius:10px">华丽 3D</span>
     </div>
 

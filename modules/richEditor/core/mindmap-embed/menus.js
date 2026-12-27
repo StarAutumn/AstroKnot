@@ -96,9 +96,9 @@ function _menuTitle(inst, menu, text, onRename) {
   el.appendChild(name);
   if (onRename) {
     const btn = document.createElement('button');
-    btn.textContent = '✏️';
+    btn.textContent = '编辑';
     btn.title = '重命名';
-    btn.style.cssText = 'background:none;border:none;color:#0ff;font-size:14px;cursor:pointer;padding:0 4px;width:auto;height:auto;margin:0;flex:none;';
+    btn.style.cssText = 'background:none;border:none;color:#0ff;font-size:12px;cursor:pointer;padding:0 4px;width:auto;height:auto;margin:0;flex:none;white-space:nowrap;';
     btn._mmNoClose = true;
     btn.addEventListener('pointerdown', function (e) {
       e.preventDefault();  // 防选区拖影
@@ -254,7 +254,7 @@ function showNodeMenu(inst, n, sx, sy) {
   // 新建子节点 / 新建下一步节点
   const rowAdd = _menuRow(menu, []);
   _menuBtnInto(inst, rowAdd, '＋ 新建子节点', '#2c6e7e', function () { addChild(inst, n, 'text'); });
-  _menuBtnInto(inst, rowAdd, '⬇ 新建下一步节点', '#2c7a6e', function () { addChild(inst, n, 'step'); });
+  _menuBtnInto(inst, rowAdd, '新建下一步节点', '#2c7a6e', function () { addChild(inst, n, 'step'); });
 
   // 变成根/子节点 + 类型互换
   const rowConv = _menuRow(menu, []);
@@ -330,7 +330,7 @@ function showSegMenu(inst, fh, cx, cy) {
 
   // 标题
   const title = document.createElement('div');
-  title.textContent = '🐟 鱼骨线段（第 ' + (segIndex + 1) + ' 段）';
+  title.textContent = '鱼骨线段（第 ' + (segIndex + 1) + ' 段）';
   title.style.cssText = 'font-weight:bold;color:#0ff;font-size:14px;border-bottom:1px solid rgba(0,255,255,0.35);padding-bottom:6px;margin-bottom:4px;';
   title._mmNoClose = true;
   menu.appendChild(title);
@@ -349,21 +349,21 @@ function showSegMenu(inst, fh, cx, cy) {
 
   // 添加分支 / 新建节点（2D 画布交互模式）
   const rowAdd = _menuRow(menu, []);
-  _menuBtnInto(inst, rowAdd, '🌿 添加分支', '#2c7a6e', function () {
+  _menuBtnInto(inst, rowAdd, '添加分支', '#2c7a6e', function () {
     inst.mode = 'drawSeg'; inst.branchFrom = true;
     inst.segStart = null; inst.branchHit = null;
-    setHint(inst, '🌿 分支绘制：在线段上按下选起点，拖到空白处松手，可连续绘制；右键或 Esc 退出');
+    setHint(inst, '分支绘制：在线段上按下选起点，拖到空白处松手，可连续绘制；右键或 Esc 退出');
   });
-  _menuBtnInto(inst, rowAdd, '🟢 新建节点', '#2c5a3a', function () {
+  _menuBtnInto(inst, rowAdd, '新建节点', '#2c5a3a', function () {
     inst.mode = 'nodeCreate';
     inst.segStart = null; inst.branchHit = null;
-    setHint(inst, '🟢 节点创建：在线段上按下选起点，拖到空白处松手（松手点 = 新节点左边缘中点）；右键或 Esc 取消');
+    setHint(inst, '节点创建：在线段上按下选起点，拖到空白处松手（松手点 = 新节点左边缘中点）；右键或 Esc 取消');
   });
 
   // 折叠/展开支路（有子支时显示）
   const hasChildren = inst.data.trunks.some(function (t2) { return t2.parentId === trunk.id; });
   if (hasChildren) {
-    _menuItem(inst, menu, trunk.collapsed ? '📂 展开支路' : '📁 折叠支路', function () {
+    _menuItem(inst, menu, trunk.collapsed ? '展开支路' : '折叠支路', function () {
       _fbToggleCollapse(inst, trunk);
     }, 'rgba(44,110,126,0.35)');
   }
@@ -385,19 +385,19 @@ function showSegMenu(inst, fh, cx, cy) {
   // 复制鱼骨图 / 移动线路（2D 直接拖线体）
   const rowOps = _menuRow(menu, []);
   _menuBtnInto(inst, rowOps, '复制鱼骨图', '#2c5a7e', function () { _fbDuplicateTree(inst, trunk); });
-  _menuBtnInto(inst, rowOps, '✥ 移动线路', '#7e5a2c', function () {
+  _menuBtnInto(inst, rowOps, '移动线路', '#7e5a2c', function () {
     setHint(inst, '2D 可直接按住线体拖动移动线路');
   });
 
   _menuSep(menu, '━━ 删除 ━━');
   // 删除此连线（2D 同语义：首删/尾删/中段分裂/仅段删整条）
   const rowDel = _menuRow(menu, []);
-  _menuBtnInto(inst, rowDel, '🗑️ 删除此连线', '#6a3c3c', function () {
+  _menuBtnInto(inst, rowDel, '删除此连线', '#6a3c3c', function () {
     _fbDeleteSeg(inst, trunk, segIndex);
   }, 'width:100%;');
   // 删除整张鱼骨图（确认后：子树干线 + 末端节点及其后代）
   const rowTree2 = _menuRow(menu, []);
-  _menuBtnInto(inst, rowTree2, '🗑️ 删除整张鱼骨图', '#6a2c2c', function () {
+  _menuBtnInto(inst, rowTree2, '删除整张鱼骨图', '#6a2c2c', function () {
     _fbDeleteTree(inst, trunk);
   }, 'width:100%;');
 
@@ -407,7 +407,7 @@ function showSegMenu(inst, fh, cx, cy) {
 // ── 群组右键菜单（与 2D #groupContextMenu 同款控件）──
 function showGroupMenu(inst, g, sx, sy) {
   const menu = _baseMenu(inst, 'node');
-  _menuTitle(inst, menu, '⬆ 群组设置', null);
+  _menuTitle(inst, menu, '群组设置', null);
 
   // 群组名称（回车/失焦保存）
   _menuRow(menu, [_ctlLabel('群组名称'),
@@ -450,7 +450,7 @@ function showGroupMenu(inst, g, sx, sy) {
 
   _menuSep(menu, '━━ 操作 ━━');
   // 删除群组（被绑定节点保留，与 2D deleteGroupRectBtn 一致）
-  _menuBtn(inst, menu, '🗑️ 删除群组', '#6a2c2c', function () { _deleteGroup(inst, g); }, 'width:100%;');
+  _menuBtn(inst, menu, '删除群组', '#6a2c2c', function () { _deleteGroup(inst, g); }, 'width:100%;');
 
   _placeMenu(inst, menu, sx, sy);
 }
@@ -459,14 +459,14 @@ function showGroupMenu(inst, g, sx, sy) {
 function showBlankMenu(inst, wx, wy, sx, sy) {
   const menu = _baseMenu(inst, 'blank');
   _menuItem(inst, menu, '＋ 新建根节点', function () { addRoot(inst, 'text', wx, wy); }, 'rgba(44,122,110,0.35)');
-  _menuItem(inst, menu, '⬆ 新建步骤根节点', function () { addRoot(inst, 'step', wx, wy); }, 'rgba(106,60,122,0.35)');
-  _menuItem(inst, menu, '🐟 绘制主干线段', function () {
+  _menuItem(inst, menu, '新建步骤根节点', function () { addRoot(inst, 'step', wx, wy); }, 'rgba(106,60,122,0.35)');
+  _menuItem(inst, menu, '绘制主干线段', function () {
     inst.mode = 'drawSeg'; setHint(inst, '拖动画线，松手后可连续续画（Esc / 右键退出）');
   }, 'rgba(163,102,45,0.35)');
-  _menuItem(inst, menu, '⬚ 新建群组', function () {
+  _menuItem(inst, menu, '新建群组', function () {
     inst.mode = 'groupCreate'; setHint(inst, '框选新建群组：按住左键拖出矩形，松手创建（Esc 取消）');
   }, 'rgba(90,70,140,0.35)');
-  _menuItem(inst, menu, '⛶ 自动排列', function () {
+  _menuItem(inst, menu, '自动排列', function () {
     // 等价 2D autoArrangeTreeLayout：每棵树以各自根节点为锚点整体重排
     inst.data.roots.forEach(function (r) { arrangeTree(inst, r); });
     _markChanged(inst);

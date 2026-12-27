@@ -253,7 +253,7 @@ schedDateDisplay.addEventListener('click', function (e) {
 export function openEventForm(ctx) {
   formMode = 'event';
   formCtx = ctx;
-  schedFormTitle.textContent = '\uD83D\uDDD2\uFE0F \u6DFB\u52A0\u65E5\u7A0B';
+  schedFormTitle.textContent = '\u6DFB\u52A0\u65E5\u7A0B';
   schedTimeWrap.style.display = 'flex';
   schedWeeklyFields.style.display = 'none';
   schedQuadrantWrap.style.display = '';
@@ -300,7 +300,7 @@ export function openWeeklyForm(weekday, slot) {
   formMode = 'weekly';
   formCtx = { weekday, slot };
   const existing = getWeeklyCell(weekday, slot);
-  schedFormTitle.textContent = '\uD83D\uDCDA \u8BFE\u7A0B\uFF08' + weekDayNames[weekday] + ' \u00B7 \u7B2C' + (slot + 1) + '\u8282\uFF09';
+  schedFormTitle.textContent = '\u8BFE\u7A0B\uFF08' + weekDayNames[weekday] + ' \u00B7 \u7B2C' + (slot + 1) + '\u8282\uFF09';
   schedTimeWrap.style.display = 'none';
   schedWeeklyFields.style.display = 'flex';
   schedNoteWrap.style.display = 'none';
@@ -382,7 +382,7 @@ schedFormConfirm.addEventListener('click', function (e) {
       }
     });
     if (conflicts.length > 0) {
-      const msg = '\u26A0\uFE0F \u68C0\u6D4B\u5230\u8BFE\u7A0B\u51B2\u7A81\uFF1A\n\n' + conflicts.join('\n') + '\n\n\u4E0E\u5F53\u524D\u8BFE\u7A0B\u5728\u540C\u4E00\u5929\u7684\u65F6\u6BB5/\u5468\u6B21\u91CD\u53E0\u3002\n\u662F\u5426\u4ECD\u8981\u4FDD\u5B58\uFF1F';
+      const msg = '\u68C0\u6D4B\u5230\u8BFE\u7A0B\u51B2\u7A81\uFF1A\n\n' + conflicts.join('\n') + '\n\n\u4E0E\u5F53\u524D\u8BFE\u7A0B\u5728\u540C\u4E00\u5929\u7684\u65F6\u6BB5/\u5468\u6B21\u91CD\u53E0\u3002\n\u662F\u5426\u4ECD\u8981\u4FDD\u5B58\uFF1F';
       if (!window.confirm(msg)) return;
     }
     setWeeklyAt(formCtx.weekday, formCtx.slot, newCourse);
@@ -434,7 +434,7 @@ slotMenu.style.cssText = `
   user-select: none;
 `;
 slotMenu.innerHTML = `
-  <div class="slot-menu-item" data-act="edit" style="padding:8px 16px;cursor:pointer;">\u270F\uFE0F \u4FEE\u6539\u65F6\u95F4</div>
+  <div class="slot-menu-item" data-act="edit" style="padding:8px 16px;cursor:pointer;">\u4FEE\u6539\u65F6\u95F4</div>
   <div class="slot-menu-item" data-act="delete" style="padding:8px 16px;cursor:pointer;color:#e88;">\u2715 \u5220\u9664\u8BE5\u8282</div>
 `;
 document.body.appendChild(slotMenu);
@@ -597,7 +597,7 @@ function updateSlotWarn() {
   const c = checkSlotConflict(idx);
   if (c) {
     slotTimeWarn.style.display = '';
-    slotTimeWarn.textContent = '\u26A0\uFE0F ' + c.msg;
+    slotTimeWarn.textContent = c.msg;
   } else {
     slotTimeWarn.style.display = 'none';
     slotTimeWarn.textContent = '';
@@ -633,7 +633,7 @@ slotTimeConfirm.addEventListener('click', function (e) {
   // 冲突时弹确认
   const c = checkSlotConflict(idx);
   if (c) {
-    const msg = '\u26A0\uFE0F \u65F6\u6BB5\u51B2\u7A81\uFF1A' + c.msg + '\n\n\u662F\u5426\u4ECD\u8981\u4FDD\u5B58\uFF1F';
+    const msg = '\u65F6\u6BB5\u51B2\u7A81\uFF1A' + c.msg + '\n\n\u662F\u5426\u4ECD\u8981\u4FDD\u5B58\uFF1F';
     if (!window.confirm(msg)) return;
   }
   const val = slotStartHour.value + ':' + slotStartMin.value + '-' + slotEndHour.value + ':' + slotEndMin.value;
@@ -683,7 +683,7 @@ firstWeekOverlay.innerHTML = `
     color: #b0d8ee;
     font-size: 13px;
   ">
-    <div style="font-weight:600;color:#eef;margin-bottom:8px;font-size:14px;">\uD83D\uDD04 \u8BBE\u7F6E\u7B2C\u4E00\u5468\u7684\u65E5\u671F</div>
+    <div style="font-weight:600;color:#eef;margin-bottom:8px;font-size:14px;">\u8BBE\u7F6E\u7B2C\u4E00\u5468\u7684\u65E5\u671F</div>
     <div style="margin-bottom:10px;font-size:11px;color:#8ab;line-height:1.5;">\u8BF7\u9009\u62E9\u7B2C\u4E00\u5468\u7684\u661F\u671F\u4E00\u65E5\u671F\uFF0C\u8BFE\u7A0B\u8868\u5C06\u4ECE\u8BE5\u5468\u5F00\u59CB\u8BA1\u7B97\u201C\u7B2C\u51E0\u5468\u201D\u3002</div>
     <input id="firstWeekInput" type="date" style="width:100%;box-sizing:border-box;padding:8px 10px;background:rgba(0,0,0,0.4);border:1px solid rgba(0,255,255,0.2);border-radius:6px;color:#eef;font-size:13px;outline:none;color-scheme:dark;" />
     <div style="display:flex;gap:10px;margin-top:14px;justify-content:flex-end;">

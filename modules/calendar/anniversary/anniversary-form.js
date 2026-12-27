@@ -258,7 +258,7 @@ overlay.innerHTML = `
     </div>
 
     <div id="annBirthdayHint" style="margin-bottom:12px;display:none;padding:8px 10px;background:rgba(0,255,255,0.05);border-radius:6px;font-size:11px;color:#7af0a8;">
-      💡 出生日期为公历，可选择按公历或农历方式庆祝生日
+      出生日期为公历，可选择按公历或农历方式庆祝生日
     </div>
 
     <!-- 节日选择器（动态填充） -->

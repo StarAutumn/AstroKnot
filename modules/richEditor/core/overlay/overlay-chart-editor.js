@@ -137,7 +137,7 @@ export function openChartEditor(imgData) {
 
     groups[groupName].forEach(function (key) {
       let btn = document.createElement('button');
-      btn.textContent = CHART_TYPES[key].icon + ' ' + CHART_TYPES[key].label;
+      btn.textContent = CHART_TYPES[key].label;
       btn.dataset.chartType = key;
       btn.style.cssText =
         'width:100%;padding:3px 5px;border:1px solid #2c6e7e;border-radius:2px;cursor:pointer;' +
@@ -362,7 +362,7 @@ export function openChartEditor(imgData) {
   sourceSelect.style.cssText = 'width:100%;padding:4px 6px;background:#1a1a2e;border:1px solid #2c6e7e;border-radius:3px;color:#ccc;font-size:11px;';
   let manualOpt = document.createElement('option');
   manualOpt.value = '';
-  manualOpt.textContent = '✏️ 手动输入数据';
+  manualOpt.textContent = '手动输入数据';
   sourceSelect.appendChild(manualOpt);
 
   overlayImages.forEach(function (item) {
@@ -375,7 +375,7 @@ export function openChartEditor(imgData) {
         let firstKey = Object.keys(sheetData.sheets)[0];
         if (firstKey) sheetName = sheetData.sheets[firstKey].name || '';
       }
-      opt.textContent = '📊 ' + (sheetName || '表格') + ' (' + item.id.slice(-6) + ')';
+      opt.textContent = (sheetName || '表格') + ' (' + item.id.slice(-6) + ')';
       if (imgData.sourceExcelId === item.id) opt.selected = true;
       sourceSelect.appendChild(opt);
     }
@@ -424,14 +424,14 @@ export function openChartEditor(imgData) {
     if (sourceSelect.value) {
       rangeRow.style.display = 'flex';
       linkStatus.style.display = 'block';
-      linkStatus.textContent = '🔗 已关联表格';
+      linkStatus.textContent = '已关联表格';
       linkStatus.style.background = 'rgba(10,138,110,0.2)';
       linkStatus.style.color = '#0a8a6e';
       syncDataFromSource();
     } else {
       rangeRow.style.display = 'none';
       linkStatus.style.display = 'block';
-      linkStatus.textContent = '✏️ 手动模式';
+      linkStatus.textContent = '手动模式';
       linkStatus.style.background = 'rgba(44,110,126,0.2)';
       linkStatus.style.color = '#aef0ff';
       buildDataEditor(dataEditorContainer, imgData.chartData);
@@ -442,7 +442,7 @@ export function openChartEditor(imgData) {
   if (imgData.sourceExcelId) {
     rangeRow.style.display = 'flex';
     linkStatus.style.display = 'block';
-    linkStatus.textContent = '🔗 已关联表格';
+    linkStatus.textContent = '已关联表格';
     linkStatus.style.background = 'rgba(10,138,110,0.2)';
     linkStatus.style.color = '#0a8a6e';
   }
@@ -602,7 +602,7 @@ export function openChartEditor(imgData) {
       buildDataEditor(dataEditorContainer, extractedData);
       updatePreview();
     } else {
-      linkStatus.textContent = '⚠️ 未从表格中提取到有效数据，请检查范围';
+      linkStatus.textContent = '未从表格中提取到有效数据，请检查范围';
       linkStatus.style.background = 'rgba(238,102,102,0.2)';
       linkStatus.style.color = '#ee6666';
     }

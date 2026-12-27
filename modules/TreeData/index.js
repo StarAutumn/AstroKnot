@@ -8,12 +8,14 @@ import { saveCurrentProjectData } from './persistence.js';
 import { loadProject } from './loadProject.js';
 import { renderProjectList, bindProjectListEvents } from './project-ui.js';
 import { _restoreFromLocalStorage, _WEB_PROJECTS_KEY } from './web-mode.js';
+import { registerEmbeddedProjects } from './embedded.js';
 
 export { createEmptyTree, getEmptyProjectData, ensureNodeDefaults, clonePositions, cloneProjectData, countDescendants } from './data-factory.js';
 export { saveCurrentProjectData, getEmergencySnapshot } from './persistence.js';
 export { loadProject } from './loadProject.js';
-export { createNewProject, copyCurrentProject, deleteProject, addRestoredProject } from './project-crud.js';
+export { createNewProject, copyCurrentProject, deleteProject, addRestoredProject, ensureCurrentProjectOnDisk } from './project-crud.js';
 export { renderProjectList, bindProjectListEvents, escapeHtml, hideItemContextMenu, showItemContextMenu } from './project-ui.js';
+export { registerEmbeddedProjects, pruneOrphanEmbeddedProjects, generateEmbeddedId, normProjectPath } from './embedded.js';
 export { _getWebTrash, _restoreWebTrash, _permanentDeleteWebTrash, _emptyWebTrash } from './web-mode.js';
 
 // ============================================================
@@ -32,7 +34,7 @@ function _normProjectPath(p) {
  */
 export function resolveLinkedProject(node) {
   if (!node) return null;
-  const projects = appState.projects || [];
+  const projects = (appState.projects || []).filter(p => p.kind !== 'folder');
   const bind = (target) => {
     if (!target) return null;
     if (node.linkedProjectId !== target.id) node.linkedProjectId = target.id;
@@ -103,7 +105,8 @@ export async function openProjectFromFolder(folderPath) {
       if (archivePath) target.archivePath = archivePath;
     }
     const { applyLoadedData } = await import('../module9_FileIO.js');
-    applyLoadedData(result.data, result.folderName || result.data?.projectName || '未命名', realFolder, archivePath);
+    registerEmbeddedProjects(realFolder, result.embeddedProjects);
+    applyLoadedData(result.data, result.folderName || result.data?.projectName || '未命名', realFolder, archivePath, result.embeddedProjects);
     await closeStartPage();
   } catch (err) {
     showToast('打开项目失败: ' + (err?.message || err));
@@ -231,6 +234,8 @@ export async function loadProjectListFromDisk() {
         name: item.name,
         folderPath: item.folderPath,
         archivePath: item.archivePath || null,
+        nodeCount: typeof item.nodeCount === 'number' ? item.nodeCount : null,
+        kind: item.kind || (item.archivePath ? 'archive' : 'project'),
         data: null,  // 延迟加载：点击打开时才从磁盘读取完整数据
         _savedUndoLength: 0  // 磁盘上的项目视为"干净"状态
       });

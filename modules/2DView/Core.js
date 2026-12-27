@@ -266,5 +266,5 @@ export function toggle2DCollapse(nodeId) {
 // -------- 更新模式切换按钮文字 --------
 function updateModeBtnText() {
   const btn = document.getElementById('modeToggleBtn');
-  if (btn) btn.textContent = appState.is2DView ? '🪐 3D' : '⑂ 2D';
+  if (btn) btn.textContent = appState.is2DView ? '3D' : '2D';
 }

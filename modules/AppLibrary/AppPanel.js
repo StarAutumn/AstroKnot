@@ -448,7 +448,7 @@ export class AppPanel {
       const orphans = result?.orphans || [];
       if (orphans.length === 0) return;
       const confirmed = await this._showConfirmDialog(
-        '🧹 发现残留应用目录',
+        '发现残留应用目录',
         `发现 ${orphans.length} 个未注册的残留应用目录（可能是导入中断产物）：\n${orphans.slice(0, 3).join('\n')}${orphans.length > 3 ? '\n...' : ''}`,
         '是否删除这些残留目录？此操作不可撤销。'
       );
@@ -487,7 +487,7 @@ export class AppPanel {
    */
   _renderSidebar(container, apps) {
     if (apps.length === 0) {
-      container.innerHTML = '<div class="dock-app-empty">点击 ➕ 从 GitHub<br>导入应用</div>';
+      container.innerHTML = '<div class="dock-app-empty">点击上方 + 按钮从 GitHub<br>导入应用</div>';
       return;
     }
     for (const app of apps) {
@@ -505,10 +505,11 @@ export class AppPanel {
         imgEl.alt = app.name;
         imgEl.draggable = false;
         icon.appendChild(imgEl);
-      } else {
-        icon.textContent = app.icon || '📦';
+        el.appendChild(icon);
+      } else if (app.icon) {
+        icon.textContent = app.icon;
+        el.appendChild(icon);
       }
-      el.appendChild(icon);
 
       const label = document.createElement('span');
       label.className = 'dock-app-label';
@@ -530,8 +531,7 @@ export class AppPanel {
     const positions = _loadDesktopPositions();
 
     for (const app of apps) {
-      const el = _createDesktopIconElement(app.name, app.icon || '📦', app.id, 'app');
-      el.title = `${app.name}\n${app.repo || ''}\n${app.fileCount || 0} 个文件`;
+      const el = _createDesktopIconElement(app.name, app.icon || '', app.id, 'app');
       if (this._selectedId === app.id) el.classList.add('selected');
 
       const key = 'app:' + app.id;
@@ -558,7 +558,7 @@ export class AppPanel {
     if (apps.length === 0 && !hasExternal) {
       const empty = document.createElement('div');
       empty.style.cssText = 'position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); color:#5a7a8a; font-size:13px; pointer-events:none;';
-      empty.textContent = '点击顶部 ➕ 按钮从 GitHub 导入应用';
+      empty.textContent = '点击顶部 + 按钮从 GitHub 导入应用';
       container.appendChild(empty);
     }
   }
@@ -649,7 +649,7 @@ export class AppPanel {
   async _deleteApp(app) {
     try {
       const confirmed = await this._showConfirmDialog(
-        '🗑 删除应用',
+        '删除应用',
         `确定删除应用「${app.name}」吗？`,
         '此操作不可撤销。'
       );

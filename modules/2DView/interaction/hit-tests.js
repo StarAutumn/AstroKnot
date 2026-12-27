@@ -63,13 +63,13 @@ export function quickAddChildNode(parentId, type) {
   if (type === 'step') {
     const nextName = getNextChildName(parentNode, /^下一步(\d+)$/, '下一步');
     createNodeInProject({
-      name: nextName, desc: '📖 自定义节点', sizeScale: 1.0,
+      name: nextName, desc: '自定义节点', sizeScale: 1.0,
       parentId, offsetX: 0, offsetY: 60, isStepFlow: true
     });
   } else {
     const childName = getNextChildName(parentNode, /^子节点(\d+)$/, '子节点');
     createNodeInProject({
-      name: childName, desc: '📖 自定义节点', sizeScale: 1.0,
+      name: childName, desc: '自定义节点', sizeScale: 1.0,
       parentId, offsetX: 160, offsetY: 10
     });
   }

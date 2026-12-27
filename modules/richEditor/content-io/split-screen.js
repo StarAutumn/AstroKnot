@@ -401,7 +401,7 @@ function _updateSplitTitle() {
   let node = activeId ? appState.nodeMap.get(activeId) : null;
   let name = node ? node.name : '未命名';
   titleEl.textContent = '';
-  titleEl.appendChild(document.createTextNode('📘 编辑笔记: ' + name));
+  titleEl.appendChild(document.createTextNode('编辑笔记: ' + name));
 }
 
 function _updateSplitTOC() {

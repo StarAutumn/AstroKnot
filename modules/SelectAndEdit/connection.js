@@ -77,7 +77,7 @@ export function startAddConnectionMode(nodeId) {
   appState.connectionMode = 'add';
   appState.connectionSourceId = nodeId;
   let hint = ensureConnectionHint();
-  hint.textContent = '🔗 请选择目标节点，右键取消添加连线';
+  hint.textContent = '请选择目标节点，右键取消添加连线';
   hint.style.display = 'block';
   if (appState.renderer && appState.renderer.domElement) {
     appState.renderer.domElement.style.cursor = 'crosshair';
@@ -88,7 +88,7 @@ export function startRemoveConnectionMode(nodeId) {
   appState.connectionMode = 'remove';
   appState.connectionSourceId = nodeId;
   let hint = ensureConnectionHint();
-  hint.textContent = '🔗 请选择目标节点，右键取消删除连线';
+  hint.textContent = '请选择目标节点，右键取消删除连线';
   hint.style.display = 'block';
   if (appState.renderer && appState.renderer.domElement) {
     appState.renderer.domElement.style.cursor = 'crosshair';

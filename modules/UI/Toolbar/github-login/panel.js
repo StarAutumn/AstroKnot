@@ -140,7 +140,7 @@ export function renderRepoList(repos) {
   const visibleRepos = repos.filter(r => !hidden.includes(r.full_name));
 
   if (visibleRepos.length === 0) {
-    repoList.innerHTML = '<div style="color:var(--text-secondary);font-size:12px;padding:10px;">所有仓库已隐藏，点击右上角 🙈 查看隐藏仓库</div>';
+    repoList.innerHTML = '<div style="color:var(--text-secondary);font-size:12px;padding:10px;">所有仓库已隐藏，点击右上角「隐藏」查看隐藏仓库</div>';
     return;
   }
 
@@ -163,10 +163,10 @@ export function renderRepoList(repos) {
     item.innerHTML =
       '<div style="flex:1;min-width:0;">' +
         '<div style="color:var(--text-primary);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' +
-          (repo.private ? '🔒 ' : '📂 ') + repo.name +
+          repo.name +
         '</div>' +
         '<div style="color:var(--text-secondary);font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' +
-          '⏱ ' + pushedStr + ' · 🌿 ' + (repo.default_branch || 'main') +
+          pushedStr + ' · ' + (repo.default_branch || 'main') +
         '</div>' +
       '</div>';
 
@@ -192,7 +192,7 @@ function showRepoContextMenu(x, y, repo) {
   menu.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;background:var(--panel-bg);border:1px solid var(--panel-border);border-radius:var(--panel-radius);padding:4px 0;z-index:20;box-shadow:var(--panel-shadow);backdrop-filter:blur(16px);';
 
   const hideItem = document.createElement('div');
-  hideItem.textContent = '🙈 隐藏此仓库';
+  hideItem.textContent = '隐藏此仓库';
   hideItem.style.cssText = 'padding:6px 16px;color:var(--text-primary);font-size:12px;cursor:pointer;white-space:nowrap;';
   hideItem.onmouseenter = () => { hideItem.style.background = 'var(--btn-hover)'; };
   hideItem.onmouseleave = () => { hideItem.style.background = ''; };
@@ -209,7 +209,7 @@ function showRepoContextMenu(x, y, repo) {
   menu.appendChild(divider);
 
   const deleteItem = document.createElement('div');
-  deleteItem.textContent = '🗑️ 删除此仓库';
+  deleteItem.textContent = '删除此仓库';
   deleteItem.style.cssText = 'padding:6px 16px;color:#ff9090;font-size:12px;cursor:pointer;white-space:nowrap;';
   deleteItem.onmouseenter = () => { deleteItem.style.background = 'rgba(255,128,128,0.12)'; };
   deleteItem.onmouseleave = () => { deleteItem.style.background = ''; };
@@ -268,7 +268,7 @@ export async function refreshRepoInfo() {
     if (res.success) {
       const sizeStr = _formatSize(res.size);
       const pct = Math.min(100, (res.size / 1073741824) * 100);
-      infoDiv.innerHTML = '📁 ' + res.fileCount + ' 个文件 · ' + sizeStr + ' · ⏱ ' + _formatTime(res.pushedAt);
+      infoDiv.innerHTML = res.fileCount + ' 个文件 · ' + sizeStr + ' · ' + _formatTime(res.pushedAt);
       capacityBar.style.width = pct.toFixed(2) + '%';
       capacityText.textContent = sizeStr + ' / 1 GB';
 
@@ -282,11 +282,11 @@ export async function refreshRepoInfo() {
         fileTreeCount.textContent = '0 个文件';
       }
     } else {
-      infoDiv.innerHTML = '<span style="color:#ff8080;">⚠️ 获取失败: ' + res.error + '</span>';
-      fileTree.innerHTML = '<div style="color:#ff8080;font-size:12px;padding:6px 4px;">⚠️ ' + res.error + '</div>';
+      infoDiv.innerHTML = '<span style="color:#ff8080;">获取失败: ' + res.error + '</span>';
+      fileTree.innerHTML = '<div style="color:#ff8080;font-size:12px;padding:6px 4px;">' + res.error + '</div>';
     }
   } catch (e) {
-    infoDiv.innerHTML = '<span style="color:#ff8080;">⚠️ 错误: ' + e.message + '</span>';
-    fileTree.innerHTML = '<div style="color:#ff8080;font-size:12px;padding:6px 4px;">⚠️ ' + e.message + '</div>';
+    infoDiv.innerHTML = '<span style="color:#ff8080;">错误: ' + e.message + '</span>';
+    fileTree.innerHTML = '<div style="color:#ff8080;font-size:12px;padding:6px 4px;">' + e.message + '</div>';
   }
 }

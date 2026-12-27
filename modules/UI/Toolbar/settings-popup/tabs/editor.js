@@ -11,7 +11,7 @@ import { saveSettingsToStorage } from '../../../Theme.js';
 
 export const editorPanelHtml = `  <div class="settings-tab-panel" data-panel="editor" style="display:none; padding:8px 16px 14px;">
     <div class="setting-section">
-      <div class="setting-label">\uD83D\uDCDD \u7F16\u8F91\u5668\u5B57\u4F53\u5927\u5C0F</div>
+      <div class="setting-label">\u7F16\u8F91\u5668\u5B57\u4F53\u5927\u5C0F</div>
       <div style="display:flex; align-items:center; gap:10px;">
         <span style="font-size:11px;">Aa</span>
         <input type="range" min="12" max="24" step="1" value="14" style="flex:1" class="editor-fontsize-slider">
@@ -20,13 +20,13 @@ export const editorPanelHtml = `  <div class="settings-tab-panel" data-panel="ed
     </div>
     <div class="setting-section" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--divider);">
       <div style="display:flex; align-items:center; justify-content:space-between;">
-        <span style="font-size:12px;">\u2600\uFE0F \u6D45\u8272\u6A21\u5F0F</span>
+        <span style="font-size:12px;">\u6D45\u8272\u6A21\u5F0F</span>
         <label class="toggle-switch"><input type="checkbox" class="editor-lightmode-check"><span class="toggle-slider"></span></label>
       </div>
     </div>
     <div class="setting-section" style="margin-top:8px; padding-top:8px; border-top:1px solid var(--divider);">
       <div style="display:flex; align-items:center; justify-content:space-between;">
-        <span style="font-size:12px;">\uD83D\uDCC4 \u9875\u9762\u89C6\u56FE</span>
+        <span style="font-size:12px;">\u9875\u9762\u89C6\u56FE</span>
         <label class="toggle-switch"><input type="checkbox" class="editor-pageview-check"><span class="toggle-slider"></span></label>
       </div>
     </div>

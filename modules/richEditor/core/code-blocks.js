@@ -400,8 +400,8 @@ export function openTinyMceCodeEditor(editor, initialLang, initialCode, replaceT
       '<div class="monaco-code-toolbar">' +
         '<div class="monaco-code-toolbar-group">' +
           '<button class="monaco-tool-btn" id="monaco-btn-format" title="格式化代码 (Shift+Alt+F)">&#9654; 格式化</button>' +
-          '<button class="monaco-tool-btn" id="monaco-btn-find" title="查找替换 (Ctrl+H)">&#128269; 查找替换</button>' +
-          '<button class="monaco-tool-btn" id="monaco-btn-copy" title="复制全部代码">&#128203; 复制全部</button>' +
+          '<button class="monaco-tool-btn" id="monaco-btn-find" title="查找替换 (Ctrl+H)">查找替换</button>' +
+          '<button class="monaco-tool-btn" id="monaco-btn-copy" title="复制全部代码">复制全部</button>' +
         '</div>' +
         '<div class="monaco-code-toolbar-sep"></div>' +
         '<div class="monaco-code-toolbar-group">' +

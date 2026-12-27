@@ -171,14 +171,14 @@ export function renderAudioContent(item, imgData) {
 
   // 音量按钮
   let volBtn = document.createElement('div');
-  volBtn.innerHTML = '&#128264;';
-  volBtn.style.cssText = 'color:#8ab;font-size:12px;cursor:pointer;flex-shrink:0;';
+  volBtn.textContent = '音量';
+  volBtn.style.cssText = 'color:#8ab;font-size:11px;cursor:pointer;flex-shrink:0;white-space:nowrap;';
   volBtn.addEventListener('mousedown', function (e) { e.stopPropagation(); });
   volBtn.addEventListener('click', function (e) {
     e.stopPropagation();
     audio.muted = !audio.muted;
     _curAudioData().muted = audio.muted;
-    volBtn.innerHTML = audio.muted ? '&#128263;' : '&#128264;';
+    volBtn.textContent = audio.muted ? '静音' : '音量';
   });
 
   // 循环按钮
@@ -400,7 +400,7 @@ export function renderAudioContent(item, imgData) {
   audio.volume = 1; // 音量由效果链 masterGain 控制，或无效果链时默认1
   audio.muted = imgData.muted ?? false;
   audio.loop = imgData.loop ?? false;
-  if (imgData.muted) volBtn.innerHTML = '&#128263;';
+  if (imgData.muted) volBtn.textContent = '静音';
   if (imgData.loop) loopBtn.style.color = 'var(--accent,#0ff)';
 
   wrapper.appendChild(audio);
@@ -421,7 +421,7 @@ export function renderAudioContent(item, imgData) {
       }
       audio.muted = data.muted ?? false;
       audio.loop = data.loop ?? false;
-      volBtn.innerHTML = audio.muted ? '&#128263;' : '&#128264;';
+      volBtn.textContent = audio.muted ? '静音' : '音量';
       loopBtn.style.color = audio.loop ? 'var(--accent,#0ff)' : '#556';
       nameEl.textContent = data.fileName || '音频';
     }

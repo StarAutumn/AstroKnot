@@ -144,12 +144,12 @@ export function _updateModalTitle() {
   if (appState.currentQuickNoteId) {
     let note = appState.quickNotes.find(function (n) { return n.id === appState.currentQuickNoteId; });
     titleEl.textContent = '';
-    titleEl.appendChild(document.createTextNode('📘 快速笔记: ' + (note ? (note.title || '未命名') : '未命名')));
+    titleEl.appendChild(document.createTextNode('快速笔记: ' + (note ? (note.title || '未命名') : '未命名')));
     if (renameBtn) renameBtn.style.display = 'inline';
   } else if (appState.currentEditNodeId) {
     let node = appState.nodeMap.get(appState.currentEditNodeId);
     titleEl.textContent = '';
-    titleEl.appendChild(document.createTextNode('📘 编辑笔记: ' + (node ? node.name : '未命名')));
+    titleEl.appendChild(document.createTextNode('编辑笔记: ' + (node ? node.name : '未命名')));
     if (renameBtn) renameBtn.style.display = 'inline';
   } else {
     titleEl.textContent = '';
@@ -178,10 +178,6 @@ export function _renderEditorTabs() {
     tabEl.className = 'editor-tab';
     if (tab.key === _activeTabKey) tabEl.classList.add('active');
 
-    let icon = document.createElement('span');
-    icon.className = 'tab-icon';
-    icon.textContent = tab.type === 'quicknote' ? '📝' : '📘';
-
     let label = document.createElement('span');
     label.className = 'tab-label';
     let currentName = _getTabName(tab.type, tab.id);
@@ -192,7 +188,6 @@ export function _renderEditorTabs() {
     closeBtn.className = 'tab-close';
     closeBtn.textContent = '✕';
 
-    tabEl.appendChild(icon);
     tabEl.appendChild(label);
     tabEl.appendChild(closeBtn);
 
@@ -407,7 +402,7 @@ export function initModalTitleRename() {
   function startRename() {
     if (titleEl.querySelector('input')) return;
 
-    let currentTitle = titleEl.textContent.replace(/^[📘]+\s*(快速笔记|编辑笔记):\s*/, '').trim();
+    let currentTitle = titleEl.textContent.replace(/^(快速笔记|编辑笔记):\s*/, '').trim();
 
     let input = document.createElement('input');
     input.type = 'text';
@@ -434,7 +429,7 @@ export function initModalTitleRename() {
             if (window.Taskbar) window.Taskbar.syncLabel(newName, 'quicknote');
           }
           titleEl.textContent = '';
-          titleEl.appendChild(document.createTextNode('📘 快速笔记: ' + newName));
+          titleEl.appendChild(document.createTextNode('快速笔记: ' + newName));
         } else if (isNode) {
           let node = appState.nodeMap.get(appState.currentEditNodeId);
           if (node && node.name !== newName) {
@@ -450,7 +445,7 @@ export function initModalTitleRename() {
             }));
           }
           titleEl.textContent = '';
-          titleEl.appendChild(document.createTextNode('📘 编辑笔记: ' + newName));
+          titleEl.appendChild(document.createTextNode('编辑笔记: ' + newName));
         }
         let activeIdx = _findTabIndex(_activeTabKey);
         if (activeIdx >= 0) {
@@ -463,10 +458,10 @@ export function initModalTitleRename() {
         titleEl.textContent = '';
         if (isQuickNote) {
           let note = appState.quickNotes.find(function (n) { return n.id === appState.currentQuickNoteId; });
-          titleEl.appendChild(document.createTextNode('📘 快速笔记: ' + (note ? (note.title || '未命名') : (currentTitle || '未命名'))));
+          titleEl.appendChild(document.createTextNode('快速笔记: ' + (note ? (note.title || '未命名') : (currentTitle || '未命名'))));
         } else if (isNode) {
           let node = appState.nodeMap.get(appState.currentEditNodeId);
-          titleEl.appendChild(document.createTextNode('📘 编辑笔记: ' + (node ? node.name : (currentTitle || '未命名'))));
+          titleEl.appendChild(document.createTextNode('编辑笔记: ' + (node ? node.name : (currentTitle || '未命名'))));
         } else {
           titleEl.appendChild(document.createTextNode('编辑笔记'));
         }

@@ -40,6 +40,14 @@ contextBridge.exposeInMainWorld('api', {
   
   // 列出保存目录中的所有项目（启动时加载最近项目列表）
   listProjects: () => ipcRenderer.invoke('list-projects'),
+  // 列出指定文件夹的子项（网络项目面板展开文件夹用）
+  listFolderChildren: (folderPath) => ipcRenderer.invoke('list-folder-children', folderPath),
+  // 监听项目目录变化（网络项目文件树随时刷新）
+  onProjectsDirChanged: (callback) => {
+    const listener = () => callback();
+    ipcRenderer.on('projects-dir-changed', listener);
+    return () => ipcRenderer.removeListener('projects-dir-changed', listener);
+  },
 
   // 从文件夹加载项目
   loadProject: () => ipcRenderer.invoke('load-project'),
@@ -49,6 +57,13 @@ contextBridge.exposeInMainWorld('api', {
   
   // 选择文件夹（可选传入默认起始目录）
   selectFolder: (defaultPath) => ipcRenderer.invoke('select-folder', defaultPath),
+  selectProjectNodeSource: (mode) => ipcRenderer.invoke('select-project-node-source', mode),
+  // 物理嵌套项目：把源项目复制到当前项目 embedded/{embeddedId}/
+  embedProjectIntoProject: (payload) => ipcRenderer.invoke('embed-project-into-project', payload),
+  // 物理嵌套项目：在当前项目 embedded/ 下新建空项目（folder / archive）
+  createEmbeddedProject: (payload) => ipcRenderer.invoke('create-embedded-project', payload),
+  // 物理嵌套项目：删除当前项目 embedded/ 下指定的嵌套项目
+  removeEmbeddedProject: (ownerFolderPath, embeddedId) => ipcRenderer.invoke('remove-embedded-project', ownerFolderPath, embeddedId),
   
   // 选择加载文件夹
   selectFolderForLoad: () => ipcRenderer.invoke('select-folder-for-load'),
@@ -117,6 +132,7 @@ contextBridge.exposeInMainWorld('api', {
   showNodeFolder: (projectFolderPath, node) => ipcRenderer.invoke('show-node-folder', projectFolderPath, node),
   // 删除项目文件夹（递归删除整个项目目录）
   deleteProjectFolder: (projectFolderPath) => ipcRenderer.invoke('delete-project-folder', projectFolderPath),
+  moveProjectFolder: (sourcePath, destDir, markerFolderPath) => ipcRenderer.invoke('move-project-folder', sourcePath, destDir, markerFolderPath),
   // 删除未保存项目的临时文件夹（sandbox-tmp/{projectId}）
   deleteSandboxTmpFolder: (projectId) => ipcRenderer.invoke('delete-sandbox-tmp-folder', projectId),
 

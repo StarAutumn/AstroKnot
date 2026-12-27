@@ -53,17 +53,17 @@ export async function handleUpload() {
 
     if (res.success) {
       const skippedStr = res.skipped ? `，跳过 ${res.skipped} 个未变化` : '';
-      const msg = `✅ 上传完成：成功 ${res.successCount} 个，失败 ${res.failCount} 个${skippedStr}`;
+      const msg = `上传完成：成功 ${res.successCount} 个，失败 ${res.failCount} 个${skippedStr}`;
       status.textContent = msg;
       bar.style.width = '100%';
     } else {
-      status.textContent = '❌ 上传失败：' + res.error;
+      status.textContent = '上传失败：' + res.error;
     }
   } catch (e) {
-    status.textContent = '❌ 错误：' + e.message;
+    status.textContent = '错误：' + e.message;
   } finally {
     btn.disabled = false;
-    btn.textContent = '⬆️ 上传数据到云端';
+    btn.textContent = '上传数据到云端';
     // 上传完成后刷新仓库容量信息与文件树
     refreshRepoInfo();
   }
@@ -75,7 +75,7 @@ export async function handleDownload() {
 
   // 二次确认（覆盖本地数据）
   const ok = await showInternalConfirm({
-    title: '⬇️ 从云端恢复',
+    title: '从云端恢复',
     message: '将从云端下载 "' + _selectedRepo.full_name + '" 的数据到本地，\n本地同名文件将被覆盖。确定继续吗？',
     confirmText: '确认恢复',
     danger: false,
@@ -117,19 +117,19 @@ export async function handleDownload() {
     const res = await window.api.githubSyncDownload(_currentToken, repoInfo, dirs);
 
     if (res.success) {
-      const msg = `✅ 恢复完成：成功 ${res.successCount} 个，失败 ${res.failCount} 个`;
+      const msg = `恢复完成：成功 ${res.successCount} 个，失败 ${res.failCount} 个`;
       status.textContent = msg;
       bar.style.width = '100%';
       // 全量恢复后刷新所有本地数据视图
       const ok = await refreshLocalData(['projects', 'quicknotes', 'diaries']);
       if (ok) status.textContent += ' · 本地列表已刷新';
     } else {
-      status.textContent = '❌ 恢复失败：' + res.error;
+      status.textContent = '恢复失败：' + res.error;
     }
   } catch (e) {
-    status.textContent = '❌ 错误：' + e.message;
+    status.textContent = '错误：' + e.message;
   } finally {
     btn.disabled = false;
-    btn.textContent = '⬇️ 从云端恢复';
+    btn.textContent = '从云端恢复';
   }
 }

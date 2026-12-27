@@ -46,7 +46,9 @@ function applyProjectFolderIcon(projectFolderPath, iconPath) {
   try {
     if (!projectFolderPath || !fs.existsSync(projectFolderPath)) return false;
     const abs = path.resolve(projectFolderPath);
-    const ico = iconPath && fs.existsSync(iconPath) ? path.resolve(iconPath) : '';
+    const ico = iconPath && fs.existsSync(iconPath)
+      ? path.resolve(iconPath)
+      : (_projectIconPath && fs.existsSync(_projectIconPath) ? path.resolve(_projectIconPath) : '');
     if (!ico) return false;
     const iniPath = path.join(abs, 'desktop.ini');
     const content = '[.ShellClassInfo]\r\nIconResource=' + ico + ',0\r\nIconFile=' + ico + '\r\nIconIndex=0\r\n';
@@ -121,6 +123,27 @@ function removeProjectPointer(projectFolderPath) {
   try {
     const pointerPath = getPointerPath(projectFolderPath);
     if (pointerPath && fs.existsSync(pointerPath)) fs.unlinkSync(pointerPath);
+  } catch (_) {}
+}
+
+/**
+ * 清理项目文件夹内遗留的 .astroknot 入口指针（JSON 指针，非压缩包）
+ * 保留真正的 .astroknot 单文件容器（ZIP），避免误删导出文件
+ */
+function cleanupProjectPointers(projectFolderPath) {
+  try {
+    if (!projectFolderPath || !fs.existsSync(projectFolderPath)) return;
+    const abs = path.resolve(projectFolderPath);
+    if (!fs.statSync(abs).isDirectory()) return;
+    for (const f of fs.readdirSync(abs)) {
+      if (!f.toLowerCase().endsWith(POINTER_EXT)) continue;
+      const fp = path.join(abs, f);
+      try {
+        if (fs.statSync(fp).isDirectory()) continue;
+        if (isArchiveFile(fp)) continue;
+        fs.unlinkSync(fp);
+      } catch (_) {}
+    }
   } catch (_) {}
 }
 
@@ -380,6 +403,7 @@ module.exports = {
   writeProjectPointer,
   applyProjectFolderIcon,
   removeProjectPointer,
+  cleanupProjectPointers,
   resolvePointerFile,
   normalizeProjectArg,
   resolveOpenTarget,
