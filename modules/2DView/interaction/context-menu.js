@@ -130,9 +130,7 @@ export function showMultiSelectContextMenu(x, y) {
   document.getElementById('distributeVBtn').style.display = count >= 3 ? '' : 'none';
   document.getElementById('groupRow').style.display = segSimplify ? 'none' : 'flex';
   document.getElementById('addConnectionContextBtn').style.display = 'none';
-  document.getElementById('removeConnectionContextBtn').style.display = 'none';
   document.getElementById('convertRootRow').style.display = 'none';
-  document.getElementById('convertChildRow').style.display = 'none';
   const contextMenu = document.getElementById('nodeContextMenu');
   contextMenu.style.display = 'flex';
   contextMenu.style.visibility = 'hidden';

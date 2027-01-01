@@ -8,6 +8,7 @@
 // ============================================================
 
 import { setHint, MM_GRID } from './share.js';
+import { NAME_FONT_OPTIONS } from '../../../NodeNameStyle.js';
 import { _findParent } from './data.js';
 import { _markChanged, renameNode, addChild, copyNode, removeNode, addRoot, arrangeTree, _deleteGroup } from './ops.js';
 import { _fbToggleCollapse, _fbDuplicateTree, _fbDeleteSeg, _fbDeleteTree } from './fishbone.js';
@@ -84,7 +85,7 @@ function _menuItem(inst, menu, text, fn, color) {
   });
   menu.appendChild(el);
 }
-// 菜单标题：节点名 + ✏️ 重命名按钮（与 2D .menu-title 同款）
+// 菜单标题：节点名 + ✎ 重命名按钮（与 2D .menu-title 同款）
 function _menuTitle(inst, menu, text, onRename) {
   const el = document.createElement('div');
   el.style.cssText = 'display:flex;align-items:center;gap:6px;font-weight:bold;color:#0ff;font-size:14px;'
@@ -96,7 +97,7 @@ function _menuTitle(inst, menu, text, onRename) {
   el.appendChild(name);
   if (onRename) {
     const btn = document.createElement('button');
-    btn.textContent = '编辑';
+    btn.textContent = '✎';
     btn.title = '重命名';
     btn.style.cssText = 'background:none;border:none;color:#0ff;font-size:12px;cursor:pointer;padding:0 4px;width:auto;height:auto;margin:0;flex:none;white-space:nowrap;';
     btn._mmNoClose = true;
@@ -110,6 +111,7 @@ function _menuTitle(inst, menu, text, onRename) {
   }
   el._mmNoClose = true;
   menu.appendChild(el);
+  return el;
 }
 // 分组分隔行（与 2D「━━ 对齐 ━━」分隔同款）
 function _menuSep(menu, text) {
@@ -211,15 +213,98 @@ function _menuBtn(inst, menu, text, bg, fn, extra) {
   return _menuBtnInto(inst, row, text, bg, fn, extra);
 }
 
-// ── 节点右键菜单（布局与 2D #nodeContextMenu 同款：标题行+参数行+胶囊按钮行）──
+// ── 节点右键菜单（布局与主界面 2D #nodeContextMenu 同款：标题行+参数行+胶囊按钮行）──
 function showNodeMenu(inst, n, sx, sy) {
   const menu = _baseMenu(inst, 'node');
   const isRoot = !_findParent(inst.data.roots, n.id);
 
-  // 标题：节点名 + ✏️ 重命名（与 2D 标题行一致）
-  _menuTitle(inst, menu, n.text || '节点', function () { renameNode(inst, n); });
+  // 标题：节点名 + 编辑（重命名）+ 名称属性（与主界面标题行一致）
+  const titleEl = _menuTitle(inst, menu, n.text || '节点', function () { renameNode(inst, n); });
+  const ns = n.nameStyle || (n.nameStyle = { fontFamily: 'default', bold: false, underline: false, color: null });
+  const propsBtn = document.createElement('button');
+  propsBtn.textContent = '名称属性 ▾';
+  propsBtn.title = '名称样式属性';
+  propsBtn.style.cssText = 'background:none;border:none;color:#0ff;font-size:12px;cursor:pointer;padding:0 2px;margin-left:auto;white-space:nowrap;width:auto;height:auto;';
+  propsBtn._mmNoClose = true;
+  propsBtn.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); });
+  propsBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    propsSub.style.display = propsSub.style.display === 'flex' ? 'none' : 'flex';
+  });
+  titleEl.appendChild(propsBtn);
 
-  // 节点大小（0.3–3 滑杆 + 实时数值，与 2D 一致）
+  // 名称属性二级面板（复用主界面 NodeNameStyle 选项）
+  const propsSub = document.createElement('div');
+  propsSub.style.cssText = 'display:none;position:absolute;top:36px;right:12px;z-index:20;background:rgba(9,22,31,0.97);border:1px solid rgba(0,255,255,0.35);border-radius:10px;padding:8px 14px;flex-direction:column;gap:7px;box-shadow:0 4px 16px rgba(0,0,0,0.55);min-width:150px;';
+  propsSub._mmNoClose = true;
+  propsSub.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  menu.appendChild(propsSub);
+
+  const _propLabel = function (text, control, checkFirst) {
+    const lab = document.createElement('label');
+    lab.style.cssText = 'display:flex;align-items:center;gap:8px;color:#cfe6ff;font-size:12px;cursor:pointer;';
+    lab._mmNoClose = true;
+    lab.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    if (checkFirst) {
+      lab.appendChild(control);
+      const sp = document.createElement('span'); sp.textContent = text; lab.appendChild(sp);
+    } else {
+      const sp = document.createElement('span'); sp.textContent = text; lab.appendChild(sp);
+      lab.appendChild(control);
+    }
+    propsSub.appendChild(lab);
+    return lab;
+  };
+
+  const fontSel = document.createElement('select');
+  fontSel.style.cssText = 'flex:1;background:#07161f;border:1px solid #2c6e7e;color:#eef;padding:2px 4px;border-radius:6px;font-size:12px;cursor:pointer;outline:none;';
+  NAME_FONT_OPTIONS.forEach(function (o) {
+    const op = document.createElement('option');
+    op.value = o.value; op.textContent = o.label;
+    if (o.value === (ns.fontFamily || 'default')) op.selected = true;
+    fontSel.appendChild(op);
+  });
+  fontSel._mmNoClose = true;
+  fontSel.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  fontSel.addEventListener('change', function () { ns.fontFamily = fontSel.value; _markChanged(inst); });
+  _propLabel('字体', fontSel, false);
+
+  const boldCb = document.createElement('input');
+  boldCb.type = 'checkbox'; boldCb.checked = !!ns.bold;
+  boldCb._mmNoClose = true;
+  boldCb.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  boldCb.addEventListener('change', function () { ns.bold = boldCb.checked; _markChanged(inst); });
+  _propLabel('加粗', boldCb, true);
+
+  const underlineCb = document.createElement('input');
+  underlineCb.type = 'checkbox'; underlineCb.checked = !!ns.underline;
+  underlineCb._mmNoClose = true;
+  underlineCb.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  underlineCb.addEventListener('change', function () { ns.underline = underlineCb.checked; _markChanged(inst); });
+  _propLabel('下划线', underlineCb, true);
+
+  const nameColor = document.createElement('input');
+  nameColor.type = 'color';
+  nameColor.value = ns.color || '#ffffff';
+  nameColor.style.cssText = 'width:34px;height:22px;border:1px solid #2c6e7e;border-radius:6px;padding:0;cursor:pointer;background:none;';
+  nameColor._mmNoClose = true;
+  nameColor.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  nameColor.addEventListener('input', function () { ns.color = nameColor.value; });
+  nameColor.addEventListener('change', function () { ns.color = nameColor.value; _markChanged(inst); });
+  const nameColorClear = _ctlBtn('默认', function () {
+    delete ns.color;
+    nameColor.value = '#ffffff';
+    _markChanged(inst);
+  });
+  _propLabel('颜色', (function () {
+    const wrap = document.createElement('span');
+    wrap.style.cssText = 'display:flex;align-items:center;gap:6px;';
+    wrap.appendChild(nameColor);
+    wrap.appendChild(nameColorClear);
+    return wrap;
+  })(), false);
+
+  // 节点大小（0.3–3 滑杆 + 实时数值，与主界面一致）
   const sizeVal = document.createElement('span');
   sizeVal.textContent = (n.sizeScale || 1).toFixed(1);
   sizeVal._mmNoClose = true;
@@ -235,37 +320,28 @@ function showNodeMenu(inst, n, sx, sy) {
     _ctlColor(n.fixedColor, function (v) { n.fixedColor = v; }, function (v) { n.fixedColor = v; _markChanged(inst); }),
     _ctlBtn('清除', function () { delete n.fixedColor; _markChanged(inst); })]);
 
-  // 2D节点图形（自动=未显式设置，步骤节点默认跑道形）
+  // 2D节点图形（与主界面选项一致；未显式设置时按节点类型显示默认形状）
+  const shapeVal = n.shape || (n.type === 'step' ? 'stadium' : 'roundedRect');
   _menuRow(menu, [_ctlLabel('2D节点图形'),
-    _ctlSelect(n.shape || '', [
-      { v: '', t: '自动（步骤=跑道形）' },
+    _ctlSelect(shapeVal, [
       { v: 'roundedRect', t: '圆角长方形' }, { v: 'diamond', t: '扁菱形' },
       { v: 'ellipse', t: '椭圆形' }, { v: 'stadium', t: '跑道形' }
-    ], function (v) { if (v) n.shape = v; else delete n.shape; _markChanged(inst); })]);
+    ], function (v) { n.shape = v; _markChanged(inst); })]);
 
-  // 恢复默认（独立全宽按钮，#4a2c2c）
+  // 恢复默认（独立全宽按钮，白字 #4a2c2c，与主界面一致）
   _menuBtn(inst, menu, '恢复默认', '#4a2c2c', function () {
-    n.sizeScale = 1; delete n.shape; delete n.fixedColor; n.type = 'text';
+    n.sizeScale = 1; delete n.shape; delete n.fixedColor;
     _markChanged(inst);
-  }, 'width:100%;');
+  }, 'width:100%;color:#fff;');
 
-  _menuSep(menu, '━━ 结构 ━━');
-
-  // 新建子节点 / 新建下一步节点
+  // 新建子节点 / 新建下一步节点（下一步为紫色，与主界面一致）
   const rowAdd = _menuRow(menu, []);
-  _menuBtnInto(inst, rowAdd, '＋ 新建子节点', '#2c6e7e', function () { addChild(inst, n, 'text'); });
-  _menuBtnInto(inst, rowAdd, '新建下一步节点', '#2c7a6e', function () { addChild(inst, n, 'step'); });
+  _menuBtnInto(inst, rowAdd, '新建子节点', '#2c6e7e', function () { addChild(inst, n, 'text'); });
+  _menuBtnInto(inst, rowAdd, '新建下一步节点', '#6b3fa0', function () { addChild(inst, n, 'step'); });
 
-  // 变成根/子节点 + 类型互换
+  // 转换行：非根节点显示「变成根节点」，根节点隐藏；子节点/步骤子节点转换始终可用
   const rowConv = _menuRow(menu, []);
-  if (isRoot) {
-    _menuBtnInto(inst, rowConv, '变成子节点', '#2c6e7e', function () {
-      inst.mode = 'attachParent'; inst.modeFrom = n; setHint(inst, '请单击选择父节点（Esc 取消）');
-    });
-    _menuBtnInto(inst, rowConv, n.type === 'step' ? '变成文字根节点' : '变成步骤根节点', '#2c7a6e', function () {
-      n.type = n.type === 'step' ? 'text' : 'step'; _markChanged(inst);
-    });
-  } else {
+  if (!isRoot) {
     _menuBtnInto(inst, rowConv, '变成根节点', '#2c6e7e', function () {
       const p = _findParent(inst.data.roots, n.id);
       if (p) {
@@ -274,10 +350,15 @@ function showNodeMenu(inst, n, sx, sy) {
         _markChanged(inst);
       }
     });
-    _menuBtnInto(inst, rowConv, n.type === 'step' ? '变成文字子节点' : '变成步骤子节点', '#2c7a6e', function () {
-      n.type = n.type === 'step' ? 'text' : 'step'; _markChanged(inst);
-    });
   }
+  _menuBtnInto(inst, rowConv, '变成子节点', '#2c6e7e', function () {
+    inst.mode = 'attachParent'; inst.modeFrom = n; inst.modeMakeStep = false;
+    setHint(inst, '请单击选择目标节点（Esc 取消）');
+  });
+  _menuBtnInto(inst, rowConv, '变成步骤子节点', '#6b3fa0', function () {
+    inst.mode = 'attachParent'; inst.modeFrom = n; inst.modeMakeStep = true;
+    setHint(inst, '请单击选择目标节点（Esc 取消）');
+  });
 
   // 折叠/展开子节点（仅有子节点时显示）
   if (n.children.length) {
@@ -287,15 +368,10 @@ function showNodeMenu(inst, n, sx, sy) {
     });
   }
 
-  _menuSep(menu, '━━ 连线 / 操作 ━━');
-
-  // 添加连线 / 删除连线
+  // 添加连线（删除连线改为右键连线操作，与主界面移除节点菜单项一致）
   const rowEdge = _menuRow(menu, []);
   _menuBtnInto(inst, rowEdge, '添加连线', '#2c6e7e', function () {
     inst.mode = 'addEdge'; inst.modeFrom = n; setHint(inst, '请单击目标节点（Esc 取消）');
-  });
-  _menuBtnInto(inst, rowEdge, '删除连线', '#6a3c3c', function () {
-    inst.mode = 'delEdge'; setHint(inst, '请单击要删除的连线（Esc 取消）');
   });
 
   // 复制节点 / 删除该节点
@@ -304,6 +380,21 @@ function showNodeMenu(inst, n, sx, sy) {
   _menuBtnInto(inst, rowOps, '删除该节点', '#6a2c2c', function () { removeNode(inst, n); });
 
   _placeMenu(inst, menu, sx, sy);
+}
+
+// ── 自由连线右键菜单（替代原节点菜单「删除连线」，保留删线能力）──
+function showEdgeMenu(inst, edge, cx, cy) {
+  const menu = _baseMenu(inst, 'node');
+  _menuTitle(inst, menu, edge.label ? ('连线：' + edge.label) : '连线', null);
+  const row = _menuRow(menu, []);
+  _menuBtnInto(inst, row, '删除此连线', '#6a3c3c', function () {
+    const idx = inst.data.edges.indexOf(edge);
+    if (idx >= 0) {
+      inst.data.edges.splice(idx, 1);
+      _markChanged(inst);
+    }
+  }, 'width:100%;');
+  _placeMenu(inst, menu, cx, cy);
 }
 
 // 文本输入（菜单不关闭，回车/失焦保存）
@@ -498,4 +589,4 @@ function showBlankMenu(inst, wx, wy, sx, sy) {
   _placeMenu(inst, menu, sx, sy);
 }
 
-export { hideMenu, showNodeMenu, showSegMenu, showGroupMenu, showBlankMenu };
+export { hideMenu, showNodeMenu, showEdgeMenu, showSegMenu, showGroupMenu, showBlankMenu };

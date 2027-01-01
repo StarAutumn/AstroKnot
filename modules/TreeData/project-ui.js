@@ -16,6 +16,13 @@ import { registerEmbeddedProjects, generateEmbeddedId } from './embedded.js';
 const FOLDER_ICON_SVG = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" style="flex-shrink:0;"><path d="M1.8 4.2c0-.7.5-1.2 1.2-1.2h3l1.3 1.5h6.7c.7 0 1.2.5 1.2 1.2v6.1c0 .7-.5 1.2-1.2 1.2H3c-.7 0-1.2-.5-1.2-1.2V4.2z"/></svg>';
 const FILE_ICON_SVG = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" style="flex-shrink:0;"><path d="M3.5 1.8h5.2l3.8 3.8v8.6c0 .6-.4 1-1 1H3.5c-.6 0-1-.4-1-1V2.8c0-.6.4-1 1-1z"/><path d="M8.7 1.8v3.8h3.8"/></svg>';
 
+/** 展开/折叠按钮的箭头图标（chevron） */
+function _expandArrowSvg(expanded) {
+  return expanded
+    ? '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6L8 10.5L12.5 6"/></svg>'
+    : '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8L6 12.5"/></svg>';
+}
+
 /** 是否可展开/折叠（普通文件夹、项目文件夹可展开；.astroknot 文件/压缩包不可展开） */
 function _isExpandableFolderEntry(entry) {
   if (!entry) return false;
@@ -123,6 +130,20 @@ function _appendFolderTreeChildren(container, children, depth) {
     name.className = 'folder-node-name';
     name.textContent = child.name || '';
     row.appendChild(name);
+    if (kind === 'project') {
+      // 项目文件夹：右侧展开/折叠按钮（只切换展开状态，不打开项目）
+      const expandBtn = document.createElement('button');
+      expandBtn.type = 'button';
+      expandBtn.className = 'project-expand-btn';
+      expandBtn.title = child._expanded ? '折叠' : '展开';
+      expandBtn.setAttribute('aria-label', child._expanded ? '折叠' : '展开');
+      expandBtn.innerHTML = _expandArrowSvg(child._expanded);
+      expandBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        toggleFolderEntry(child);
+      });
+      row.appendChild(expandBtn);
+    }
     if (kind === 'folder') {
       // 普通文件夹：单击展开/折叠
       row.addEventListener('click', (ev) => {
@@ -204,6 +225,20 @@ export function renderProjectList() {
         + `<span class="project-name">${escapeHtml(proj.name)}</span>`;
     } else {
       d.innerHTML = `<span class="project-name">${escapeHtml(proj.name)}</span>`;
+      if (!isArchive) {
+        // 项目文件夹：右侧展开/折叠按钮（只切换展开状态，不打开项目）
+        const expandBtn = document.createElement('button');
+        expandBtn.type = 'button';
+        expandBtn.className = 'project-expand-btn';
+        expandBtn.title = proj._expanded ? '折叠' : '展开';
+        expandBtn.setAttribute('aria-label', proj._expanded ? '折叠' : '展开');
+        expandBtn.innerHTML = _expandArrowSvg(proj._expanded);
+        expandBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          toggleFolderEntry(proj);
+        });
+        d.appendChild(expandBtn);
+      }
     }
     d.addEventListener('contextmenu', onProjectItemContextMenu);
     c.appendChild(d);

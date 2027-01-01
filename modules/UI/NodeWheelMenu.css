@@ -1,0 +1,111 @@
+/* ============================================================
+   UI/NodeWheelMenu.css — 2D/3D 单选节点轮盘快捷按钮
+   ============================================================ */
+.node-wheel-menu {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    z-index: 1200;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.16s ease, visibility 0.16s ease;
+    will-change: transform;
+}
+
+.node-wheel-menu.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.node-wheel-ring {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 160px;
+    height: 160px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 1px dashed rgba(102, 246, 255, 0.38);
+    box-shadow: 0 0 18px rgba(102, 246, 255, 0.12), inset 0 0 18px rgba(102, 246, 255, 0.06);
+    animation: node-wheel-spin 14s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes node-wheel-spin {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.node-wheel-item {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    pointer-events: none;
+}
+
+.node-wheel-item.pos-top {
+    flex-direction: column-reverse;
+}
+
+.node-wheel-menu.show .node-wheel-item {
+    animation: node-wheel-fade 0.2s ease-out backwards;
+    animation-delay: calc(var(--i, 0) * 35ms);
+}
+
+@keyframes node-wheel-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.node-wheel-btn {
+    pointer-events: auto;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(8, 26, 38, 0.92);
+    border: 1px solid rgba(102, 246, 255, 0.65);
+    color: #66f6ff;
+    box-shadow: 0 0 10px rgba(102, 246, 255, 0.22), inset 0 0 8px rgba(102, 246, 255, 0.10);
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.node-wheel-btn:hover {
+    background: rgba(20, 62, 80, 0.96);
+    color: #d6fdff;
+    box-shadow: 0 0 16px rgba(102, 246, 255, 0.55), inset 0 0 10px rgba(102, 246, 255, 0.22);
+    transform: scale(1.1);
+}
+
+.node-wheel-btn:active {
+    transform: scale(0.96);
+}
+
+.node-wheel-btn svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+}
+
+.node-wheel-label {
+    font-size: 10px;
+    line-height: 1.2;
+    color: #aef0ff;
+    text-shadow: 0 0 6px rgba(0, 255, 255, 0.35), 0 1px 2px rgba(0, 0, 0, 0.8);
+    white-space: nowrap;
+    pointer-events: none;
+}

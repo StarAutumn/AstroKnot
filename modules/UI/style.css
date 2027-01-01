@@ -23,3 +23,6 @@
 
 /* 时钟日历弹出框（对应 calendar/*.js） */
 @import '../calendar/calendar.css';
+
+/* 单选节点轮盘快捷按钮（对应 NodeWheelMenu.js） */
+@import './NodeWheelMenu.css';

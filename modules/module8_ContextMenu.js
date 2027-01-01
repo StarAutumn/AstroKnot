@@ -8,7 +8,7 @@ import { invalidateNodeWidthCache } from './2DView/shared.js';
 import { getNameStyle } from './NodeNameStyle.js';
 import { showPrompt, showConfirm } from './module4_Confirm.js';
 import { showLineTooltip, hideLineTooltip } from './MoveMode/LineTooltip.js';
-import { clearSelected, setSelectedNode, getPrimarySelectedId, updateSelectionUI, deleteSelectedNodes, toggleChildren, startAddConnectionMode, startRemoveConnectionMode, cancelConnectionMode, showToast } from './SelectAndEdit/index.js';
+import { clearSelected, setSelectedNode, getPrimarySelectedId, updateSelectionUI, deleteSelectedNodes, toggleChildren, startAddConnectionMode, cancelConnectionMode, showToast } from './SelectAndEdit/index.js';
 import { withHistory, history } from './module3_History.js';
 import { activateSplitScreen } from './richEditor/content-io/index.js';
 import { refreshSidebar2DView } from './richEditor/tree-panel/index.js';
@@ -237,12 +237,12 @@ export function showContextMenu(x, y, nodeId) {
   contextMenu.style.top = top + 'px';
   contextMenu.style.visibility = 'visible';
 
-  // “变成根节点”按钮仅在非根节点的右键菜单出现，“变成子节点”按钮仅在根节点的右键菜单出现
+  // 转换行始终显示：非根节点显示「变成根节点」，根节点隐藏该按钮；子节点转换按钮始终可用
   const isRoot = _isRootNode(nodeId);
   const convertRootRow = document.getElementById('convertRootRow');
-  if (convertRootRow) convertRootRow.style.display = isRoot ? 'none' : 'flex';
-  const convertChildRow = document.getElementById('convertChildRow');
-  if (convertChildRow) convertChildRow.style.display = isRoot ? 'flex' : 'none';
+  if (convertRootRow) convertRootRow.style.display = 'flex';
+  const convertToTextRootBtn = document.getElementById('convertToTextRootBtn');
+  if (convertToTextRootBtn) convertToTextRootBtn.style.display = isRoot ? 'none' : '';
 
   // ── 切换"文本显示框"按钮文字 ──
   const toggleCardBtn = document.getElementById('toggleCardModeBtn');
@@ -277,7 +277,6 @@ export function showContextMenu(x, y, nodeId) {
     document.getElementById('locateOtherViewBtn').style.display = 'none';
     document.getElementById('deleteNodeContextBtn').style.display = 'none';
     document.getElementById('addConnectionContextBtn').style.display = 'none';
-    document.getElementById('removeConnectionContextBtn').style.display = 'none';
 
     const splitScreenRow = document.getElementById('splitScreenRow');
     if (splitScreenRow) {
@@ -293,7 +292,6 @@ export function showContextMenu(x, y, nodeId) {
     document.getElementById('locateOtherViewBtn').style.display = 'block';
     document.getElementById('deleteNodeContextBtn').style.display = 'block';
     document.getElementById('addConnectionContextBtn').style.display = 'block';
-    document.getElementById('removeConnectionContextBtn').style.display = 'block';
 
     const splitScreenRow = document.getElementById('splitScreenRow');
     if (splitScreenRow) {
@@ -450,7 +448,9 @@ export function startConvertChildMode(nodeId, makeStep) {
   appState.convertChildMode = makeStep ? 'step' : 'text';
   appState.convertChildSourceId = nodeId;
   const hint = _ensureConvertChildHint();
-  hint.textContent = '请单击选择其他节点，点击后原来的根节点变成选择节点的子节点';
+  hint.textContent = makeStep
+    ? '请单击选择目标节点，当前节点将变成它的下一步节点'
+    : '请单击选择目标节点，当前节点将变成它的子节点';
   hint.style.display = 'block';
   if (appState.renderer && appState.renderer.domElement) {
     appState.renderer.domElement.style.cursor = 'crosshair';
@@ -480,14 +480,35 @@ const completeConvertChildMode = withHistory(function (targetNodeId) {
   if (!srcNode || !tgtNode) return;
   // 目标不能是源的后代（会形成环路）
   if (_isDescendantOf(targetNodeId, srcId)) { showToast('不能选择该节点的子节点'); return; }
-  // 源必须是根节点
-  const roots = appState.methodsTree && appState.methodsTree.children;
-  if (!roots) return;
-  const idx = roots.findIndex(c => c && c.id === srcId);
-  if (idx === -1) return;
+  const oldParent = _findParentOfNode(srcId);
+  if (!oldParent || !oldParent.children) return;
 
-  // 从虚拟根摘除，挂到目标节点下
-  roots.splice(idx, 1);
+  // 目标已经是当前父节点：只调整节点类型/尺寸，不重复挂载
+  if (oldParent === tgtNode) {
+    if (makeStep) srcNode.isStepFlow = true;
+    else delete srcNode.isStepFlow;
+    srcNode.sizeScale = 1.0;
+    // 重建父子连线，确保步骤/普通连线样式同步
+    for (let i = appState.lineItems.length - 1; i >= 0; i--) {
+      const it = appState.lineItems[i];
+      if (it.edgeType === 'tree' && it.startId === targetNodeId && it.endId === srcId) {
+        it.line.dispose();
+        appState.lineItems.splice(i, 1);
+        break;
+      }
+    }
+    addSingleTreeLine(targetNodeId, srcId);
+    updateNodeVisuals(srcId);
+    saveCurrentProjectData();
+    if (appState.refresh2DView) appState.refresh2DView();
+    if (appState.refreshTreePanel) appState.refreshTreePanel();
+    return;
+  }
+
+  // 从原父节点（虚拟根或真实节点）摘除，挂到目标节点下
+  const idx = oldParent.children.findIndex(c => c && c.id === srcId);
+  if (idx === -1) return;
+  oldParent.children.splice(idx, 1);
   if (!tgtNode.children) tgtNode.children = [];
   tgtNode.children.push(srcNode);
 
@@ -497,7 +518,19 @@ const completeConvertChildMode = withHistory(function (targetNodeId) {
   // 变为子节点，恢复普通子节点大小
   srcNode.sizeScale = 1.0;
 
-  // 添加 3D 树连线
+  // 移除原父 → 当前节点的 3D 树连线（仅这一条，保留其与子节点的连线）
+  if (oldParent !== appState.methodsTree && oldParent.id !== appState.VIRTUAL_ROOT_ID) {
+    for (let i = appState.lineItems.length - 1; i >= 0; i--) {
+      const it = appState.lineItems[i];
+      if (it.edgeType === 'tree' && it.startId === oldParent.id && it.endId === srcId) {
+        it.line.dispose();
+        appState.lineItems.splice(i, 1);
+        break;
+      }
+    }
+  }
+
+  // 添加新的 3D 树连线
   addSingleTreeLine(targetNodeId, srcId);
 
   updateNodeVisuals(srcId);
@@ -703,15 +736,6 @@ export function bindContextMenuEvents() {
     startAddConnectionMode(id);
   });
 
-  document.getElementById('removeConnectionContextBtn').addEventListener('click', (e) => {
-    e.stopPropagation();
-    e.preventDefault();
-    let id = appState.contextTargetId;
-    if (!id) return;
-    hideContextMenu();
-    startRemoveConnectionMode(id);
-  });
-
   document.getElementById('splitScreenBtn').addEventListener('click', (e) => {
     e.stopPropagation();
     e.preventDefault();
@@ -817,18 +841,6 @@ export function bindContextMenuEvents() {
       if (!id) return;
       hideContextMenu();
       convertNodeToRoot(id, false);
-    });
-  }
-
-  const convertToStepRootBtn = document.getElementById('convertToStepRootBtn');
-  if (convertToStepRootBtn) {
-    convertToStepRootBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      e.preventDefault();
-      const id = appState.contextTargetId;
-      if (!id) return;
-      hideContextMenu();
-      convertNodeToRoot(id, true);
     });
   }
 

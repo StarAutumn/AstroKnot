@@ -16,14 +16,6 @@ export function bindConnectionControls() {
     showToast('点击另一个节点建立连接');
     hideContextMenu();
   });
-  document.getElementById('removeConnectionContextBtn')?.addEventListener('click', () => {
-    if (!appState.contextTargetId) return;
-    appState.connectionMode = 'remove';
-    appState.connectionSourceId = appState.contextTargetId;
-    showToast('点击另一个节点移除连接');
-    hideContextMenu();
-  });
-
   // ---- 定位到另一个视图（先切换视图再居中节点） ----
   document.getElementById('locateOtherViewBtn')?.addEventListener('click', () => {
     if (!appState.contextTargetId) return;

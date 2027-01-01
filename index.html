@@ -1697,7 +1697,7 @@
             <span id="contextNodeName">节点名称</span>
             <button id="contextRenameToggleBtn"
                 style="background:none; border:none; color:#0ff; font-size:14px; cursor:pointer; padding:0 4px; width:auto; height:auto; margin:0;"
-                title="重命名"></button>
+                title="重命名">✎</button>
             <input type="text" id="contextRenameInput" placeholder="新名称" autocomplete="off"
                 style="display:none; flex:1; background:#07161f; border:1px solid #2c6e7e; color:#eef; padding:2px 4px; border-radius:12px; font-size:13px; min-width:120px;">
             <button id="contextNamePropsBtn"
@@ -1807,15 +1807,12 @@
         </div>
         <div class="menu-row">
             <button id="addChildNodeBtn" style="background:#2c6e7e;">新建子节点</button>
-            <button id="addNextNodeBtn" style="background:#2c7a6e;">新建下一步节点</button>
+            <button id="addNextNodeBtn" style="background:#6b3fa0;">新建下一步节点</button>
         </div>
         <div class="menu-row" id="convertRootRow" style="display:none;">
             <button id="convertToTextRootBtn" style="background:#2c6e7e;">变成根节点</button>
-            <button id="convertToStepRootBtn" style="background:#2c7a6e;">变成步骤根节点</button>
-        </div>
-        <div class="menu-row" id="convertChildRow" style="display:none;">
             <button id="convertToTextChildBtn" style="background:#2c6e7e;">变成子节点</button>
-            <button id="convertToStepChildBtn" style="background:#2c7a6e;">变成步骤子节点</button>
+            <button id="convertToStepChildBtn" style="background:#6b3fa0;">变成步骤子节点</button>
         </div>
         <div class="menu-row">
             <button id="toggleChildrenContextBtn" style="background:#2c6e7e;">折叠/展开子节点</button>
@@ -1831,11 +1828,9 @@
 
         <div class="menu-row" id="connectionRow">
             <button id="addConnectionContextBtn" style="background:#2c6e7e;">添加连线</button>
-            <button id="removeConnectionContextBtn" style="background:#6a3c3c;">删除连线</button>
-        </div>
-        <div class="menu-row" id="folderRow">
             <button id="showNodeFolderBtn" style="background:#2c4a6c;">打开文件所在位置</button>
         </div>
+     
         <div class="menu-row" id="opsRow">
             <button id="moveNodeBtn" style="background:#2c6e7e;">移动节点</button>
             <button id="copyNodeBtn" style="background:#2c5a7e;">复制节点</button>
@@ -1849,7 +1844,7 @@
         style="position:absolute;background:var(--panel-bg);backdrop-filter:blur(16px);border:1px solid var(--panel-border);border-radius:var(--panel-radius);padding:8px;z-index:4000;display:none;flex-direction:column;gap:4px;min-width:200px;box-shadow:var(--panel-shadow);color:var(--text-primary);font-family:system-ui,sans-serif;font-size:13px;">
         <div class="panel-accent-line" style="margin-bottom:4px;"></div>
         <div class="menu-row" style="gap:8px;">
-            <button id="addRootNodeBtn" class="blank-icon-btn" title="新建根节点" style="background:rgba(44,122,110,0.45);">
+            <button id="addRootNodeBtn" class="blank-icon-btn" data-tooltip="新建根节点" style="background:rgba(44,122,110,0.45);">
                 <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                         <radialGradient id="blankPlanetGrad" cx="35%" cy="30%" r="75%">
@@ -1869,7 +1864,7 @@
                 </svg>
                 <span>新建根节点</span>
             </button>
-            <button id="drawFishboneTrunkBtn" class="blank-icon-btn" title="绘制主干线" style="background:rgba(163,102,45,0.45);">
+            <button id="drawFishboneTrunkBtn" class="blank-icon-btn" data-tooltip="绘制主干线" style="background:rgba(163,102,45,0.45);">
                 <svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
                     <path d="M32 57 V37" stroke="#ffb45c" stroke-width="8"/>
                     <path d="M32 38 C 30 31 24 26 15 20" stroke="#ffcf8a" stroke-width="5"/>
@@ -1879,7 +1874,7 @@
                 </svg>
                 <span>绘制主干线</span>
             </button>
-            <button id="addProjectNodeBtn" class="blank-icon-btn" title="新增项目节点" style="background:rgba(132,64,198,0.55);">
+            <button id="addProjectNodeBtn" class="blank-icon-btn" data-tooltip="新增项目节点" style="background:rgba(132,64,198,0.55);">
                 <img src="assets/icons/galaxy.svg" alt="" draggable="false">
                 <span>新增项目节点</span>
             </button>
@@ -2381,7 +2376,7 @@
                         <h3>连线管理</h3>
                         <ul>
                             <li>"添加连线"→ 左键点击目标节点完成连线，两个节点之间支持多条连线</li>
-                            <li>"删除连线"→ 左键点击目标节点，多条连线时可多选删除，或者点击对应连线弹出连线标签框，点击“删除此连线”</li>
+                            <li>删除连线：点击对应连线弹出连线标签框，点击“删除此连线”</li>
                             <li>右键取消 / Esc 退出连线模式</li>
                             <li>树形连线由父子关系自动生成</li>
                         </ul>
@@ -2453,8 +2448,7 @@
                         <li><strong>跨图层导航</strong>：右键点击任一节点时，如果该节点存在跨图层连线，右键菜单中会显示 <strong>"跨图层连接"</strong>
                             区域，列出所有跨层关联的节点，格式为 <strong>"节点名 (所在图层名)" + 连线标签</strong> → 左键点击其中一项可自动跳转到对方节点所在的图层并将视图聚焦到该节点
                         </li>
-                        <li><strong>删除跨图层连线</strong>：右键点击有连线的节点 → 选择 <strong>"删除连线"</strong> → 进入删除模式 →
-                            点击要断开的目标节点即可移除该条连线；或在跨图层连接区域右键具体连线项 → 子菜单中选择删除</li>
+                        <li><strong>删除跨图层连线</strong>：点击对应连线弹出连线标签框 → 点击“删除此连线”；或在跨图层连接区域右键具体连线项 → 子菜单中选择删除</li>
                         <li><strong>呼吸光效提示</strong>：
                             <ul>
                                 <li><strong>选中节点</strong>且存在跨图层/同层连线时：节点外围叠加双层呼吸光晕（青色 #33ffff/#88ffff 用于一般连接，紫色

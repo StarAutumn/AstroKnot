@@ -12,7 +12,7 @@ import { _walk, _findById, _walkVisible, _fbHidden, _fbSubtree, _fbSubtreeNodes,
 import { _fbNewTrunkId, _fbNewSeg, _fbAttachTo, _fbCommitNodeCreate, _fbDeleteSeg } from './fishbone.js';
 import { _hitGroup, _hitGroupHandle, _groups, _commitGroup, _markChanged, _resetMode, arrangeTree, _rootOf, addChild, renameNode, editEdgeLabel, removeNode } from './ops.js';
 import { hitTest, hitSeg, hitEdge, _fbHitEndpoint, _fbSnapSeg } from './hit.js';
-import { hideMenu, showNodeMenu, showSegMenu, showGroupMenu, showBlankMenu } from './menus.js';
+import { hideMenu, showNodeMenu, showEdgeMenu, showSegMenu, showGroupMenu, showBlankMenu } from './menus.js';
 import { _hitQuickAdd } from './draw.js';
 import { _measureNode } from './layout.js';
 
@@ -86,19 +86,40 @@ export function bindEvents(inst) {
     }
     if (inst.mode === 'addEdge' || inst.mode === 'attachParent') {
       const hit = hitTest(inst, w.x, w.y);
+      let invalidParent = false;
       if (hit && hit.id !== inst.modeFrom.id) {
         if (inst.mode === 'addEdge') {
           inst.data.edges.push({ a: inst.modeFrom.id, b: hit.id });
+          _markChanged(inst);
         } else {
-          // 变成子节点：根节点挂到目标节点下
-          inst.data.roots = inst.data.roots.filter(function (r) { return r.id !== inst.modeFrom.id; });
-          hit.children.push(inst.modeFrom);
-          if (hit.collapsed) hit.collapsed = false;
-          arrangeTree(inst, _rootOf(inst, hit));   // 与 2D 一致：挂载后自动重排所在子树
+          // 变成子节点 / 变成步骤子节点：从原父节点（或根列表）摘除后挂到目标节点下
+          const src = inst.modeFrom;
+          if (_findById(src.children || [], hit.id)) {
+            invalidParent = true;
+          } else {
+            const makeStep = !!inst.modeMakeStep;
+            const oldParent = _findParent(inst.data.roots, src.id);
+            if (oldParent === hit) {
+              // 已经是目标节点的子节点：只调整类型与尺寸
+              src.type = makeStep ? 'step' : 'text';
+              src.sizeScale = 1;
+              arrangeTree(inst, _rootOf(inst, hit));
+            } else {
+              if (oldParent) oldParent.children = oldParent.children.filter(function (c) { return c.id !== src.id; });
+              else inst.data.roots = inst.data.roots.filter(function (r) { return r.id !== src.id; });
+              if (!hit.children) hit.children = [];
+              hit.children.push(src);
+              if (hit.collapsed) hit.collapsed = false;
+              src.type = makeStep ? 'step' : 'text';
+              src.sizeScale = 1;
+              arrangeTree(inst, _rootOf(inst, hit));   // 与 2D 一致：挂载后自动重排所在子树
+            }
+            _markChanged(inst);
+          }
         }
-        _markChanged(inst);
       }
       _resetMode(inst);
+      if (invalidParent) setHint(inst, '不能选择该节点的子节点');
       return;
     }
     if (inst.mode === 'delEdge') {
@@ -117,6 +138,12 @@ export function bindEvents(inst) {
           inst.selectedSeg = { trunkId: fh.trunk.id, segIndex: fh.segIndex };
           inst.selectedId = null;
           showSegMenu(inst, fh, e.clientX, e.clientY);
+          return;
+        }
+        // 自由连线右键 → 连线菜单（删除此连线）
+        const ei = hitEdge(inst, w.x, w.y);
+        if (ei >= 0) {
+          showEdgeMenu(inst, inst.data.edges[ei], e.clientX, e.clientY);
           return;
         }
         // 群组本体右键 → 群组菜单（节点/线段之下）

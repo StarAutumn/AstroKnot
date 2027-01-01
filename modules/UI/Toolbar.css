@@ -876,6 +876,31 @@ body.light-mode #taskbar {
     max-width: 150px;
 }
 
+/* 项目文件夹右侧展开/折叠按钮 */
+.project-expand-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    margin-left: 6px;
+    padding: 0;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #66f6ff;
+    font-size: 11px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+.project-expand-btn:hover {
+    background: rgba(102, 246, 255, 0.14);
+    color: #b8fbff;
+}
+
 /* 压缩包项目（.astroknot 单文件）：与首页一致，方框右侧叠加半透明应用图标背景 */
 .project-item.archive-project {
     position: relative;

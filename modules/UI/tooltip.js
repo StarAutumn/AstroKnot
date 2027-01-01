@@ -18,18 +18,27 @@ function ensureTipEl() {
   return _tipEl;
 }
 
+// 还原原生 title 属性，避免丢失无障碍文案或其他代码读取
+function restoreTitle(el) {
+  if (!el) return;
+  const restore = el.getAttribute('data-app-tooltip-restore');
+  if (restore !== null) {
+    if (!el.hasAttribute('title')) el.setAttribute('title', restore);
+    el.removeAttribute('data-app-tooltip-restore');
+  }
+}
+
 function hideTip() {
   if (_showTimer) {
     clearTimeout(_showTimer);
     _showTimer = null;
   }
-  // 还原原生 title 属性，避免丢失无障碍文案或其他代码读取
+  // 指针仍悬停在元素上时先不还原原生 title：否则点击按钮（菜单不关闭）后
+  // 鼠标未移出、不会再有 mouseover，浏览器会弹出默认的原生提示框
   if (_currentEl) {
-    const restore = _currentEl.getAttribute('data-app-tooltip-restore');
-    if (restore !== null && !_currentEl.hasAttribute('title')) {
-      _currentEl.setAttribute('title', restore);
-    }
-    _currentEl.removeAttribute('data-app-tooltip-restore');
+    let stillHovered = false;
+    try { stillHovered = _currentEl.matches(':hover'); } catch (e) {}
+    if (!stillHovered) restoreTitle(_currentEl);
   }
   _currentEl = null;
   if (_tipEl) _tipEl.classList.remove('show');
@@ -62,13 +71,15 @@ function getTipText(el) {
   if (dt && dt.trim()) return dt.trim();
   const t = el.getAttribute('title');
   if (t && t.trim()) return t.trim();
+  const r = el.getAttribute('data-app-tooltip-restore');
+  if (r && r.trim()) return r.trim();
   return '';
 }
 
 function onMouseOver(e) {
   const target = e.target instanceof Element ? e.target : null;
   if (!target || target.closest('#appTooltip')) return;
-  const el = target.closest('[data-tooltip], [title]');
+  const el = target.closest('[data-tooltip], [title], [data-app-tooltip-restore]');
   if (!el) {
     hideTip();
     return;
@@ -90,10 +101,17 @@ function onMouseOver(e) {
 }
 
 function onMouseOut(e) {
-  if (!_currentEl) return;
   const related = e.relatedTarget instanceof Node ? e.relatedTarget : null;
-  if (related && _currentEl.contains(related)) return;
-  hideTip();
+  if (_currentEl) {
+    if (related && _currentEl.contains(related)) return;
+    hideTip();
+    return;
+  }
+  // 已 hideTip 但 title 暂未还原（点击后仍悬停）：离开元素时补还原
+  const target = e.target instanceof Element ? e.target : null;
+  if (!target) return;
+  const el = target.closest('[data-app-tooltip-restore]');
+  if (el && !(related && el.contains(related))) restoreTitle(el);
 }
 
 export function initGlobalTooltip() {
@@ -101,6 +119,8 @@ export function initGlobalTooltip() {
   window.__appTooltipInited = true;
   ensureTipEl();
   document.addEventListener('mouseover', onMouseOver, true);
+  // mousemove 兜底：元素在静止鼠标下出现/点击后继续悬停时不会再触发 mouseover
+  document.addEventListener('mousemove', onMouseOver, true);
   document.addEventListener('mouseout', onMouseOut, true);
   document.addEventListener('pointerdown', hideTip, true);
   document.addEventListener('click', hideTip, true);

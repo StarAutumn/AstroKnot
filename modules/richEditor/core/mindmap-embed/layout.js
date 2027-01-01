@@ -15,13 +15,14 @@
 //  - 父节点垂直居中 parentYOffset：与子节点对称轴对齐
 //  - 布局内部为"左上角"坐标系（与 2D 一致），应用时换算为节点中心坐标
 // ============================================================
-import { _font, MM_NODE_MIN_W, MM_NODE_H, MM_H_GAP, MM_V_GAP } from './share.js';
+import { MM_NODE_MIN_W, MM_NODE_H, MM_H_GAP, MM_V_GAP } from './share.js';
+import { buildNameFont } from '../../../NodeNameStyle.js';
 
 let _layoutMeasureCtx = null;
 function _layoutSize(n) {
   const s = n.sizeScale || 1;
   if (!_layoutMeasureCtx) _layoutMeasureCtx = document.createElement('canvas').getContext('2d');
-  _layoutMeasureCtx.font = _font(s);
+  _layoutMeasureCtx.font = buildNameFont(n, Math.max(10, 14 * s), '');
   const tw = _layoutMeasureCtx.measureText(n.text || '').width;
   return { w: Math.max(MM_NODE_MIN_W * s, tw + 24 * s), h: MM_NODE_H * s };
 }

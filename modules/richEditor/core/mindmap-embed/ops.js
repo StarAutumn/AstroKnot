@@ -8,13 +8,14 @@
 // ============================================================
 
 import { showConfirm } from '../../../module4_Confirm.js';
-import { _genId, setHint, _nodeRect, _edgePoints, _shift, _font, toScreen, MM_GH } from './share.js';
+import { _genId, setHint, _nodeRect, _edgePoints, _shift, toScreen, MM_GH } from './share.js';
+import { getNameStyle, buildNameFont } from '../../../NodeNameStyle.js';
 import { _writeData, _findParent, _findById, _walk, _walkVisible, _fbHidden } from './data.js';
 import { _layoutSub, _assignSub } from './layout.js';
 
 // ── 编辑操作 ──
 function _markChanged(inst) { _writeData(inst); }
-function _resetMode(inst) { inst.mode = null; inst.modeFrom = null; inst.segStart = null; inst._segCursor = null; inst.branchFrom = false; inst.branchHit = null; inst.attachSrc = null; inst._curTrunk = null; inst._groupBox = null; setHint(inst, ''); }
+function _resetMode(inst) { inst.mode = null; inst.modeFrom = null; inst.modeMakeStep = false; inst.segStart = null; inst._segCursor = null; inst.branchFrom = false; inst.branchHit = null; inst.attachSrc = null; inst._curTrunk = null; inst._groupBox = null; setHint(inst, ''); }
 
 // ── 群组（与 2DView groupRects 同构）──────────────────────
 // groups: [{ id, x, y, w, h, name, fillColor, fillOpacity, borderColor, borderRadius, lineStyle, lineWidth, nodeIds }]
@@ -167,7 +168,8 @@ function renameNode(inst, n) {
   const rect = _nodeRect(n);
   const input = document.createElement('input');
   input.value = n.text || '';
-  input.style.cssText = 'position:absolute;z-index:5;border:1px solid #FFD700;border-radius:4px;background:#0d1b24;color:#c0f0ff;font:' + _font(n.sizeScale) + ';padding:4px 8px;outline:none;box-sizing:border-box;user-select:text;';
+  input.style.cssText = 'position:absolute;z-index:5;border:1px solid #FFD700;border-radius:4px;background:#0d1b24;color:' + (getNameStyle(n).color || '#c0f0ff')
+    + ';font:' + buildNameFont(n, Math.max(10, 14 * (n.sizeScale || 1)), '') + ';padding:4px 8px;outline:none;box-sizing:border-box;user-select:text;';
   inst.div.appendChild(input);
   const syncPos = function () {
     const p = toScreen(inst, rect.x, rect.y);

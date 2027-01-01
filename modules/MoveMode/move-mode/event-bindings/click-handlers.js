@@ -641,11 +641,11 @@ export function bindClickHandlers() {
         document.getElementById('toggleChildrenContextBtn').style.display = 'none';
         document.getElementById('locateOtherViewBtn').style.display = 'none';
         document.getElementById('addConnectionContextBtn').style.display = 'none';
-        document.getElementById('removeConnectionContextBtn').style.display = 'none';
         document.getElementById('alignSection').style.display = 'none';
         document.getElementById('alignRowHorizontal').style.display = 'none';
         document.getElementById('alignRowVertical').style.display = 'none';
         document.getElementById('groupRow').style.display = 'none';
+        document.getElementById('convertRootRow').style.display = 'none';
         document.getElementById('splitScreenRow').style.display = 'none';
         document.getElementById('copyNodeBtn').style.display = 'none';
         document.getElementById('moveNodeBtn').style.display = 'block';

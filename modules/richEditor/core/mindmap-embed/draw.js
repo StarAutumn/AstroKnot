@@ -10,10 +10,11 @@ import {
   MM_GRID, MM_NODE_FILL, MM_TEXT, MM_SEL_FILL, MM_SEL_TEXT, MM_STEP_COL, MM_JOINT,
   MM_SEG_SEL, MM_SEG_GLOW, MM_PREVIEW, MM_NODE_H, MM_NODE_MIN_W, MM_PEG_X, MM_PEG_Y,
   MM_QA_R, MM_QA_HIT, MM_DOUBLE_GAP, MM_STEP_DASH, MM_EDGE_DASH, MM_GDASH, MM_GH,
-  MM_LINE_COLOR, _font, _hexToRgba, _nodeRect, _edgePoints, _resize, _unmount
+  MM_LINE_COLOR, _hexToRgba, _nodeRect, _edgePoints, _resize, _unmount
 } from './share.js';
 import { _eachNode, _findById, _walkVisible, _fbHidden } from './data.js';
 import { _measureNode } from './layout.js';
+import { getNameStyle, buildNameFont, drawNameUnderline } from '../../../NodeNameStyle.js';
 import { _groups, _groupHandles } from './ops.js';
 
 // ── 连线默认色（静态亮蓝色，不呼吸）─────────────────────────
@@ -403,10 +404,15 @@ function render(inst, t) {
       ctx.beginPath();
       _shapePath(ctx, _effShape(n), rect);
       ctx.fill(); ctx.stroke();
-      ctx.fillStyle = isSel ? MM_SEL_TEXT : MM_TEXT;
-      ctx.font = _font(n.sizeScale);
+      const ns = getNameStyle(n);
+      const fontPx = Math.max(10, 14 * (n.sizeScale || 1));
+      ctx.fillStyle = isSel ? MM_SEL_TEXT : (ns.color || MM_TEXT);
+      ctx.font = buildNameFont(n, fontPx, '');
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(n.text || '', n.x, n.y);
+      if (ns.underline && n.text) {
+        drawNameUnderline(ctx, n.text, n.x, n.y, fontPx, ctx.fillStyle);
+      }
       // 悬停快速创建按钮：右中=文本子节点（青）、下中=步骤子节点（紫）
       if (interactive && n.id === inst.hoverId && !inst.mode && !inst._dragging) {
         const pulse = 0.5 + 0.5 * Math.sin(t * 0.006);

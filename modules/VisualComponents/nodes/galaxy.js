@@ -37,7 +37,6 @@ const LOD_DETAIL_DIST = 35;      // 超过该相机距离隐藏高 overdraw 细�
 const ARM_BASE_HUES = [0.08, 0.48, 0.72, 0.92];
 const ARM_HUE_SPEED = 0.035;   // 色相流转速度（圈/秒）
 const ARM_GLOW_GAIN = 1.2;     // 悬臂发光增益（>1 触发泛光）
-const CORE_HUE_SPEED = 0.045;  // 星系核泛光色相流转速度（圈/秒）
 const CORE_GLOW_MIN_BRIGHT = 0.85; // 泛光脉动亮度下限（相对基础值）
 
 // 核球色带：暖白 → 暖金
@@ -50,6 +49,22 @@ function _gauss() {
   while (u === 0) u = Math.random();
   while (v === 0) v = Math.random();
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+// 确定性伪随机 [0,1)：用于按节点 id 派生的稳定朝向等参数
+function _hash01(x) {
+  const v = Math.sin(x) * 43758.5453;
+  return v - Math.floor(v);
+}
+
+// 字符串哈希（FNV-1a）→ [0,1)：把节点 id 均匀分散到色环上
+function _hashStr(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0) / 4294967296;
 }
 
 // 归一化半径 rn(0中心~1边缘) → 径向亮度（越靠近中心越亮，中心白热）
@@ -134,6 +149,8 @@ function _buildArmGlowGeometry(arm) {
  */
 export function createGalaxyForNode(nodeId) {
   const seed = (nodeId.split('').reduce((s, c) => s + c.charCodeAt(0), 0) % 1000) / 1000;
+  // 该星系核泛光的独立基色色相（按节点 id 哈希均匀分散到色环）
+  const coreHue = _hashStr(nodeId);
   const glowTex = _getSharedGlowSphereTex();
 
   // ── 悬臂：每条臂独立 Points + 独立发光材质（颜色各异、各自流转） ──
@@ -375,8 +392,12 @@ export function createGalaxyForNode(nodeId) {
   spin.add(halo);
   const tilt = new THREE.Group();
   tilt.scale.setScalar(GALAXY_SIZE_SCALE);
-  tilt.rotation.x = 0.42 + seed * 0.25;
-  tilt.rotation.z = (seed - 0.5) * 0.5;
+  // 每颗星系盘随机三轴朝向（由节点 id 派生，稳定不随刷新变化），避免所有星系盘朝向一致
+  tilt.rotation.set(
+    (_hash01(seed * 127.1 + 1.7) - 0.5) * Math.PI * 2,
+    _hash01(seed * 311.7 + 5.3) * Math.PI * 2,
+    (_hash01(seed * 74.7 + 9.1) - 0.5) * Math.PI * 2
+  );
   tilt.add(discGlow);
   tilt.add(spin);
   tilt.add(coreGlow);
@@ -394,6 +415,7 @@ export function createGalaxyForNode(nodeId) {
     coreGlow, coreGlowMat,
     coreHot, coreHotMat,
     seed,
+    coreHue,
     baseOpacity: BASE_OPACITY,
     glowBase: { disc: 0.38, core: 0.55, hot: 0.4 },
     _lastOp: -1,
@@ -525,13 +547,14 @@ export function updateGalaxyAnim(obj, tm, dt, camDist, id) {
     g.coreGlowMat.color.setHex(0x4488FF);
     g.coreHotMat.color.setHex(0x9FC8FF);
   } else {
-    // 常态：盘面暖↔冷呼吸 + 星系核泛光色相流转
-    g.discGlowMat.color.setRGB(1.0 - 0.28 * t, 0.87 - 0.02 * t, 0.68 + 0.32 * t);
-    // 星系核泛光：色相缓慢流转（每颗星系起始色相不同），
-    // 明度取中段（HSL L 0.50~0.62）并保持高饱和：颜色清晰可辨，叠加后仍能发光不过曝
-    const coreHue = ((g.seed + at * CORE_HUE_SPEED) % 1 + 1) % 1;
-    const coreHue2 = (coreHue + 0.08) % 1;
+    // 常态：每颗星系核泛光使用各自的独立基色（按节点 id 哈希分散色相），
+    // 仅做小幅色相摆动 + 明度呼吸，避免所有星系核泛光颜色一致或同步流转成同色
+    const wobble = Math.sin(at * 0.18 + g.seed * Math.PI * 2) * 0.035;
+    const coreHue = (((g.coreHue ?? g.seed) + wobble) % 1 + 1) % 1;
+    const coreHue2 = (coreHue + 0.05) % 1;
     const coreLight = 0.46 + 0.06 * Math.sin(at * 0.6 + g.seed * Math.PI * 2); // 0.50 ~ 0.62
+    // 盘面辉光跟随该星系的核泛光色相（保留暖↔冷明暗呼吸）
+    g.discGlowMat.color.setHSL(coreHue, 0.70, 0.62 + 0.06 * Math.sin(at * 0.35 + g.seed * Math.PI * 2));
     g.coreGlowMat.color.setHSL(coreHue, 0.85, coreLight);
     g.coreHotMat.color.setHSL(coreHue2, 0.6, 0.72); // 同色系略亮的核点
   }
